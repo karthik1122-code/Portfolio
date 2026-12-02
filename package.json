@@ -1,0 +1,6 @@
+{
+  "name": "karthik-portfolio",
+  "private": true,
+  "description": "Static portfolio. No build step; the tests cover the in-browser search.",
+  "scripts": { "test": "node --test tests/" }
+}
