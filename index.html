@@ -422,6 +422,35 @@ h1 .l{transform:none!important}
 .tg{margin-top:24px!important}
 .hero .hs{max-width:30ch!important}
 .art video.lv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;z-index:1}.art .live{z-index:2}
+
+/* ===== Studio layer: hero meta strip, framed project media, studio footer ===== */
+.hm1,.hm2{display:none!important}
+.hmeta{position:absolute;top:92px;left:var(--gx);right:var(--gx);margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-top:14px;border-top:1px solid var(--hair);z-index:3;color:var(--bone)}
+.hmeta div{min-width:0}.hmeta dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(243,239,230,.62);margin:0 0 6px}
+.hmeta dd{margin:0;font-size:15px;line-height:1.35;display:flex;gap:8px;align-items:baseline}.hmeta .dot{flex:none;transform:translateY(-2px)}
+.card{grid-template-columns:minmax(0,.82fr) minmax(0,1.38fr)!important;gap:8px 32px}
+.card h3{font-size:clamp(38px,4.6vw,76px)!important;letter-spacing:-.05em}
+.art{border-radius:14px;border:1px solid rgba(243,239,230,.14);background:#0d0f16;box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.art::before{content:'';position:absolute;left:0;right:0;top:0;height:28px;z-index:3;border-bottom:1px solid rgba(243,239,230,.1);background:radial-gradient(circle at 16px 14px,#ff5f57 4px,transparent 4.5px),radial-gradient(circle at 32px 14px,#febc2e 4px,transparent 4.5px),radial-gradient(circle at 48px 14px,#28c840 4px,transparent 4.5px),#151823}
+.art img,.art video.lv,.art canvas.dist{top:28px!important;height:calc(100% - 28px)!important}
+.art .live{top:40px}
+.sigbg{padding-bottom:96px!important}
+.sfoot{position:relative;z-index:3;background:var(--ink);color:var(--bone);padding:0 0 104px;overflow:hidden}
+.sf-mq{border-bottom:1px solid var(--hair);padding:26px 0;overflow:hidden}
+.sf-mqi{display:flex;width:max-content;gap:56px;animation:sfmq 38s linear infinite;font:700 clamp(28px,4vw,56px)/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.04em}
+.sf-mqi span{display:inline-flex;align-items:center;gap:56px;white-space:nowrap}.sf-mqi span::after{content:'';width:12px;height:12px;border-radius:50%;background:var(--sig)}
+@keyframes sfmq{to{transform:translateX(-50%)}}
+.sf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;padding:64px var(--gx) 0}
+.sf-col{display:flex;flex-direction:column;gap:10px;min-width:0}.sf-col a{color:var(--bone);text-decoration:none;font-size:17px;width:fit-content;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .35s}
+.sf-col a:hover,.sf-col a:focus-visible{background-size:100% 1px}
+.sf-h{margin:0 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(243,239,230,.6)}
+.sf-t{margin:0;font-size:28px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.sf-s{margin:0;font-size:12px;color:rgba(243,239,230,.6)}
+.sf-top{align-items:flex-end}.sf-up{border:1px solid var(--hair);border-radius:999px;padding:10px 18px;background:none!important}.sf-up:hover{border-color:var(--sig)}
+.sf-word{margin:56px 0 0;padding:0 var(--gx);font:800 clamp(64px,15.2vw,240px)/.82 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.065em;white-space:nowrap;color:var(--bone);background:linear-gradient(180deg,var(--bone) 40%,rgba(243,239,230,.12));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sf-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:28px;padding:18px var(--gx) 0;border-top:1px solid var(--hair);font-size:12px;color:rgba(243,239,230,.6)}
+@media(prefers-reduced-motion:reduce){.sf-mqi{animation:none}}
+@media(min-width:821px) and (max-height:760px){.hmeta{top:84px;padding-top:10px}.hmeta dt{margin-bottom:3px}.hmeta dd{font-size:14px}}
+@media(max-width:820px){.hmeta{top:96px;left:20px;right:20px;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}.hmeta dd{font-size:13px}#gl{margin-top:226px!important;height:min(32svh,280px)!important}.sf-t{font-size:22px}.card{grid-template-columns:1fr!important}.art{height:200px!important}.sf-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:48px 20px 0}.sf-top{align-items:flex-start}.sf-word{padding:0 20px;font-size:13.4vw}.sf-base{padding:18px 20px 0}}
 </style>
 </head>
 <body class="lock">
@@ -434,8 +463,12 @@ h1 .l{transform:none!important}
 <div id="wipe" aria-hidden="true"></div>
 <header id="top" class="hero">
 <canvas id="gl" role="img" aria-label="An interactive liquid-metal 3D shape that follows your cursor"></canvas>
-<p class="mono hm1 fu" style="--fd:.5s">B.Tech CS (AI/ML) · NIAT · Hyderabad</p>
-<p class="mono hm2 fu" style="--fd:.7s"><i class="dot" aria-hidden="true"></i>Open to software engineering internships</p>
+<dl class="hmeta fu" style="--fd:.5s">
+<div><dt class="mono">Role</dt><dd>AI &amp; full-stack engineer</dd></div>
+<div><dt class="mono">Studying</dt><dd>B.Tech CS (AI/ML), NIAT</dd></div>
+<div><dt class="mono">Based in</dt><dd>Hyderabad · <span class="hclk">IST</span></dd></div>
+<div><dt class="mono">Status</dt><dd><i class="dot" aria-hidden="true"></i>Open to AI and SWE internships</dd></div>
+</dl>
 <h1 aria-label="Karthik Uppari"><span class="hn" aria-hidden="true">Karthik</span><span class="hn" aria-hidden="true">Uppari</span></h1>
 <p class="hs fu" style="--fd:1s">I build <em>full-stack products</em> with <em>AI inside</em> that people can actually use.</p>
 <p class="mono hq fu" style="--fd:1.15s">Five deployed projects, three featured. Every project number on this page is measured, with its catch next to it.</p>
@@ -510,8 +543,18 @@ h1 .l{transform:none!important}
 <a class="big" href="mailto:upparikarthik505@gmail.com" data-cur="Email">Let's talk.</a>
 <div class="btnr"><button id="cpe" aria-live="polite">Copy email</button><a href="https://github.com/karthik1122-code" target="_blank" rel="noopener">GitHub</a><a href="https://linkedin.com/in/karthik-uppari-4005a7373" target="_blank" rel="noopener">LinkedIn</a></div>
 <p class="cmail">upparikarthik505@gmail.com</p>
-<div class="cfoot mono"><span>Hyderabad, India · <span id="clk">IST</span></span><span>Vanilla JS, one WebGL shader, no framework</span><span>© 2026 Karthik Uppari</span></div>
 </section>
+<footer class="sfoot" aria-label="Site footer">
+<div class="sf-mq" aria-hidden="true"><div class="sf-mqi"><span>Open to internships</span><span>AI &amp; full-stack</span><span>Hyderabad or remote</span><span>Open to internships</span><span>AI &amp; full-stack</span><span>Hyderabad or remote</span></div></div>
+<div class="sf-grid">
+<div class="sf-col"><p class="mono sf-h">Index</p><a href="#work" class="sc">Work</a><a href="#evidence" class="sc">Evidence</a><a href="#path" class="sc">Path</a><a href="#contact" class="sc">Contact</a></div>
+<div class="sf-col"><p class="mono sf-h">Elsewhere</p><a href="https://github.com/karthik1122-code" target="_blank" rel="noopener">GitHub</a><a href="https://linkedin.com/in/karthik-uppari-4005a7373" target="_blank" rel="noopener">LinkedIn</a><a href="assets/Karthik_Uppari_Resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a></div>
+<div class="sf-col"><p class="mono sf-h">Local time</p><p class="sf-t"><span id="clk">IST</span></p><p class="mono sf-s">Hyderabad, India</p></div>
+<div class="sf-col sf-top"><a href="#top" class="sc sf-up">Back to top <span aria-hidden="true">↑</span></a></div>
+</div>
+<p class="sf-word" aria-hidden="true">Karthik Uppari</p>
+<div class="sf-base mono"><span>© 2026 Karthik Uppari</span><span>Built with vanilla JS and one WebGL shader</span></div>
+</footer>
 </main>
 
 <section id="case" role="dialog" aria-modal="true" aria-label="Case study" aria-hidden="true" data-lenis-prevent><button id="cx" class="mono">Close · Esc</button><div id="cbody"></div></section>
@@ -775,7 +818,7 @@ addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()=='
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('act'));map.get(e.target.id)?.classList.add('act')}}),{rootMargin:'-45% 0px -50% 0px'});
  map.forEach((a,id)=>{const el=document.getElementById(id);if(el)io.observe(el)})})();</script>
 
-<script>(function(){const c=document.getElementById('clk');if(!c)return;const f=()=>{try{c.textContent=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date())+' IST'}catch(e){}};f();setInterval(f,30000)})();</script>
+<script>(function(){const c=document.getElementById('clk');if(!c)return;const f=()=>{try{{const t=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date())+' IST';c.textContent=t;document.querySelectorAll('.hclk').forEach(h=>h.textContent=t)}}catch(e){}};f();setInterval(f,30000)})();</script>
 
 <script>(function(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const cy=document.querySelector('.cyl-in'),h=document.querySelector('.hero h1'),sub=[...document.querySelectorAll('.hero .hs,.hero .hq,.hero .hp')];
