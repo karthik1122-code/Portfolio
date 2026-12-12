@@ -14,6 +14,10 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Karthik Uppari","url":"https://karthikuppari.vercel.app/","jobTitle":"AI and software engineering intern candidate","email":"upparikarthik505@gmail.com","sameAs":["https://github.com/karthik1122-code","https://linkedin.com/in/karthik-uppari-4005a7373"],"address":{"@type":"PostalAddress","addressLocality":"Hyderabad","addressCountry":"IN"},"memberOf":{"@type":"CollegeOrUniversity","name":"NxtWave Institute of Advanced Technologies"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="modulepreload" href="assets/vendor/three.module.min.js">
+<script>(function(){try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('ku-intro')){document.documentElement.classList.add('pre-intro');setTimeout(function(){document.documentElement.classList.remove('pre-intro')},3000)}}catch(e){}})();</script>
+<style>html.pre-intro{background:#1E2BD6}html.pre-intro body::before{content:'';position:fixed;inset:0;z-index:199;background:#1E2BD6}</style>
+<script>(function(){try{var m=matchMedia;if(!m('(prefers-reduced-motion: reduce)').matches&&m('(hover: hover) and (pointer: fine)').matches&&innerWidth>=981){var c=document.createElement('canvas');if(c.getContext('webgl2')||c.getContext('webgl')){document.documentElement.classList.add('want-3d');setTimeout(function(){var f=document.getElementById('fan');if(!f||!f.classList.contains('is-3d'))document.documentElement.classList.remove('want-3d')},3500)}}}catch(e){}})();</script>
 <script defer src="assets/vendor/gsap.min.js"></script><script defer src="assets/vendor/ScrollTrigger.min.js"></script><script defer src="assets/vendor/lenis.min.js"></script>
 <style>
 :root{
@@ -654,6 +658,11 @@ html.lenis,html.lenis body{height:auto}
 .gl3d{position:absolute;left:-14%;top:-14%;width:128%;height:132%;z-index:3;opacity:0;pointer-events:none;transition:opacity .9s ease}
 .gl3d canvas{display:block;width:100%;height:100%}
 .fan.is-3d figure{visibility:hidden}
+html.want-3d .fan:not(.is-3d) figure{opacity:0!important;transition:none!important}
+.fan figure{transition:opacity .8s ease}
+.gl3d{transform:translateY(48px) scale(.96);transition:opacity 1s ease,transform 1.3s cubic-bezier(.2,.9,.2,1)!important}
+.gl3d.on{opacity:1!important;transform:none}
+@media(prefers-reduced-motion:reduce){.gl3d{transform:none;transition:none!important}}
 .fan.is-3d~.fan-cap{z-index:6}
 
 /* ov-motion3/mlseq.css */
@@ -1083,9 +1092,9 @@ document.addEventListener('DOMContentLoaded',function(){
   // intro: once per session, a quick count while the hero sets
   var hero=document.getElementById('top');var name=hero&&hero.querySelector('h1');var nameWords=[];
   if(name){[].forEach.call(name.children,function(s){var w=split(s);nameWords=nameWords.concat(w)})}
-  var first=true;try{first=!sessionStorage.getItem('ku-intro');sessionStorage.setItem('ku-intro','1')}catch(e){}
+  var first=true;try{first=!sessionStorage.getItem('ku-intro');if(!first)document.documentElement.classList.remove('pre-intro');sessionStorage.setItem('ku-intro','1')}catch(e){}
   var tl=g.timeline({delay:.05});
-  if(first){var ov=document.createElement('div');ov.className='intro';ov.setAttribute('aria-hidden','true');ov.innerHTML='<span>Karthik Uppari</span><b>0</b><i class="bar"></i>';document.body.appendChild(ov);var bar=ov.querySelector('.bar');
+  if(first){var ov=document.createElement('div');ov.className='intro';ov.setAttribute('aria-hidden','true');ov.innerHTML='<span>Karthik Uppari</span><b>0</b><i class="bar"></i>';document.body.appendChild(ov);document.documentElement.classList.remove('pre-intro');var bar=ov.querySelector('.bar');
     var n={v:0},b=ov.querySelector('b');
     tl.to(n,{v:100,duration:.9,ease:'power2.inOut',onUpdate:function(){b.textContent=Math.round(n.v);bar.style.transform='scaleX('+(n.v/100)+')'}})
       .to(ov,{clipPath:'inset(0% 0% 100% 0%)',duration:.85,ease:'expo.inOut'})
@@ -1210,7 +1219,7 @@ document.addEventListener('DOMContentLoaded',function(){
   if(RM||!FINE||!fan||innerWidth<981)return;
   var t=document.createElement('canvas');if(!(t.getContext('webgl2')||t.getContext('webgl')))return;
   var idle=window.requestIdleCallback||function(f){return setTimeout(f,1200)};
-  addEventListener('load',function(){idle(function(){import('./assets/vendor/three.module.min.js').then(start).catch(function(){})},{timeout:2500})});
+  import('./assets/vendor/three.module.min.js').then(start).catch(function(){document.documentElement.classList.remove('want-3d')});
 
   function start(THREE){
     var stage=fan.parentNode,figs=[].slice.call(fan.querySelectorAll('figure'));
@@ -1273,7 +1282,8 @@ document.addEventListener('DOMContentLoaded',function(){
       cards.forEach(function(c){var target=(hit===c.m)?1:0;c.hov+=(target-c.hov)*.12;
         c.m.position.y=Math.sin(t*.8+c.phase)*.035+c.lift*.25;c.m.position.z=c.hov*.18+c.lift*.6;c.m.rotation.z=Math.sin(t*.6+c.phase)*.006});
       renderer.render(scene,cam)});
-    wrap.style.opacity='1';
+    var imgs=figs.map(function(f){return f.querySelector('img')});
+    Promise.all(imgs.map(function(im){return im.complete?Promise.resolve():new Promise(function(r){im.addEventListener('load',r,{once:true});im.addEventListener('error',r,{once:true})})})).then(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){wrap.classList.add('on')})})});
   }
 });
 
