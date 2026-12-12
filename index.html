@@ -1141,7 +1141,7 @@ document.addEventListener('DOMContentLoaded',function(){
 
   // ---- skew with scroll speed on media
   var sk=g.quickTo(document.querySelectorAll('#projects .media, .mini .media'),'skewY',{duration:.6,ease:'power3'});
-  if(window.__lenis)window.__lenis.on('scroll',function(l){sk(g.utils.clamp(-3.5,3.5,l.velocity*-.12))});
+  if(window.__lenis)window.__lenis.on('scroll',function(l){sk(g.utils.clamp(-2,2,l.velocity*-.08))});
 
   // ---- counters: numbers count up the first time they appear
   function countUp(el){var raw=el.textContent;var m=raw.match(/^(\D*)(\d+(?:\.\d+)?)(.*)$/);if(!m)return;var dec=(m[2].split('.')[1]||'').length,end=parseFloat(m[2]),o={v:0};
