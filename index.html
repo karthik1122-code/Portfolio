@@ -669,6 +669,10 @@ html.lenis,html.lenis body{height:auto}
 }
 @media(prefers-reduced-motion:reduce){#work .mini,#work .mini:hover,#work .mini .media img{transform:none!important;transition:none!important}}
 
+/* ov-motion3/polish.css */
+.intro{clip-path:inset(0% 0% 0% 0%)}
+.intro .bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--bone);transform:scaleX(0);transform-origin:0 50%}
+
 /* ov-motion3/type.css */
 /* Round 2: typography */
 #work .info .n span{display:inline-block;font:400 clamp(44px,4.6vw,72px)/.9 var(--serif);letter-spacing:-.02em}
@@ -1037,7 +1041,7 @@ document.addEventListener('DOMContentLoaded',function(){
     lenis=new window.Lenis({duration:1.15,easing:function(t){return Math.min(1,1.001-Math.pow(2,-10*t))},smoothWheel:true});
     lenis.on('scroll',ST.update);window.__lenis=lenis;
     g.ticker.add(function(t){lenis.raf(t*1000)});g.ticker.lagSmoothing(0);
-    document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented)return;var id=a.getAttribute('href');if(id.length<2&&id!=='#')return;var t=id==='#top'||id==='#'?0:document.querySelector(id);if(t===null)return;if(a.closest('[data-case]')||a.hasAttribute('data-case'))return;e.preventDefault();lenis.scrollTo(t,{offset:id==='#top'?0:-70});},false);
+    document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented)return;var id=a.getAttribute('href');if(id.length<2&&id!=='#')return;var t=id==='#top'||id==='#'?0:document.querySelector(id);if(t===null)return;if(a.closest('[data-case]')||a.hasAttribute('data-case'))return;e.preventDefault();lenis.scrollTo(t,{offset:id==='#top'?0:-70});if(t&&t.focus&&(t.tabIndex>=0||t.hasAttribute('tabindex')))t.focus({preventScroll:true});},false);
     var dlg=document.getElementById('case');
     if(dlg)new MutationObserver(function(){dlg.open?lenis.stop():lenis.start()}).observe(dlg,{attributes:true,attributeFilter:['open']});
   }
@@ -1072,10 +1076,10 @@ document.addEventListener('DOMContentLoaded',function(){
   if(name){[].forEach.call(name.children,function(s){var w=split(s);nameWords=nameWords.concat(w)})}
   var first=true;try{first=!sessionStorage.getItem('ku-intro');sessionStorage.setItem('ku-intro','1')}catch(e){}
   var tl=g.timeline({delay:.05});
-  if(first){var ov=document.createElement('div');ov.className='intro';ov.setAttribute('aria-hidden','true');ov.innerHTML='<span>Karthik Uppari</span><b>0</b>';document.body.appendChild(ov);
+  if(first){var ov=document.createElement('div');ov.className='intro';ov.setAttribute('aria-hidden','true');ov.innerHTML='<span>Karthik Uppari</span><b>0</b><i class="bar"></i>';document.body.appendChild(ov);var bar=ov.querySelector('.bar');
     var n={v:0},b=ov.querySelector('b');
-    tl.to(n,{v:100,duration:.9,ease:'power2.inOut',onUpdate:function(){b.textContent=Math.round(n.v)}})
-      .to(ov,{yPercent:-100,duration:.8,ease:'expo.inOut'})
+    tl.to(n,{v:100,duration:.9,ease:'power2.inOut',onUpdate:function(){b.textContent=Math.round(n.v);bar.style.transform='scaleX('+(n.v/100)+')'}})
+      .to(ov,{clipPath:'inset(0% 0% 100% 0%)',duration:.85,ease:'expo.inOut'})
       .add(function(){ov.remove()});}
   if(nameWords.length)tl.from(nameWords,{yPercent:115,duration:1.2,ease:'expo.out',stagger:.08},first?'-=.45':0);
   tl.from('.hero .status, .hero .lede, .hero .meta, .hero .ctas',{y:24,opacity:0,duration:.9,ease:'power3.out',stagger:.07},'-=.9');
@@ -1286,6 +1290,16 @@ document.addEventListener('DOMContentLoaded',function(){
       tl.from(ci,{attr:{r:0},duration:.3,ease:'back.out(2)'},0);
       row.forEach(function(l){var x1=+l.getAttribute('x1'),x2=+l.getAttribute('x2');if(x1===x2){tl.from(l,{attr:{x1:cx,x2:cx},opacity:0,duration:.7,ease:'power2.out'},.2)}else tl.from(l,{attr:{x1:cx,x2:cx},duration:.7,ease:'power2.out'},.2)});
       if(label)tl.from(label,{opacity:0,y:6,duration:.3},.6)});}
+});
+
+// Round 5: the footer wordmark leans toward the cursor, letter by letter (desktop only).
+document.addEventListener('DOMContentLoaded',function(){
+  var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var g=window.gsap,word=document.querySelector('.foot .word, .word');if(RM||!FINE||!g||!word)return;
+  var foot=word.closest('footer')||word.parentNode;var L=[].slice.call(word.children);if(!L.length)return;
+  var qs=L.map(function(s){return g.quickTo(s,'y',{duration:.7,ease:'power3'})});
+  foot.addEventListener('pointermove',function(e){L.forEach(function(s,i){var r=s.getBoundingClientRect(),d=Math.abs(e.clientX-(r.left+r.width/2));var k=Math.max(0,1-d/220);qs[i](-k*k*28)})});
+  foot.addEventListener('pointerleave',function(){qs.forEach(function(q){q(0)})});
 });
 
 // Round 3: section transitions. The cobalt hero folds into a rounded card as the dark page rises;
