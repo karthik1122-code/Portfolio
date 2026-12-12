@@ -682,7 +682,16 @@ html.lenis,html.lenis body{height:auto}
 .contact h2.fill em{--fillc:rgba(243,239,230,.7)}
 .hero h1 .lt{display:inline-block;font-variation-settings:'wght' var(--w,800);transition:font-variation-settings .5s cubic-bezier(.2,.8,.2,1)}
 </style>
-</head>
+<style>
+.hero .hero-in{width:100%;box-sizing:border-box;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(24px,4vw,72px)}
+.hero .meta{color:#e0e2ff}.run-study{min-width:0;width:100%;box-sizing:border-box;background:#faf7e9;color:#17192e;padding:clamp(20px,3vw,46px);border-radius:6px;box-shadow:0 24px 54px #10174d36}
+.run-study header,.run-study footer{position:static;background:transparent;color:inherit;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;padding:0;height:auto}
+.run-study header span:first-child{font-weight:800;font-size:18px}.run-study h2{font:500 clamp(30px,3.4vw,56px)/1.02 Georgia,serif;letter-spacing:-.045em;margin:32px 0 24px;color:inherit}
+.run-study fieldset{min-width:0;border:0;margin:0;padding:0}.run-study legend{font-size:13px;margin-bottom:8px}.run-study input{position:absolute;opacity:0;width:1px;height:1px}.run-study label{display:inline-block;border:1px solid #999889;border-radius:4px;padding:9px 8px;margin:2px 3px 2px 0;font-size:12px;cursor:pointer}.run-study input:checked+label{background:#22233d;color:white}.run-study input:focus-visible+label{outline:3px solid #3849df;outline-offset:2px}
+.run-result{display:none;align-items:end;gap:15px;flex-wrap:wrap;padding:24px 0}.run-result strong{font:500 clamp(48px,5vw,82px)/.9 Georgia,serif;letter-spacing:-.065em}.run-result small{font-size:.5em}.run-result span{font-size:13px;line-height:1.4}.run-grid{flex-basis:100%;display:grid;grid-template-columns:repeat(26,1fr);gap:3px}.run-grid i{height:23px;background:#deddd1}.run-grid .hit{background:#3341cf}
+#run-0:checked~.run-results .r0,#run-1:checked~.run-results .r1,#run-2:checked~.run-results .r2{display:flex}.run-study footer{border-top:1px solid #c9c8ba;padding-top:14px;flex-wrap:wrap}.run-study footer a{color:#252da3;text-decoration:underline}
+@media(max-width:760px){.hero .hero-in{grid-template-columns:1fr}.run-study{max-width:560px}.hero .hero-copy h1{font-size:clamp(54px,12vw,90px)}}
+</style></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <!--S:hero-->
@@ -703,29 +712,15 @@ html.lenis,html.lenis body{height:auto}
     <div class="hero-copy">
       <p class="status"><i aria-hidden="true"></i>Open to internships</p>
       <h1 id="hero-h"><span>Karthik</span><span>Uppari</span></h1>
-      <p class="lede">I build AI products and test them until the numbers hold up.</p>
-      <p class="meta">Second-year CS (AI/ML) student at NIAT, Hyderabad. Five shipped products and two machine-learning projects built from scratch, each with tests or an evaluation you can run.</p>
+      <p class="lede">I build AI systems and measure where they fail.</p>
+      <p class="meta">CS student at NIAT, Hyderabad. I build retrieval systems, train small language models, and publish the experiments behind them.</p>
       <div class="ctas">
         <a class="btn pri" href="#work">See my work</a>
         <a class="btn" href="assets/Karthik_Uppari_Resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a>
         <a class="btn" href="https://github.com/karthik1122-code" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
-    <div class="stage">
-      <div class="fan" id="fan" aria-hidden="true">
-        <figure data-pos="0" data-k="1"><img src="assets/p1.webp" alt="" width="1100" height="688" fetchpriority="high"></figure>
-        <figure data-pos="1" data-k="0"><img src="assets/p0.webp" alt="" width="1100" height="687" fetchpriority="high"></figure>
-        <figure data-pos="2" data-k="2"><img src="assets/p2.webp" alt="" width="1100" height="688" fetchpriority="high"></figure>
-      </div>
-      <p class="fan-cap" id="fan-cap" aria-live="off">
-        <span class="fc-name" id="fc-name">DocuMind</span>
-        <span class="fc-dots" role="group" aria-label="Show project">
-          <button type="button" data-show="2" aria-label="Show DocuMind" aria-pressed="true"></button><button type="button" data-show="0" aria-label="Show CogniSpace"></button><button type="button" data-show="1" aria-label="Show RecoverFlow"></button>
-        <button type="button" class="fc-pp" id="fc-pp" aria-label="Pause the slideshow" aria-pressed="false"></button></span>
-        <button class="fc-go" type="button" id="fc-go" data-case="2">Read the case study</button>
-        <span class="fc-d" id="fc-d">Answers marked at the exact source sentence.</span>
-      </p>
-    </div>
+    <section class="run-study" aria-labelledby="study-title"><header><span>evalkit</span><span>Recorded experiment</span></header><h2 id="study-title">What changes when a model can look up the answer?</h2><fieldset><legend>Compare a run</legend><input type="radio" id="run-0" name="recorded-run" ><label for="run-0">Closed book</label><input type="radio" id="run-1" name="recorded-run" ><label for="run-1">Retrieval · small</label><input type="radio" id="run-2" name="recorded-run" checked><label for="run-2">Retrieval · base</label><div class="run-results"><div class="run-result r0"><strong>3.8<small>%</small></strong><span>FLAN-T5-base<br>1 of 26 answers matched exactly</span><div class="run-grid" aria-hidden="true"><i class="hit"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="run-result r1"><strong>26.9<small>%</small></strong><span>BM25 + FLAN-T5-small<br>7 of 26 answers matched exactly</span><div class="run-grid" aria-hidden="true"><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="run-result r2"><strong>38.5<small>%</small></strong><span>BM25 + FLAN-T5-base<br>10 of 26 answers matched exactly</span><div class="run-grid" aria-hidden="true"><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></fieldset><footer><span>Held-out Express 5 questions</span><a href="#evalkit">Inspect the study ↗</a></footer></section>
   </div>
   <div class="proof">
     <a href="#documind" data-case="2"><b>15 of 15</b><span>questions DocuMind correctly refused because the docs don't cover them</span></a>
@@ -740,7 +735,7 @@ html.lenis,html.lenis body{height:auto}
 <section class="sec wrap" id="work" aria-labelledby="work-h">
   <div class="sec-h rv">
     <h2 id="work-h">Selected <em>work</em></h2>
-    <p>Three projects I can explain end to end, then two smaller ones. Each has a live demo and public code.</p>
+    <p>Explore the product, inspect a design decision, or run the code behind each result.</p>
   </div>
   <div id="projects"></div>
   <div class="also rv">
