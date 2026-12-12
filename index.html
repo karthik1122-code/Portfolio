@@ -1251,6 +1251,21 @@ document.addEventListener('DOMContentLoaded',function(){
   }
 });
 
+// Round 3: section transitions. The cobalt hero folds into a rounded card as the dark page rises;
+// the cobalt contact section opens out from a card as it arrives.
+document.addEventListener('DOMContentLoaded',function(){
+  var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;var g=window.gsap,ST=window.ScrollTrigger;
+  if(RM||!g||!ST)return;
+  var mob=innerWidth<701;
+  var hero=document.getElementById('top');
+  if(hero){g.fromTo(hero,{clipPath:'inset(0% 0% 0% 0% round 0px)'},{clipPath:mob?'inset(0% 3% 0% 3% round 22px)':'inset(0% 2.4% 0% 2.4% round 34px)',ease:'none',
+      scrollTrigger:{trigger:hero,start:'top top',end:'bottom 30%',scrub:true}});
+    var inner=hero.querySelector('.hero-in');if(inner)g.to(inner,{opacity:.35,ease:'none',scrollTrigger:{trigger:hero,start:'40% top',end:'bottom 15%',scrub:true}});}
+  var ct=document.getElementById('contact');
+  if(ct){g.fromTo(ct,{clipPath:mob?'inset(0% 4% 0% 4% round 26px)':'inset(0% 6% 0% 6% round 44px)'},{clipPath:'inset(0% 0% 0% 0% round 0px)',ease:'none',
+      scrollTrigger:{trigger:ct,start:'top bottom',end:'top 25%',scrub:true}});}
+});
+
 // Round 2: the hero name thins out near the cursor (variable weight), desktop only.
 document.addEventListener('DOMContentLoaded',function(){
   var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(hover: hover) and (pointer: fine)').matches;
