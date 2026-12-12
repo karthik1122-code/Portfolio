@@ -649,6 +649,12 @@ html.lenis,html.lenis body{height:auto}
 .media .sheen{position:absolute;inset:26px 0 0;z-index:2;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.16),transparent 60%);mix-blend-mode:screen}
 .media:hover .sheen{opacity:1}
 [data-scr]{font-variant-ligatures:none}
+
+/* ov-motion3/hero3d.css */
+.gl3d{position:absolute;left:-14%;top:-14%;width:128%;height:132%;z-index:3;opacity:0;pointer-events:none;transition:opacity .9s ease}
+.gl3d canvas{display:block;width:100%;height:100%}
+.fan.is-3d figure{visibility:hidden}
+.fan.is-3d~.fan-cap{z-index:6}
 </style>
 </head>
 <body>
@@ -1148,6 +1154,82 @@ document.addEventListener('DOMContentLoaded',function(){
     ST.create({trigger:el,start:'top 92%',once:true,onEnter:function(){g.to(o,{v:end,duration:1.4,ease:'power3.out',onUpdate:function(){el.textContent=m[1]+o.v.toFixed(dec)+m[3]},onComplete:function(){el.textContent=raw}})}})}
   [].forEach.call(document.querySelectorAll('.proof b, #work dl dd'),function(el){if(el.children.length===0)countUp(el)});
   ST.refresh();
+});
+
+// Round 1: real 3D project cards in the hero (three.js), desktop only, loaded after idle.
+// The DOM fan stays the source of truth: its data-pos attributes drive the 3D layout, and clicks are forwarded to the figures.
+document.addEventListener('DOMContentLoaded',function(){
+  var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var FINE=matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var fan=document.getElementById('fan');
+  if(RM||!FINE||!fan||innerWidth<981)return;
+  var t=document.createElement('canvas');if(!(t.getContext('webgl2')||t.getContext('webgl')))return;
+  var idle=window.requestIdleCallback||function(f){return setTimeout(f,1200)};
+  addEventListener('load',function(){idle(function(){import('./assets/vendor/three.module.min.js').then(start).catch(function(){})},{timeout:2500})});
+
+  function start(THREE){
+    var stage=fan.parentNode,figs=[].slice.call(fan.querySelectorAll('figure'));
+    var wrap=document.createElement('div');wrap.className='gl3d';wrap.setAttribute('aria-hidden','true');fan.appendChild(wrap);
+    var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setClearColor(0x000000,0);
+    wrap.appendChild(renderer.domElement);
+    var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,50);cam.position.set(0,0,7.2);
+    var group=new THREE.Group();scene.add(group);
+
+    // card texture: rounded window with chrome bar, drawn once per screenshot
+    function cardTex(img){var W=1100,H=728,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+      function rr(){x.beginPath();x.roundRect?x.roundRect(0,0,W,H,22):x.rect(0,0,W,H)}
+      rr();x.save();x.clip();x.fillStyle='#ECECEF';x.fillRect(0,0,W,40);
+      [['#ff5f57',22],['#febc2e',44],['#28c840',66]].forEach(function(d){x.fillStyle=d[0];x.beginPath();x.arc(d[1],20,6.5,0,7);x.fill()});
+      x.fillStyle='#dcdce0';x.fillRect(0,39,W,1);x.drawImage(img,0,40,W,688);x.restore();
+      x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;rr();x.stroke();
+      var tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=renderer.capabilities.getMaxAnisotropy();return tx}
+    function shadowTex(){var c=document.createElement('canvas');c.width=512;c.height=360;var x=c.getContext('2d');x.filter='blur(34px)';x.fillStyle='rgba(3,6,60,.85)';x.fillRect(80,90,352,200);
+      var tx=new THREE.CanvasTexture(c);return tx}
+    var sTex=shadowTex(),CW=2.95,CH=CW*728/1100;
+    // layout per position: back, middle, front
+    var L={0:{x:-.78,y:.84,z:-.9,ry:.30,rz:-.07,rx:.04,tint:.72},1:{x:-.22,y:.37,z:-.35,ry:.24,rz:-.025,rx:.03,tint:.86},2:{x:.40,y:-.12,z:.2,ry:.16,rz:.03,rx:.02,tint:1}};
+    var cards=figs.map(function(f,i){
+      var holder=new THREE.Group(),mat=new THREE.MeshBasicMaterial({transparent:true,color:0xffffff});
+      var mesh=new THREE.Mesh(new THREE.PlaneGeometry(CW,CH),mat);
+      var sh=new THREE.Mesh(new THREE.PlaneGeometry(CW*1.5,CH*1.5),new THREE.MeshBasicMaterial({map:sTex,transparent:true,depthWrite:false,opacity:.9}));
+      sh.position.set(.12,-.32,-.05);holder.add(sh);holder.add(mesh);group.add(holder);
+      var img=f.querySelector('img'),load=function(){mat.map=cardTex(img);mat.needsUpdate=true};img.complete?load():img.addEventListener('load',load);
+      var p=L[f.dataset.pos];holder.position.set(p.x,p.y,p.z);holder.rotation.set(p.rx,p.ry,p.rz);mat.color.setScalar(p.tint);
+      mesh.userData.fig=f;return {f:f,h:holder,m:mesh,mat:mat,phase:i*1.7,hov:0,lift:0}});
+
+    function place(c,animate){var p=L[c.f.dataset.pos];var g=window.gsap;if(!g||!animate){c.h.position.set(p.x,p.y,p.z);c.h.rotation.set(p.rx,p.ry,p.rz);c.mat.color.setScalar(p.tint);return}
+      var toFront=c.f.dataset.pos==='2';
+      g.to(c.h.position,{x:p.x,y:p.y,z:p.z,duration:1.25,ease:'expo.inOut'});
+      g.to(c.h.rotation,{x:p.rx,y:p.ry,z:p.rz,duration:1.25,ease:'expo.inOut'});
+      g.to(c,{lift:toFront?0:.0,duration:.01});
+      if(toFront){g.fromTo(c,{lift:0},{lift:.55,duration:.62,ease:'power2.out',yoyo:true,repeat:1})}
+      var col={v:c.mat.color.r};g.to(col,{v:p.tint,duration:1.1,ease:'power2.inOut',onUpdate:function(){c.mat.color.setScalar(col.v)}})}
+    new MutationObserver(function(){cards.forEach(function(c){place(c,true)})}).observe(fan,{attributes:true,subtree:true,attributeFilter:['data-pos']});
+
+    function size(){var r=wrap.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
+    size();addEventListener('resize',size);
+
+    // pointer: tilt the whole group, hover the card under the cursor, forward clicks
+    var ray=new THREE.Raycaster(),nv=new THREE.Vector2(),tx=0,ty=0,rx=0,ry=0,hit=null;
+    function pick(e){var r=renderer.domElement.getBoundingClientRect();nv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(nv,cam);
+      var hs=ray.intersectObjects(cards.map(function(c){return c.m}),false);return hs.length?hs[0].object:null}
+    var hero=document.getElementById('top');
+    hero.addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect();tx=((e.clientX-r.left)/r.width-.5);ty=((e.clientY-r.top)/r.height-.5);
+      hit=e.target.closest('a,button')?null:pick(e);hero.style.cursor=hit?(hit.userData.fig.dataset.pos==='2'?'zoom-in':'pointer'):''});
+    hero.addEventListener('pointerleave',function(){tx=ty=0;hit=null;hero.style.cursor=''});
+    hero.addEventListener('click',function(e){if(e.target.closest('a,button,input'))return;var o=pick(e);if(o){e.preventDefault();o.userData.fig.click()}});
+
+    var vis=true;new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(stage);
+    fan.classList.add('is-3d');
+    var clock=new THREE.Clock();
+    renderer.setAnimationLoop(function(){if(!vis||document.hidden)return;var t=clock.getElapsedTime();
+      rx+=(ty*.22-rx)*.06;ry+=(tx*.34-ry)*.06;group.rotation.x=rx;group.rotation.y=ry;
+      cards.forEach(function(c){var target=(hit===c.m)?1:0;c.hov+=(target-c.hov)*.12;
+        c.m.position.y=Math.sin(t*.8+c.phase)*.035+c.lift*.25;c.m.position.z=c.hov*.18+c.lift*.6;c.m.rotation.z=Math.sin(t*.6+c.phase)*.006});
+      renderer.render(scene,cam)});
+    wrap.style.opacity='1';
+  }
 });
 </script>
 </body>
