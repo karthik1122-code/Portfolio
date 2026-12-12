@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E2BD6'/%3E%3Ctext x='32' y='45' font-family='Arial' font-weight='800' font-size='38' text-anchor='middle' fill='%23F3EFE6'%3EK%3C/text%3E%3C/svg%3E">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Karthik Uppari","url":"https://karthikuppari.vercel.app/","jobTitle":"AI and software engineering intern candidate","email":"upparikarthik505@gmail.com","sameAs":["https://github.com/karthik1122-code","https://linkedin.com/in/karthik-uppari-4005a7373"],"address":{"@type":"PostalAddress","addressLocality":"Hyderabad","addressCountry":"IN"},"memberOf":{"@type":"CollegeOrUniversity","name":"NxtWave Institute of Advanced Technologies"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <script defer src="assets/vendor/gsap.min.js"></script><script defer src="assets/vendor/ScrollTrigger.min.js"></script><script defer src="assets/vendor/lenis.min.js"></script>
 <style>
 :root{
@@ -655,6 +655,15 @@ html.lenis,html.lenis body{height:auto}
 .gl3d canvas{display:block;width:100%;height:100%}
 .fan.is-3d figure{visibility:hidden}
 .fan.is-3d~.fan-cap{z-index:6}
+
+/* ov-motion3/type.css */
+/* Round 2: typography */
+#work .info .n span{display:inline-block;font:400 clamp(44px,4.6vw,72px)/.9 var(--serif);letter-spacing:-.02em}
+.sec-h h2 .ch,.contact h2 .ch{display:inline-block;will-change:transform}
+.sec-h h2.fill,.contact h2.fill{--fillc:#F3EFE6}
+.sec-h h2.fill em,.contact h2.fill em{--fillc:#A3A3AA}
+.contact h2.fill em{--fillc:rgba(243,239,230,.7)}
+.hero h1 .lt{display:inline-block;font-variation-settings:'wght' var(--w,800);transition:font-variation-settings .5s cubic-bezier(.2,.8,.2,1)}
 </style>
 </head>
 <body>
@@ -1033,7 +1042,17 @@ document.addEventListener('DOMContentLoaded',function(){
     g.from(w,Object.assign({yPercent:110,duration:1.1,ease:'expo.out',stagger:.06,scrollTrigger:{trigger:el,start:'top 88%',once:true}},opts||{}))})}
   // the old fade on these parents would double up, so let the words carry it
   [].forEach.call(document.querySelectorAll('.sec-h, .contact h2'),function(el){el.classList.add('on')});
-  reveal('.sec-h h2');reveal('.contact h2');reveal('#projects h3, .mlc h3',{stagger:.04,duration:1});
+  // characters inside each masked word, for a finer reveal
+  function chars(words){var out=[];words.forEach(function(w){var t=w.textContent;w.textContent='';t.split('').forEach(function(ch){var s=document.createElement('span');s.className='ch';s.textContent=ch;w.appendChild(s);out.push(s)})});return out}
+  // headings: characters rise and settle with a slight turn
+  [].forEach.call(document.querySelectorAll('.sec-h h2'),function(el){if(el.closest('#ml'))return;var c=chars(split(el));if(!c.length)return;
+    g.from(c,{yPercent:120,rotate:9,transformOrigin:'0% 100%',duration:1.15,ease:'expo.out',stagger:.022,scrollTrigger:{trigger:el,start:'top 88%',once:true}})});
+  // Machine learning and Let's talk: letters fill in as you scroll past them
+  [].forEach.call(document.querySelectorAll('#ml .sec-h h2, .contact h2'),function(el){var c=chars(split(el));if(!c.length)return;el.classList.add('fill');
+    g.fromTo(c,{color:'rgba(243,239,230,.16)'},{color:function(i,t){return getComputedStyle(t.closest('em')||el).getPropertyValue('--fillc')||'#F3EFE6'},stagger:.08,ease:'none',scrollTrigger:{trigger:el,start:'top 85%',end:'top 35%',scrub:.6}})});
+  reveal('#projects h3, .mlc h3',{stagger:.04,duration:1});
+  // project index numerals slide in
+  [].forEach.call(document.querySelectorAll('#work .info .n span'),function(n){g.from(n,{xPercent:-70,opacity:0,duration:1.1,ease:'expo.out',scrollTrigger:{trigger:n,start:'top 90%',once:true}})});
 
   // intro: once per session, a quick count while the hero sets
   var hero=document.getElementById('top');var name=hero&&hero.querySelector('h1');var nameWords=[];
@@ -1230,6 +1249,20 @@ document.addEventListener('DOMContentLoaded',function(){
       renderer.render(scene,cam)});
     wrap.style.opacity='1';
   }
+});
+
+// Round 2: the hero name thins out near the cursor (variable weight), desktop only.
+document.addEventListener('DOMContentLoaded',function(){
+  var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var h1=document.querySelector('.hero h1');if(RM||!FINE||!h1)return;
+  // after motion.js has wrapped the words, wrap each letter
+  var words=h1.querySelectorAll('.sw>span');var targets=words.length?words:h1.children;var L=[];
+  [].forEach.call(targets,function(w){var t=w.textContent;w.textContent='';t.split('').forEach(function(c){var s=document.createElement('span');s.className='lt';s.textContent=c;w.appendChild(s);L.push(s)})});
+  var hero=document.getElementById('top'),raf=0,px=-9999,py=-9999;
+  function upd(){raf=0;L.forEach(function(s){var r=s.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,d=Math.hypot(px-cx,py-cy);
+    var k=Math.max(0,1-d/260);s.style.setProperty('--w',Math.round(800-k*560))})}
+  hero.addEventListener('pointermove',function(e){px=e.clientX;py=e.clientY;if(!raf)raf=requestAnimationFrame(upd)});
+  hero.addEventListener('pointerleave',function(){px=py=-9999;if(!raf)raf=requestAnimationFrame(upd)});
 });
 </script>
 </body>
