@@ -319,14 +319,8 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .drawer[open][data-quiet="false"] {
-    animation: enter 0.48s cubic-bezier(0.21, 0.85, 0.24, 1) both;
-  }
   .drawer[open][data-quiet="false"]::backdrop {
     animation: fade 0.36s both;
-  }
-  .drawer[data-quiet="false"] .panel {
-    animation: unveil 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) both;
   }
 }
 @keyframes enter {

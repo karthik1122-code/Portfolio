@@ -9,7 +9,7 @@ export function choreograph(root, signals, active, go, reduced) {
   const state = signals.current;
   const lenis = reduced
     ? null
-    : new Lenis({ autoRaf: false, duration: 1.04, allowNestedScroll: true });
+    : new Lenis({ autoRaf: false, duration: 0.82, allowNestedScroll: true });
   const tick = (time) => {
     if (!document.hidden) lenis.raf(time * 1000);
   };
@@ -22,7 +22,7 @@ export function choreograph(root, signals, active, go, reduced) {
   function select(index) {
     if (disposed || last === index) return;
     last = index;
-    state.preview = null;
+
     panels.forEach((el, i) => {
       el.inert = index !== i;
     });
@@ -30,7 +30,7 @@ export function choreograph(root, signals, active, go, reduced) {
   }
   const frame = root.parentElement;
   const initialY = window.scrollY;
-  // Native scrolling remains available while the pinned animation is paused.
+  // Native scrolling remains available in reduced-motion mode.
   if (reduced) {
     const h = () => innerHeight * 1.4;
     root.style.position = "sticky";
@@ -71,8 +71,8 @@ export function choreograph(root, signals, active, go, reduced) {
         trigger: root,
         pin: true,
         start: "top top",
-        end: () => "+=" + innerHeight * 10.45,
-        scrub: reduced ? true : 0.42,
+        end: () => "+=" + innerHeight * 6.7,
+        scrub: 0.18,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           state.scrollSpeed = Math.min(
@@ -116,20 +116,20 @@ export function choreograph(root, signals, active, go, reduced) {
           immediateRender: false,
           duration: span,
         },
-        at - span,
+        at - span + 0.048,
       );
       sequence.fromTo(
         panel,
         { autoAlpha: 0, yPercent: reduced ? 0 : 5 },
         { autoAlpha: 1, yPercent: 0, duration: span },
-        at,
+        at - 0.048,
       );
       if (!reduced) {
         sequence.fromTo(
           panel.querySelectorAll(".mask > b"),
           { yPercent: 112 },
           { yPercent: 0, stagger: 0.045, duration: 0.26, ease: "power3.out" },
-          at,
+          at - 0.048,
         );
       }
     });
@@ -158,9 +158,14 @@ export function choreograph(root, signals, active, go, reduced) {
         0.68,
       );
       sequence.fromTo(
-        ".artifact",
-        { opacity: 0, x: -44 },
-        { opacity: 1, x: 0, duration: 0.17, stagger: 0.034 },
+        ".artifact > span",
+        { opacity: 0, clipPath: "inset(0 0 100% 0)" },
+        {
+          opacity: 1,
+          clipPath: "inset(0 0 0% 0)",
+          duration: 0.15,
+          stagger: 0.022,
+        },
         1.58,
       );
       sequence.fromTo(
@@ -170,6 +175,42 @@ export function choreograph(root, signals, active, go, reduced) {
         3.58,
       );
     }
+    sequence.fromTo(
+      ".terminal",
+      { clipPath: "inset(100% 0% 0% 0%)" },
+      { clipPath: "inset(0% 0% 0% 0%)", duration: 0.36, ease: "power2.inOut" },
+      3.39,
+    );
+    sequence.fromTo(
+      ".terminal h2 b",
+      { color: "#050507" },
+      { color: "#F4F3EE", duration: 0.23 },
+      3.6,
+    );
+    sequence.from(
+      ".experiment",
+      { y: 28, opacity: 0, stagger: 0.055, duration: 0.21 },
+      2.53,
+    );
+    sequence.fromTo(
+      ".artifacts",
+      { clipPath: "inset(0 100% 0 0)" },
+      { clipPath: "inset(0 0% 0 0)", ease: "power3.inOut", duration: 0.31 },
+      1.37,
+    );
+    sequence.fromTo(
+      ".trace path",
+      { strokeDasharray: 500, strokeDashoffset: 500 },
+      { strokeDashoffset: 0, duration: 0.78 },
+      0.61,
+    );
+    sequence.fromTo(state, { trace: 0 }, { trace: 1, duration: 0.78 }, 0.61);
+    sequence.fromTo(
+      ".answer",
+      { opacity: 0.35, y: 10 },
+      { opacity: 1, y: 0, duration: 0.21 },
+      0.78,
+    );
     ScrollTrigger.refresh();
     go.current = (index, immediate = false) => {
       const st = sequence.scrollTrigger;
@@ -177,7 +218,7 @@ export function choreograph(root, signals, active, go, reduced) {
         st.start +
         (st.end - st.start) * (index === 4 ? 1 : index / sequence.duration());
       if (lenis)
-        lenis.scrollTo(position, { duration: 1.04, immediate, force: true });
+        lenis.scrollTo(position, { duration: 0.82, immediate, force: true });
       else window.scrollTo({ top: position, behavior: "instant" });
       if (immediate) {
         st.update();
@@ -198,24 +239,12 @@ export function choreograph(root, signals, active, go, reduced) {
   };
 }
 
-export function cursorMotion(input, coords, cursor, quiet) {
+export function cursorMotion(input, quiet) {
+  if (quiet) return;
   const s = input.current;
-  let prev,
-    tx = 0,
-    ty = 0,
-    x = 0,
-    y = 0,
-    vx = 0,
-    vy = 0,
-    scale = 1;
+  let prev;
   function move(e) {
     const { clientX: px, clientY: py, timeStamp: t } = e;
-    coords.textContent =
-      "X " +
-      String(Math.round(px)).padStart(4, "0") +
-      "   Y " +
-      String(Math.round(py)).padStart(4, "0");
-    if (quiet) return;
     const k = 3.9 / Math.min(innerWidth, innerHeight);
     s.position.set((px - innerWidth * 0.5) * k, (innerHeight * 0.5 - py) * k);
     if (prev)
@@ -227,66 +256,20 @@ export function cursorMotion(input, coords, cursor, quiet) {
             Math.max(5, t - prev.t),
         ),
       );
-    else {
-      x = px;
-      y = py;
-    }
     prev = { x: px, y: py, t };
-    if (e.pointerType !== "mouse") return;
-    cursor.style.opacity = "1";
-    const target = e.target.closest("a,button,summary");
-    cursor.dataset.action = target?.matches(".drag")
-      ? "Drag"
-      : target?.matches(".artifact")
-        ? "View"
-        : target?.matches("a")
-          ? "Open"
-          : target
-            ? "Exec"
-            : "";
-    const bounds = e.target
-      .closest("a,button,summary")
-      ?.getBoundingClientRect();
-    tx = px;
-    ty = py;
-    scale = bounds ? 1.35 : 1;
-    if (bounds && bounds.width < 230) {
-      tx += (bounds.left + bounds.width / 2 - px) * 0.32;
-      ty += (bounds.top + bounds.height / 2 - py) * 0.32;
-    }
-  }
-  function step(_, ms) {
-    if (!prev) return;
-    const dt = Math.min(0.032, ms / 1000);
-    const steps = Math.max(1, Math.ceil(dt * 120)),
-      h = dt / steps;
-    for (let i = 0; i < steps; i++) {
-      vx += (650 * (tx - x) - 38 * vx) * h;
-      vy += (650 * (ty - y) - 38 * vy) * h;
-      x += vx * h;
-      y += vy * h;
-    }
-    const angle = Math.atan2(vy, vx);
-    const stretch = 1 + Math.min(0.75, Math.hypot(vx, vy) * 0.00022);
-    cursor.style.transform =
-      "translate3d(" + x + "px," + y + "px,0) scale(" + scale + ")";
-    cursor.style.setProperty("--angle", angle + "rad");
-    cursor.style.setProperty("--stretch", String(stretch));
   }
   function reset() {
     prev = null;
     s.position.set(0, 0);
     s.speed = 0;
-    cursor.style.opacity = "0";
-    vx = vy = 0;
   }
   window.addEventListener("pointermove", move, { passive: true });
   document.documentElement.addEventListener("pointerleave", reset);
-  if (!quiet) gsap.ticker.add(step);
+
   return () => {
     window.removeEventListener("pointermove", move);
     document.documentElement.removeEventListener("pointerleave", reset);
-    gsap.ticker.remove(step);
+
     reset();
   };
 }

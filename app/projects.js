@@ -14,6 +14,9 @@ export const projects = [
     repo: "https://github.com/karthik1122-code/cognispace",
     walk: "cognispace",
     slug: "cognispace",
+    result: "Versioned saves",
+    finding:
+      "A stale save triggers a version check. The writer chooses which copy to keep. Live collaborative editing is still out of scope.",
   },
   {
     name: "RecoverFlow",
@@ -30,6 +33,9 @@ export const projects = [
     repo: "https://github.com/karthik1122-code/recoverflow",
     walk: "recoverflow",
     slug: "recoverflow",
+    result: "200 deliveries · 1 record",
+    finding:
+      "A single Postgres transaction deduplicated 200 simultaneous deliveries of the same event in a test. No live payments were involved.",
   },
   {
     name: "DocuMind",
@@ -46,6 +52,9 @@ export const projects = [
     repo: "https://github.com/karthik1122-code/documind",
     walk: "documind",
     slug: "documind",
+    result: "85.7% recall@3",
+    finding:
+      "On 35 answerable questions I wrote, BM25 and LSA put the right passage in the top three 30 times. Two paraphrases defeated every local method.",
   },
   {
     name: "AgentGate",
@@ -53,7 +62,7 @@ export const projects = [
     bul: [
       "Canonicalizes each call before judging it (decodes paths, folds case), so the policy judges exactly what runs. Default deny.",
       "Approval is bound to the hash of one exact call, needs a different person than the actor, expires, and is re-checked against policy at execution.",
-      "Event-sourced runs in a hash-chained log with optimiztic concurrency, so a run can resume after a restart and executes effectively once.",
+      "Event-sourced runs in a hash-chained log with optimistic concurrency, so a run can resume after a restart and executes effectively once.",
       "Adversarial suite of 56 cases: 44 attacks (37 denied, 7 held for a human, 0 executed) and 12 legitimate calls (0 wrongly denied). I wrote both the policy and the attacks.",
       "Per-user accounts with viewer, approver and admin roles: the approver in the log is the signed-in user, not a name the browser sends. 83 passing tests, and 15 hand-applied bugs were each caught by at least one test. No LLM planner yet, so nothing here measures a real model\u2019s injection resistance.",
     ],
@@ -62,6 +71,9 @@ export const projects = [
     repo: "https://github.com/karthik1122-code/agentgate",
     walk: "agentgate",
     slug: "agentgate",
+    result: "0 of 44 attacks ran",
+    finding:
+      "The policy denied 37 scripted attacks and held seven for approval. I wrote the attacks and the rules. This measures the gate in simulation.",
   },
   {
     name: "SpendLog",
@@ -78,6 +90,9 @@ export const projects = [
     repo: "https://github.com/karthik1122-code/spendlog",
     walk: null,
     slug: "spendlog",
+    result: "23 API tests",
+    finding:
+      "Injecting models lets 23 tests exercise the API without a database. These tests leave database integration unmeasured.",
   },
 ];
 export const details = {

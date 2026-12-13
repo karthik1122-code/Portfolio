@@ -1,5 +1,7 @@
 "use client";
-import { useRef, useEffect, useState } from "react";
+import gsap from "gsap";
+import { Flip } from "gsap/Flip";
+import { useRef, useLayoutEffect, useState } from "react";
 import { projects, details } from "./projects";
 import css from "./Study.module.css";
 import dynamic from "next/dynamic";
@@ -270,22 +272,84 @@ export default function Study({ id, close, quiet = false }) {
   const project = projects[id],
     data = details[id],
     study = studies[project.slug];
-  useEffect(() => {
+  const leave = useRef(close);
+  useLayoutEffect(() => {
     const dialog = modal.current;
     dialog.showModal();
-    return () => dialog.close();
-  }, []);
+    const source = document.querySelector(
+      `.artifacts:not([inert]) [data-slug="${project.slug}"] span`,
+    );
+    const panel = dialog.querySelector("#study-name");
+    let closing = false;
+    const ctx = gsap.context(() => {
+      leave.current = close;
+      if (quiet) return;
+      gsap.registerPlugin(Flip);
+      const linked =
+        source?.getBoundingClientRect().width > 0 &&
+        source.textContent === project.name;
+      const tl = gsap.timeline();
+      if (linked) {
+        const home = Flip.getState(panel);
+        Flip.fit(panel, source, { scale: true });
+        tl.add(
+          Flip.to(home, { scale: true, duration: 0.64, ease: "power3.inOut" }),
+        );
+      } else
+        tl.from(panel, {
+          clipPath: "inset(0 0 100% 0)",
+          duration: 0.45,
+          ease: "power3.out",
+        });
+      tl.from(
+        "article > :not(#study-name), header",
+        {
+          y: 18,
+          autoAlpha: 0,
+          duration: 0.38,
+          stagger: 0.022,
+          ease: "power3.out",
+        },
+        0.12,
+      );
+      leave.current = () => {
+        if (closing) return;
+        closing = true;
+        if (
+          linked &&
+          dialog.scrollTop < 10 &&
+          panel.isConnected &&
+          tl.progress() > 0.2
+        ) {
+          tl.eventCallback("onReverseComplete", close)
+            .timeScale(1.65)
+            .reverse();
+        } else
+          gsap.to(dialog, { opacity: 0, duration: 0.16, onComplete: close });
+      };
+    }, dialog);
+    return () => {
+      ctx.revert();
+      dialog.close();
+    };
+  }, [id, quiet]);
+  function dismiss() {
+    leave.current();
+  }
   return (
     <dialog
       className={css.drawer}
       ref={modal}
-      onCancel={close}
+      onCancel={(e) => {
+        e.preventDefault();
+        dismiss();
+      }}
       onClick={(event) => {
         if (
           event.target === modal.current &&
           event.clientX < modal.current.getBoundingClientRect().left
         )
-          close();
+          dismiss();
       }}
       data-lenis-prevent
       data-quiet={quiet}
@@ -293,11 +357,17 @@ export default function Study({ id, close, quiet = false }) {
     >
       <header className={css.top}>
         <small>{data.kind}</small>
-        <button onClick={close}>Close ×</button>
+        <button onClick={dismiss}>Close ×</button>
       </header>
       <article key={project.slug}>
-        <h2 id="study-name">{project.name}</h2>
+        <h2 id="study-name" style={{ width: "fit-content" }}>
+          {project.name}
+        </h2>
         <p className={css.intro}>{project.sum}</p>
+        <div className="finding">
+          <strong>{project.result}</strong>
+          <p>{project.finding}</p>
+        </div>
         <div className={css.actions}>
           <a href={project.live}>Open demo ↗</a>
           <a href={project.repo}>Source ↗</a>
