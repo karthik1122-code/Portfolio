@@ -71,7 +71,7 @@ export function choreograph(root, signals, active, go, reduced) {
         trigger: root,
         pin: true,
         start: "top top",
-        end: () => "+=" + innerHeight * 5.6,
+        end: () => "+=" + innerHeight * 10.45,
         scrub: reduced ? true : 0.42,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
@@ -136,8 +136,14 @@ export function choreograph(root, signals, active, go, reduced) {
     sequence.to({ hold: 0 }, { hold: 1, duration: 0.18 }, 4);
     if (!reduced) {
       sequence.fromTo(
+        ".trace circle",
+        { attr: { cx: 5 } },
+        { attr: { cx: 495 }, duration: 0.78 },
+        0.61,
+      );
+      sequence.fromTo(
         ".trace span",
-        { opacity: 0.25, scaleX: 0.94, transformOrigin: "left" },
+        { opacity: 0.7, scaleX: 0.94, transformOrigin: "left" },
         { opacity: 1, scaleX: 1, duration: 0.1, stagger: 0.1 },
         0.68,
       );
