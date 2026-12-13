@@ -1,5 +1,5 @@
 "use client";
-import { Component, useEffect, useRef, useState } from "react";
+import { Component, useEffect, useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Vector2 } from "three";
 import gsap from "gsap";
@@ -18,6 +18,8 @@ const names = [
   "Approach",
   "Selected work",
   "Laboratory",
+  "Experience",
+  "Skills",
   "Contact",
 ];
 const groups = [order, [2, 0], [3]];
@@ -129,7 +131,7 @@ export default function Home() {
     });
     return () => ctx.revert();
   }, [quiet]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (reduced === null) return;
     // Capture React's committed chapter before reverting the previous timeline.
     const previous = index;
@@ -165,9 +167,15 @@ export default function Home() {
         setOpened("lab");
       } else if (key) {
         setOpened(null);
-        const chapter = ["origin", "method", "work", "lab", "contact"].indexOf(
-          key,
-        );
+        const chapter = [
+          "origin",
+          "method",
+          "work",
+          "lab",
+          "experience",
+          "skills",
+          "contact",
+        ].indexOf(key);
         if (chapter >= 0) go.current?.(chapter, true);
       }
     };
@@ -206,7 +214,9 @@ export default function Home() {
         return;
       const directions = { ArrowRight: 1, ArrowLeft: -1 };
       if (directions[e.key])
-        go.current?.(Math.max(0, Math.min(4, index + directions[e.key])));
+        go.current?.(
+          Math.max(0, Math.min(names.length - 1, index + directions[e.key])),
+        );
     };
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
@@ -252,7 +262,9 @@ export default function Home() {
           <Engine
             particles
             input={input}
-            still={quiet || hidden || opened !== null || index === 2}
+            still={
+              quiet || hidden || opened !== null || [2, 4, 5, 6].includes(index)
+            }
           />
         </Boundary>
       </div>
@@ -273,8 +285,9 @@ export default function Home() {
           >
             Projects <kbd>⌘ K</kbd>
           </button>
-          <button onClick={() => setOpened("experience")}>Experience</button>
-          <button onClick={() => go.current?.(4)}>Contact ↗</button>
+          <button onClick={() => go.current?.(4)}>Experience</button>
+          <button onClick={() => go.current?.(5)}>Skills</button>
+          <button onClick={() => go.current?.(6)}>Contact ↗</button>
         </div>
       </div>
       <div className="edge south">
@@ -366,7 +379,7 @@ export default function Home() {
             </p>
             <div className="links">
               <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
-              <button onClick={() => setOpened("experience")}>
+              <button onClick={() => go.current?.(4)}>
                 Experience &amp; skills ↗
               </button>
             </div>
@@ -435,6 +448,7 @@ export default function Home() {
             />
           </div>
         </div>
+        <Experience />
         <div className="chapter terminal">
           <small>
             <i /> Available for internships
@@ -468,9 +482,7 @@ export default function Home() {
           </div>
         </div>
       </main>
-      {opened === "experience" ? (
-        <Experience exit={() => setOpened(null)} quiet={quiet} />
-      ) : opened === "index" ? (
+      {opened === "index" ? (
         <Directory
           exit={() => setOpened(null)}
           open={(id) => {

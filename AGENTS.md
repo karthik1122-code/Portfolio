@@ -1,13 +1,14 @@
 # Portfolio workflow
 Hard cap of 45 lines forever. Merge and prune before adding.
 - Identity: Karthik Uppari — AI & systems engineer, CS (AI/ML) at NIAT, Hyderabad. Email: upparikarthik505@gmail.com. GitHub: karthik1122-code.
-- Non-Negotiable Copy & Projects: "I build AI products and test them until the numbers hold up.", "Inside a request" (T-Works smart street lights + NIAT Hyderabad), Header (KU, Projects, Experience, Contact). Use system reduced motion with no sound or pause controls, Projects (`01 DocuMind`, `02 AgentGate`, `03 RecoverFlow`, `04 CogniSpace`, `05 SpendLog`), Lab (`Retrieval playground`, `evalkit` +34.6 pts / 52 tests, `TinyGPT` 0.3550 synthetic validation b/b / 12 tests).
+- Non-Negotiable Copy & Projects: "I build AI products and test them until the numbers hold up.", "Inside a request" (T-Works smart street lights + NIAT Hyderabad), Header (KU, Projects, Experience, Skills, Contact). Use system reduced motion with no sound or pause controls, Projects (`01 DocuMind`, `02 AgentGate`, `03 RecoverFlow`, `04 CogniSpace`, `05 SpendLog`), Lab (`Retrieval playground`, `evalkit` +34.6 pts / 52 tests, `TinyGPT` 0.3550 synthetic validation b/b / 12 tests).
 - Editorial palette: `#050507`/`#0D1117` canvas, `#161B22` cards (`1px solid rgba(244,243,238,0.08)`), `#F4F3EE` text, `#8B949E` muted mono, `#2536F6` Electric Cobalt accent, `#3FB950` dot ONLY for "Available for internships".
 - Treat supplied metrics as historical until reproduced. Label their runs and flag discrepancies before publishing.
 - Banned AI Slop: NO purple/indigo/pink gradients, NO soft drop shadows (`shadow-md/lg/xl`), NO generic SaaS 3-column icon cards, NO fake metrics, NO lorem/placeholder text, NO mismatched border radii.
 - Free Stack Only: React Bits (`npx shadcn@latest add @react-bits/...`), EvilCharts, Three.js, GSAP ScrollTrigger, Lenis, Lucide (`1.5px` stroke).
 - Token Hygiene: Read only target files. Output max 6 lines (changed files, gate results, blockers). Run `scripts/audit.sh && npx tsc --noEmit && npm run build` BEFORE opening Playwright MCP.
 - Learned Rules (Max 8 bullets — refine/deduplicate instead of appending endlessly):
+  - Experience, education and skills belong directly in the homepage scroll. Header links are shortcuts.
   - Keep Selected Work full-width and still. Use static diagrams and a title transition. Product previews belong inside studies.
   - Bind every public result to a reproducible source, sample size and limitation. Distinguish replay from live inference.
   - Restore selection, focus and scroll position on close. System reduced motion must expose the same information immediately.
