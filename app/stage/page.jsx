@@ -106,13 +106,12 @@ export default function Stage() {
       <div
         className={styles.canvas}
         role="img"
-        aria-label="A folded chrome and amber glass sculpture ripples with pointer movement."
+        aria-label="A folded chrome and indigo glass sculpture ripples with pointer movement."
       >
         <GraphicsBoundary>
           <Engine input={input} still={paused || hidden} />
         </GraphicsBoundary>
       </div>
-      <div className={styles.grain} aria-hidden="true" />
       <div className={styles.identity}>Karthik Uppari</div>
       <div className={styles.coords} ref={telemetry} aria-hidden="true">
         X 0000 Y 0000

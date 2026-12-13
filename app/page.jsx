@@ -7,6 +7,7 @@ import "lenis/dist/lenis.css";
 import { choreograph, cursorMotion } from "./motion";
 import { projects, details } from "./projects";
 import Study from "./Study";
+import { Directory, LabLinks, Sound, order } from "./Console";
 import { mount } from "./play";
 
 const Engine = dynamic(() => import("./stage/Engine"), { ssr: false });
@@ -14,10 +15,11 @@ const names = [
   "The Signal",
   "The Architecture",
   "The Artifacts",
+  "The Laboratory",
   "The Terminal",
 ];
+const groups = [order, [2, 3, 0], [3, 1, 4]];
 const email = "upparikarthik505@gmail.com";
-const order = [2, 3, 1, 0, 4];
 
 class Boundary extends Component {
   state = { failed: false };
@@ -71,14 +73,16 @@ export default function Home() {
     speed: 0,
     depth: 0,
     preview: null,
+    defaultId: 2,
+    ids: order,
   });
-  const world = useRef(),
-    go = useRef(),
-    coords = useRef(),
-    cursor = useRef(),
-    loader = useRef(),
-    number = useRef(),
-    localTime = useRef();
+  const world = useRef(null),
+    go = useRef(null),
+    coords = useRef(null),
+    cursor = useRef(null),
+    loader = useRef(null),
+    number = useRef(null),
+    localTime = useRef(null);
   const [index, setIndex] = useState(0),
     [opened, setOpened] = useState(null),
     [paused, setPaused] = useState(false);
@@ -88,6 +92,18 @@ export default function Home() {
     [loaded, setLoaded] = useState(false);
   const [copied, setCopied] = useState("Copy email"),
     [hidden, setHidden] = useState(false);
+  const [filter, setFilter] = useState(0);
+  const [cover, setCover] = useState(order[0]);
+  const drag = useRef(null);
+
+  function choose(id) {
+    input.current.defaultId = id;
+    setCover(id);
+  }
+  function stepDeck(direction) {
+    const ids = input.current.ids;
+    choose(ids[(ids.indexOf(cover) + direction + ids.length) % ids.length]);
+  }
   const quiet = reduced || paused;
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
@@ -131,6 +147,10 @@ export default function Home() {
       duration: reduced ? 0 : 0.55,
       ease: "power2.out",
       onUpdate: () => {
+        loader.current.style.setProperty(
+          "--completion",
+          String(progress.value / 100),
+        );
         number.current.textContent = String(
           Math.floor(progress.value),
         ).padStart(3, "0");
@@ -143,18 +163,37 @@ export default function Home() {
         ease: "power4.inOut",
         onComplete: () => setLoaded(true),
       });
-      if (!reduced)
+      if (!reduced) {
         tl.from(
           ".signal .mask b",
           { yPercent: 114, stagger: 0.11, duration: 1.05, ease: "power4.out" },
           "<.24",
         );
+        tl.from(
+          ".lead",
+          { y: 18, autoAlpha: 0, duration: 0.65, ease: "power3.out" },
+          "<.32",
+        );
+      }
     }
-    return () => tl.kill();
+    return () => {
+      tl.kill();
+    };
   }, [font, painted, reduced]);
   useEffect(() => {
     if (reduced === null) return;
-    return choreograph(world.current, input, setIndex, go, quiet);
+    // Capture React's committed chapter before reverting the previous timeline.
+    const previous = index;
+    const cleanup = choreograph(world.current, input, setIndex, go, quiet);
+    const restore = () => {
+      if (previous) go.current?.(previous, true);
+    };
+    restore();
+    const frame = requestAnimationFrame(restore);
+    return () => {
+      cancelAnimationFrame(frame);
+      cleanup();
+    };
   }, [reduced, paused]);
   useEffect(
     () =>
@@ -171,15 +210,22 @@ export default function Home() {
     const hash = () => {
       const key = location.hash.slice(1);
       const id = projects.findIndex((p) => p.slug === key);
+      if (key === "tinygpt" || key === "evalkit") {
+        location.replace("/labs/" + key + "/");
+        return;
+      }
       if (id >= 0) {
         go.current?.(2, true);
         setOpened(id);
-      } else if (["ml", "evalkit", "tinygpt", "play"].includes(key)) {
+      } else if (["ml", "play"].includes(key)) {
         go.current?.(2, true);
         setOpened("lab");
       } else if (key) {
-        const chapter = ["origin", "method", "work", "contact"].indexOf(key);
-        if (chapter >= 0) go.current?.(chapter);
+        setOpened(null);
+        const chapter = ["origin", "method", "work", "lab", "contact"].indexOf(
+          key,
+        );
+        if (chapter >= 0) go.current?.(chapter, true);
       }
     };
     hash();
@@ -188,10 +234,19 @@ export default function Home() {
   }, [loaded]);
   useEffect(() => {
     const keys = (e) => {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.key.toLowerCase() === "k" &&
+        (opened === null || opened === "index")
+      ) {
+        e.preventDefault();
+        setOpened(opened === null ? "index" : null);
+        return;
+      }
       if (opened !== null || e.metaKey || e.altKey || e.ctrlKey) return;
       const directions = { ArrowRight: 1, ArrowLeft: -1 };
       if (directions[e.key])
-        go.current?.(Math.max(0, Math.min(3, index + directions[e.key])));
+        go.current?.(Math.max(0, Math.min(4, index + directions[e.key])));
     };
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
@@ -207,19 +262,33 @@ export default function Home() {
   }
   function close() {
     setOpened(null);
-    history.replaceState(null, "", "#work");
+    history.replaceState(null, "", index === 3 ? "#lab" : "#work");
   }
   async function copy() {
     try {
       await navigator.clipboard.writeText(email);
       setCopied("Copied ✓");
+      window.setTimeout(() => setCopied("Copy email"), 2200);
     } catch {
-      setCopied("Select the address to copy");
+      const node = document.querySelector(".address a");
+      if (node) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const selection = getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+      setCopied("Email selected · copy manually");
     }
   }
   return (
     <>
-      <div className="space" data-view={index} aria-hidden="true">
+      <div
+        className="space"
+        data-static={!!quiet}
+        data-view={index}
+        aria-hidden="true"
+      >
         <Boundary ready={() => setPainted(true)}>
           <Engine
             gallery
@@ -229,13 +298,14 @@ export default function Home() {
           />
         </Boundary>
       </div>
-      <div className="grain" />
       <div ref={loader} className="loader" aria-hidden="true">
+        <small>KU &nbsp;/&nbsp; INITIALIZING</small>
+        <i />
         <span>
           <b ref={number}>000</b>%
         </span>
       </div>
-      <div className="cursor" ref={cursor} />
+      <div className="cursor" aria-hidden="true" ref={cursor} />
       <div className="edge north">
         <button
           className="symbol"
@@ -247,17 +317,29 @@ export default function Home() {
         <span ref={coords} className="coords">
           X 0000 Y 0000
         </span>
-        <button
-          className="sound"
-          onClick={() => setPaused(!paused)}
-          disabled={!!reduced}
-        >
-          {reduced
-            ? "Reduced motion"
-            : paused
-              ? "Play motion"
-              : "Ⅱ Pause motion"}
-        </button>
+        <div className="instruments">
+          <button
+            aria-label="Open project index"
+            aria-keyshortcuts="Meta+k Control+k"
+            title="Project index (⌘K or Ctrl+K)"
+            onClick={() => setOpened("index")}
+          >
+            <em>Spatial</em> / Index
+          </button>
+          <Sound />
+          <button
+            className="sound"
+            aria-pressed={paused}
+            onClick={() => setPaused(!paused)}
+            disabled={!!reduced}
+          >
+            {reduced
+              ? "Reduced motion"
+              : paused
+                ? "Play motion"
+                : "Ⅱ Pause motion"}
+          </button>
+        </div>
       </div>
       <div className="edge south">
         <span className="chapter-name">
@@ -277,11 +359,26 @@ export default function Home() {
         </div>
         <span ref={localTime} />
       </div>
+      <div className="ruler" aria-hidden="true">
+        <i />
+      </div>
       <main ref={world} className="world">
         <div className="chapter signal">
+          <div className="orbit" aria-hidden="true">
+            <span>+</span>
+            <span>+</span>
+            <span>+</span>
+            <span>+</span>
+            <small>( Hyderabad, IN )</small>
+          </div>
           <div className="intro">
             <small>
-              <i /> AI &amp; systems engineer
+              <span className="frequency" aria-hidden="true">
+                {[8, 14, 6, 10, 16, 8, 4].map((h, i) => (
+                  <i key={i} style={{ height: h }} />
+                ))}
+              </span>
+              AI &amp; systems engineer
             </small>
             <h1 aria-label="Karthik Uppari">
               <span className="mask">
@@ -293,20 +390,27 @@ export default function Home() {
                 </b>
               </span>
             </h1>
-          </div>
-          <div className="lead">
-            <p>I build retrieval systems and test how AI agents behave.</p>
-            <button onClick={() => go.current?.(1)}>Scroll to explore ↓</button>
+            <div className="lead">
+              <p>I build retrieval systems and test how AI agents behave.</p>
+              <button onClick={() => go.current?.(1)}>
+                <span aria-hidden="true">↓</span> Scroll to explore
+              </button>
+            </div>
           </div>
         </div>
         <div className="chapter architecture">
           <div className="manifesto">
-            <small>Hyderabad, India · NIAT</small>
+            <small>( Hyderabad, India · NIAT )</small>
             <h2 className="mask">
               <b>
                 Inside a request<em>.</em>
               </b>
             </h2>
+            <div className="trace" aria-hidden="true">
+              <span>01 Retrieve</span>
+              <span>02 Evaluate</span>
+              <span>03 Authorize</span>
+            </div>
             <p className="statement">
               I trace an answer back to its source. I measure what retrieval
               missed. Before an agent acts, I check what it can change.
@@ -324,11 +428,28 @@ export default function Home() {
         </div>
         <div className="chapter artifacts">
           <div className="catalog">
+            <small className="kicker">( 01 — 05 ) Engineering studies</small>
             <h2 className="mask">
               <b>
                 Selected work<em>.</em>
               </b>
             </h2>
+            <div className="filters" role="group" aria-label="Filter projects">
+              {["All", "AI", "Systems"].map((f, i) => (
+                <button
+                  key={f}
+                  aria-pressed={i === filter}
+                  onClick={() => {
+                    setFilter(i);
+                    input.current.preview = null;
+                    input.current.ids = groups[i];
+                    choose(input.current.ids[0]);
+                  }}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
             <div
               className="list"
               onMouseLeave={() => (input.current.preview = null)}
@@ -336,9 +457,11 @@ export default function Home() {
               {order.map((id, i) => (
                 <button
                   key={id}
+                  hidden={!groups[filter].includes(id)}
+                  data-front={id === cover}
                   className="artifact"
-                  onMouseEnter={() => (input.current.preview = id)}
-                  onFocus={() => (input.current.preview = id)}
+                  onMouseEnter={() => choose(id)}
+                  onFocus={() => choose(id)}
                   onBlur={() => (input.current.preview = null)}
                   onClick={() => open(id)}
                 >
@@ -350,44 +473,130 @@ export default function Home() {
               ))}
             </div>
             <div className="links">
+              <button onClick={() => go.current?.(3)}>Explore the lab ↓</button>
               <button onClick={() => open("lab")}>
                 Retrieval playground ↗
               </button>
-              <a href="/studies/evalkit-report.html">evalkit ↗</a>
-              <a href="https://github.com/karthik1122-code/tinygpt">
-                TinyGPT ↗
-              </a>
             </div>
+          </div>
+          <div
+            className="deck"
+            role="group"
+            aria-label="Project previews"
+            onKeyDown={(e) => {
+              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+              e.stopPropagation();
+              e.preventDefault();
+              stepDeck(e.key === "ArrowRight" ? 1 : -1);
+            }}
+          >
+            <button
+              className="drag"
+              title="Drag to change project or click to open"
+              aria-label={"Open " + projects[cover].name + " study"}
+              onPointerDown={(e) => {
+                drag.current = e.clientX;
+                e.currentTarget.setPointerCapture(e.pointerId);
+              }}
+              onPointerCancel={() => (drag.current = null)}
+              onClick={(e) => {
+                const diff =
+                  drag.current === null || e.detail === 0
+                    ? 0
+                    : e.clientX - drag.current;
+                drag.current = null;
+                if (Math.abs(diff) > 30) stepDeck(diff < 0 ? 1 : -1);
+                else open(cover);
+              }}
+            >
+              {quiet && (
+                <img src={"/assets/" + details[cover].img + ".webp"} alt="" />
+              )}
+            </button>
+            <div className="deckbar">
+              <small aria-live="polite">
+                ( 0{order.indexOf(cover) + 1} ) &nbsp; {projects[cover].name}
+              </small>
+              <button
+                onClick={() => stepDeck(-1)}
+                aria-label="Previous preview"
+              >
+                ←
+              </button>
+              <button onClick={() => stepDeck(1)} aria-label="Next preview">
+                →
+              </button>
+            </div>
+          </div>
+        </div>
+        <div className="chapter experiments">
+          <div className="research">
+            <small>( 06 — 07 ) Machine learning</small>
+            <h2 className="mask">
+              <b>
+                Laboratory<em>.</em>
+              </b>
+            </h2>
+            <p className="lab-intro">
+              I build AI products and test them until the numbers hold up.
+            </p>
+            <LabLinks play={() => open("lab")} />
           </div>
         </div>
         <div className="chapter terminal">
           <small>
-            <i /> Available for internships
+            <i /> Right now
           </small>
           <h2 className="mask">
             <b>
               Let’s talk<em>.</em>
             </b>
           </h2>
+          <p className="education">
+            CS (AI/ML) student at NIAT, Hyderabad. Open to internships.
+          </p>
           <div className="address">
             <a href={"mailto:" + email}>{email}</a>
             <button onClick={copy} aria-live="polite">
               {copied}
             </button>
           </div>
-          <div className="links">
+          <div className="links footerlinks">
             <a href="https://github.com/karthik1122-code">GitHub ↗</a>
             <a href="https://linkedin.com/in/karthik-uppari-4005a7373">
               LinkedIn ↗
             </a>
             <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
+            <button
+              onClick={() => {
+                history.replaceState(null, "", "#origin");
+                go.current?.(0);
+              }}
+            >
+              Back to top ↑
+            </button>
           </div>
         </div>
       </main>
-      {opened === "lab" ? (
+      {opened === "index" ? (
+        <Directory
+          exit={() => setOpened(null)}
+          open={(id) => {
+            setOpened(null);
+            requestAnimationFrame(() => {
+              go.current?.(2, true);
+              open(id);
+            });
+          }}
+          jump={(i) => {
+            setOpened(null);
+            requestAnimationFrame(() => go.current?.(i, true));
+          }}
+        />
+      ) : opened === "lab" ? (
         <Playground close={close} />
       ) : opened !== null ? (
-        <Study id={opened} close={close} />
+        <Study quiet={quiet} id={opened} close={close} />
       ) : null}
     </>
   );

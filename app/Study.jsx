@@ -1,9 +1,275 @@
-import { useRef, useEffect } from "react";
+"use client";
+import { useRef, useEffect, useState } from "react";
 import { projects, details } from "./projects";
-export default function Study({ id, close }) {
+import css from "./Study.module.css";
+import dynamic from "next/dynamic";
+const Telemetry = dynamic(() => import("./Telemetry"), { ssr: false });
+
+// The scales describe different experiments. Never compare bars across studies.
+const studies = {
+  documind: {
+    flow: [
+      ["Express 5", "Split documentation at section headings."],
+      [
+        "BM25 + LSA",
+        "Rank passages by keywords and local semantic similarity.",
+      ],
+      ["RRF", "Fuse the two rankings and rerank the candidates."],
+      ["Answer gate", "Cite a source sentence or decline the question."],
+    ],
+    title: "Recall on 35 answerable questions",
+    max: 100,
+    unit: "%",
+    rows: [
+      ["Recall@1", 71.4, "The first passage contains the answer."],
+      ["Recall@3", 85.7, "The answer appears in the first three passages."],
+      [
+        "Recall@5",
+        91.4,
+        "The answer appears in the first five passages. This measures retrieval, not answer accuracy.",
+      ],
+    ],
+    initial: 2,
+  },
+  agentgate: {
+    flow: [
+      ["Tool call", "Normalize paths and casing before evaluation."],
+      ["Policy", "Deny by default and identify calls requiring review."],
+      ["Approval", "Bind a second person's approval to the exact call hash."],
+      [
+        "Execution",
+        "Check policy again and write the event to a hash-chained log.",
+      ],
+    ],
+    title: "Outcomes for 44 adversarial calls",
+    max: 44,
+    rows: [
+      ["Denied", 37, "Policy rejected the call."],
+      ["Held", 7, "The call required a human decision before execution."],
+      [
+        "Executed",
+        0,
+        "No attack reached execution. The suite also includes 12 legitimate calls.",
+      ],
+    ],
+  },
+  recoverflow: {
+    flow: [
+      ["Webhook", "Verify the Razorpay signature and deduplicate the event."],
+      ["Diagnosis", "Match failure signals against deterministic rules."],
+      [
+        "Policy",
+        "Check consent, value and confidence before proposing a response.",
+      ],
+      ["Human review", "Require approval for a single bounded action."],
+    ],
+    title: "Correct diagnoses on 47 regression cases",
+    max: 47,
+    rows: [
+      [
+        "Before fixes",
+        34,
+        "The first run exposed a rule that matched “fund” inside “Refund processed”.",
+      ],
+      [
+        "After fixes",
+        46,
+        "The same cases were rerun after the fixes. One diagnosis remained incorrect.",
+      ],
+    ],
+    initial: 1,
+  },
+  cognispace: {
+    flow: [
+      ["TipTap", "Select a passage for Copilot to edit."],
+      ["Gemini", "Stream the proposed revision over server-sent events."],
+      ["Review", "Accept the text, stop generation or undo the change."],
+      [
+        "Autosave",
+        "Confirm the saved version with the server and handle conflicts.",
+      ],
+    ],
+    title: "Server test suite",
+    countNote: "The suite exercises the API, AI routes and workspace behavior.",
+  },
+  spendlog: {
+    flow: [
+      ["React", "Debounce the search query across all months."],
+      ["Express", "Read the session token from the HTTP-only cookie."],
+      ["MongoDB", "Scope the expense query to the signed-in user."],
+      ["Results", "Return a page of up to 50 matching expenses."],
+    ],
+    title: "Automated test suite",
+    countNote:
+      "Unit tests inject fake models. A separate Playwright journey uses a real MongoDB in CI.",
+  },
+};
+
+function Diagram({ flow }) {
+  return (
+    <ol className={css.flow} aria-label="Request path">
+      {flow.map(([node, detail], i) => (
+        <li key={node}>
+          <span aria-hidden="true">0{i + 1}</span>
+          <strong>{node}</strong>
+          <p>{detail}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Evidence({ study, data, quiet }) {
+  const [selected, select] = useState(study.initial ?? 0);
+  const { rows, max, unit = "" } = study;
+  const count = Number(data.stats[0].v);
+  return (
+    <section className={css.results} aria-labelledby="metrics-title">
+      <small>Measured outcomes</small>
+      <h3 id="metrics-title">{study.title}</h3>
+      {rows ? (
+        <>
+          <div
+            className={css.plotArea}
+            role="group"
+            aria-label={"Chart scale 0 to " + max + unit}
+          >
+            <Telemetry
+              rows={rows}
+              max={max}
+              selected={selected}
+              quiet={quiet}
+            />
+            {rows.map(([name, value], index) => (
+              <button
+                key={name}
+                className={css.row}
+                aria-pressed={selected === index}
+                onClick={() => select(index)}
+                onFocus={() => select(index)}
+                onMouseEnter={() => select(index)}
+              >
+                {name}
+                <span className={css.track} aria-hidden="true">
+                  <span style={{ width: (100 * value) / max + "%" }} />
+                </span>
+                <strong>
+                  {value}
+                  {unit}
+                </strong>
+              </button>
+            ))}
+          </div>
+          <p className={css.note} aria-live="polite">
+            {rows[selected][2]}
+          </p>
+        </>
+      ) : (
+        <details className={css.tally}>
+          <summary>
+            <span aria-hidden="true">
+              {Array.from({ length: count }, (_, i) => (
+                <i key={i} />
+              ))}
+            </span>
+            {count} tests
+          </summary>
+          <p className={css.note}>{study.countNote}</p>
+        </details>
+      )}
+      {data.stats.map(({ v, l }) => (
+        <p className={css.stat} key={l}>
+          <strong>{v}</strong> {l}
+        </p>
+      ))}
+      {data.limit && <p className={css.limit}>{data.limit}</p>}
+    </section>
+  );
+}
+
+function Viewer({ project, data, study }) {
+  const [active, setActive] = useState(0);
+  const tabs = useRef([]);
+  const names = ["Product UI", "System Architecture X-Ray"];
+  function move(event) {
+    const index = {
+      ArrowLeft: 1 - active,
+      ArrowRight: 1 - active,
+      Home: 0,
+      End: 1,
+    }[event.key];
+    if (index === undefined) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setActive(index);
+    tabs.current[index].focus();
+  }
+  return (
+    <>
+      <div
+        role="tablist"
+        aria-label="Study view"
+        className={css.tabs}
+        onKeyDown={move}
+      >
+        {names.map((name, i) => (
+          <button
+            key={name}
+            role="tab"
+            id={"view-" + i}
+            ref={(node) => {
+              tabs.current[i] = node;
+            }}
+            aria-controls="study-panel"
+            aria-selected={active === i}
+            tabIndex={active === i ? 0 : -1}
+            onClick={() => setActive(i)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <div
+        key={active}
+        className={css.panel}
+        id="study-panel"
+        role="tabpanel"
+        aria-labelledby={"view-" + active}
+        tabIndex={0}
+      >
+        {active === 1 ? (
+          <Diagram flow={study.flow} />
+        ) : project.walk ? (
+          <video
+            controls
+            playsInline
+            preload="none"
+            width="1280"
+            height="720"
+            poster={"/assets/walk-" + project.walk + ".webp"}
+            aria-label={project.name + " walkthrough"}
+          >
+            <source src={"/assets/walk-" + project.walk + ".webm"} />
+            <source src={"/assets/walk-" + project.walk + ".mp4"} />
+          </video>
+        ) : (
+          <img
+            alt={project.name + " product screenshot"}
+            width="1100"
+            height="687"
+            src={"/assets/" + data.img + ".webp"}
+          />
+        )}
+      </div>
+    </>
+  );
+}
+
+export default function Study({ id, close, quiet = false }) {
   const modal = useRef(null);
   const project = projects[id],
-    data = details[id];
+    data = details[id],
+    study = studies[project.slug];
   useEffect(() => {
     const dialog = modal.current;
     dialog.showModal();
@@ -11,57 +277,50 @@ export default function Study({ id, close }) {
   }, []);
   return (
     <dialog
+      className={css.drawer}
       ref={modal}
       onCancel={close}
+      onClick={(event) => {
+        if (
+          event.target === modal.current &&
+          event.clientX < modal.current.getBoundingClientRect().left
+        )
+          close();
+      }}
       data-lenis-prevent
+      data-quiet={quiet}
       aria-labelledby="study-name"
     >
-      <button className="close" onClick={close}>
-        Close ×
-      </button>
-      <small>{data.kind}</small>
-      <h2 id="study-name">{project.name}</h2>
-      <p>{project.sum}</p>
-      <div className="links">
-        <a href={project.live}>Open demo ↗</a>
-        <a href={project.repo}>Source ↗</a>
-      </div>
-      {project.walk ? (
-        <video
-          controls
-          playsInline
-          preload="none"
-          poster={"/assets/walk-" + project.walk + ".webp"}
-          aria-label={project.name + " walkthrough"}
-        >
-          <source src={"/assets/walk-" + project.walk + ".webm"} />
-          <source src={"/assets/walk-" + project.walk + ".mp4"} />
-        </video>
-      ) : (
-        <img alt={project.name} src={"/assets/" + data.img + ".webp"} />
-      )}
-      {data.dec.map(([title, body]) => (
-        <div key={title}>
-          <h3>{title}</h3>
-          <p>{body}</p>
+      <header className={css.top}>
+        <small>{data.kind}</small>
+        <button onClick={close}>Close ×</button>
+      </header>
+      <article key={project.slug}>
+        <h2 id="study-name">{project.name}</h2>
+        <p className={css.intro}>{project.sum}</p>
+        <div className={css.actions}>
+          <a href={project.live}>Open demo ↗</a>
+          <a href={project.repo}>Source ↗</a>
         </div>
-      ))}
-      <h3>Measured outcomes</h3>
-      {data.stats.map((s) => (
-        <p key={s.l}>
-          <strong>{s.v}</strong> {s.l}
-        </p>
-      ))}
-      <p>{data.limit}</p>
-      <details>
-        <summary>Implementation notes</summary>
-        <ul>
-          {project.bul.map((b) => (
-            <li key={b}>{b}</li>
-          ))}
-        </ul>
-        {project.stack}
-      </details>
+        <Viewer project={project} data={data} study={study} />
+        <Evidence study={study} data={data} quiet={quiet} />
+        <small>Engineering decisions</small>
+        {data.dec.map(([title, body]) => (
+          <div key={title} className={css.decision}>
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </div>
+        ))}
+        <details className={css.notes}>
+          <summary>Implementation notes</summary>
+          <ul>
+            {project.bul.map((b) => (
+              <li key={b}>{b}</li>
+            ))}
+          </ul>
+          {project.stack}
+        </details>
+      </article>
     </dialog>
   );
 }
