@@ -14,10 +14,11 @@ const names = [
   "The Signal",
   "The Architecture",
   "The Artifacts",
+  "The Laboratory",
   "The Terminal",
 ];
 const email = "upparikarthik505@gmail.com";
-const order = [2, 3, 1, 0, 4];
+import { Directory, LabLinks, Sound, order } from "./Console";
 
 class Boundary extends Component {
   state = { failed: false };
@@ -71,14 +72,16 @@ export default function Home() {
     speed: 0,
     depth: 0,
     preview: null,
+    defaultId: 2,
+    ids: order,
   });
-  const world = useRef(),
-    go = useRef(),
-    coords = useRef(),
-    cursor = useRef(),
-    loader = useRef(),
-    number = useRef(),
-    localTime = useRef();
+  const world = useRef(null),
+    go = useRef(null),
+    coords = useRef(null),
+    cursor = useRef(null),
+    loader = useRef(null),
+    number = useRef(null),
+    localTime = useRef(null);
   const [index, setIndex] = useState(0),
     [opened, setOpened] = useState(null),
     [paused, setPaused] = useState(false);
@@ -88,6 +91,18 @@ export default function Home() {
     [loaded, setLoaded] = useState(false);
   const [copied, setCopied] = useState("Copy email"),
     [hidden, setHidden] = useState(false);
+  const [filter, setFilter] = useState(0);
+  const [cover, setCover] = useState(order[0]);
+  const drag = useRef(null);
+  const saved = useRef(0);
+  function choose(id) {
+    input.current.defaultId = id;
+    setCover(id);
+  }
+  function stepDeck(direction) {
+    const ids = input.current.ids;
+    choose(ids[(ids.indexOf(cover) + direction + ids.length) % ids.length]);
+  }
   const quiet = reduced || paused;
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
@@ -150,11 +165,25 @@ export default function Home() {
           "<.24",
         );
     }
-    return () => tl.kill();
+    return () => {
+      tl.kill();
+    };
   }, [font, painted, reduced]);
   useEffect(() => {
     if (reduced === null) return;
-    return choreograph(world.current, input, setIndex, go, quiet);
+    const previous = saved.current;
+    const cleanup = choreograph(
+      world.current,
+      input,
+      (i) => {
+        saved.current = i;
+        setIndex(i);
+      },
+      go,
+      quiet,
+    );
+    if (previous) go.current?.(previous, true);
+    return cleanup;
   }, [reduced, paused]);
   useEffect(
     () =>
@@ -171,14 +200,20 @@ export default function Home() {
     const hash = () => {
       const key = location.hash.slice(1);
       const id = projects.findIndex((p) => p.slug === key);
+      if (key === "tinygpt" || key === "evalkit") {
+        location.replace("/labs/" + key + "/");
+        return;
+      }
       if (id >= 0) {
         go.current?.(2, true);
         setOpened(id);
-      } else if (["ml", "evalkit", "tinygpt", "play"].includes(key)) {
+      } else if (["ml", "play"].includes(key)) {
         go.current?.(2, true);
         setOpened("lab");
       } else if (key) {
-        const chapter = ["origin", "method", "work", "contact"].indexOf(key);
+        const chapter = ["origin", "method", "work", "lab", "contact"].indexOf(
+          key,
+        );
         if (chapter >= 0) go.current?.(chapter);
       }
     };
@@ -191,7 +226,7 @@ export default function Home() {
       if (opened !== null || e.metaKey || e.altKey || e.ctrlKey) return;
       const directions = { ArrowRight: 1, ArrowLeft: -1 };
       if (directions[e.key])
-        go.current?.(Math.max(0, Math.min(3, index + directions[e.key])));
+        go.current?.(Math.max(0, Math.min(4, index + directions[e.key])));
     };
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
@@ -207,19 +242,25 @@ export default function Home() {
   }
   function close() {
     setOpened(null);
-    history.replaceState(null, "", "#work");
+    history.replaceState(null, "", index === 3 ? "#lab" : "#work");
   }
   async function copy() {
     try {
       await navigator.clipboard.writeText(email);
       setCopied("Copied ✓");
+      window.setTimeout(() => setCopied("Copy email"), 2200);
     } catch {
       setCopied("Select the address to copy");
     }
   }
   return (
     <>
-      <div className="space" data-view={index} aria-hidden="true">
+      <div
+        className="space"
+        data-static={!!quiet}
+        data-view={index}
+        aria-hidden="true"
+      >
         <Boundary ready={() => setPainted(true)}>
           <Engine
             gallery
@@ -229,13 +270,12 @@ export default function Home() {
           />
         </Boundary>
       </div>
-      <div className="grain" />
       <div ref={loader} className="loader" aria-hidden="true">
         <span>
           <b ref={number}>000</b>%
         </span>
       </div>
-      <div className="cursor" ref={cursor} />
+      <div className="cursor" aria-hidden="true" ref={cursor} />
       <div className="edge north">
         <button
           className="symbol"
@@ -247,17 +287,27 @@ export default function Home() {
         <span ref={coords} className="coords">
           X 0000 Y 0000
         </span>
-        <button
-          className="sound"
-          onClick={() => setPaused(!paused)}
-          disabled={!!reduced}
-        >
-          {reduced
-            ? "Reduced motion"
-            : paused
-              ? "Play motion"
-              : "Ⅱ Pause motion"}
-        </button>
+        <div className="instruments">
+          <button
+            aria-label="Open project index"
+            onClick={() => setOpened("index")}
+          >
+            <em>Spatial</em> / Index
+          </button>
+          <Sound />
+          <button
+            className="sound"
+            aria-pressed={paused}
+            onClick={() => setPaused(!paused)}
+            disabled={!!reduced}
+          >
+            {reduced
+              ? "Reduced motion"
+              : paused
+                ? "Play motion"
+                : "Ⅱ Pause motion"}
+          </button>
+        </div>
       </div>
       <div className="edge south">
         <span className="chapter-name">
@@ -279,6 +329,13 @@ export default function Home() {
       </div>
       <main ref={world} className="world">
         <div className="chapter signal">
+          <div className="orbit" aria-hidden="true">
+            <span>+</span>
+            <span>+</span>
+            <span>+</span>
+            <span>+</span>
+            <small>( Hyderabad, IN )</small>
+          </div>
           <div className="intro">
             <small>
               <i /> AI &amp; systems engineer
@@ -293,20 +350,27 @@ export default function Home() {
                 </b>
               </span>
             </h1>
-          </div>
-          <div className="lead">
-            <p>I build retrieval systems and test how AI agents behave.</p>
-            <button onClick={() => go.current?.(1)}>Scroll to explore ↓</button>
+            <div className="lead">
+              <p>I build retrieval systems and test how AI agents behave.</p>
+              <button onClick={() => go.current?.(1)}>
+                Scroll to explore ↓
+              </button>
+            </div>
           </div>
         </div>
         <div className="chapter architecture">
           <div className="manifesto">
-            <small>Hyderabad, India · NIAT</small>
+            <small>( Hyderabad, India · NIAT )</small>
             <h2 className="mask">
               <b>
                 Inside a request<em>.</em>
               </b>
             </h2>
+            <div className="trace" aria-hidden="true">
+              <span>01 Retrieve</span>
+              <span>02 Evaluate</span>
+              <span>03 Authorize</span>
+            </div>
             <p className="statement">
               I trace an answer back to its source. I measure what retrieval
               missed. Before an agent acts, I check what it can change.
@@ -329,6 +393,22 @@ export default function Home() {
                 Selected work<em>.</em>
               </b>
             </h2>
+            <div className="filters" role="group" aria-label="Filter projects">
+              {["All", "AI", "Systems"].map((f, i) => (
+                <button
+                  key={f}
+                  aria-pressed={i === filter}
+                  onClick={() => {
+                    setFilter(i);
+                    input.current.preview = null;
+                    input.current.ids = [order, [2, 3, 0], [3, 1, 4]][i];
+                    choose(input.current.ids[0]);
+                  }}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
             <div
               className="list"
               onMouseLeave={() => (input.current.preview = null)}
@@ -336,9 +416,15 @@ export default function Home() {
               {order.map((id, i) => (
                 <button
                   key={id}
+                  hidden={
+                    filter === 1
+                      ? ![2, 3, 0].includes(id)
+                      : filter === 2 && ![3, 1, 4].includes(id)
+                  }
+                  data-front={id === cover}
                   className="artifact"
-                  onMouseEnter={() => (input.current.preview = id)}
-                  onFocus={() => (input.current.preview = id)}
+                  onMouseEnter={() => choose(id)}
+                  onFocus={() => choose(id)}
                   onBlur={() => (input.current.preview = null)}
                   onClick={() => open(id)}
                 >
@@ -350,14 +436,60 @@ export default function Home() {
               ))}
             </div>
             <div className="links">
+              <button onClick={() => go.current?.(3)}>Explore the lab ↓</button>
               <button onClick={() => open("lab")}>
                 Retrieval playground ↗
               </button>
-              <a href="/studies/evalkit-report.html">evalkit ↗</a>
-              <a href="https://github.com/karthik1122-code/tinygpt">
-                TinyGPT ↗
-              </a>
             </div>
+          </div>
+          <div className="deck" aria-label="Project previews">
+            <button
+              className="drag"
+              aria-label={"Open " + projects[cover].name + " study"}
+              onPointerDown={(e) => {
+                drag.current = e.clientX;
+                e.currentTarget.setPointerCapture(e.pointerId);
+              }}
+              onPointerCancel={() => (drag.current = null)}
+              onClick={(e) => {
+                const diff =
+                  drag.current === null || e.detail === 0
+                    ? 0
+                    : e.clientX - drag.current;
+                drag.current = null;
+                if (Math.abs(diff) > 30) stepDeck(diff < 0 ? 1 : -1);
+                else open(cover);
+              }}
+            >
+              {quiet && (
+                <img src={"/assets/" + details[cover].img + ".webp"} alt="" />
+              )}
+            </button>
+            <div className="deckbar">
+              <small aria-live="polite">
+                ( 0{order.indexOf(cover) + 1} ) &nbsp; {projects[cover].name}
+              </small>
+              <button
+                onClick={() => stepDeck(-1)}
+                aria-label="Previous preview"
+              >
+                ←
+              </button>
+              <button onClick={() => stepDeck(1)} aria-label="Next preview">
+                →
+              </button>
+            </div>
+          </div>
+        </div>
+        <div className="chapter experiments">
+          <div className="research">
+            <small>( 06 — 07 ) Machine learning</small>
+            <h2 className="mask">
+              <b>
+                Laboratory<em>.</em>
+              </b>
+            </h2>
+            <LabLinks play={() => open("lab")} />
           </div>
         </div>
         <div className="chapter terminal">
@@ -375,19 +507,35 @@ export default function Home() {
               {copied}
             </button>
           </div>
-          <div className="links">
+          <div className="links footerlinks">
             <a href="https://github.com/karthik1122-code">GitHub ↗</a>
             <a href="https://linkedin.com/in/karthik-uppari-4005a7373">
               LinkedIn ↗
             </a>
             <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
+            <button onClick={() => go.current?.(0)}>Back to top ↑</button>
           </div>
         </div>
       </main>
-      {opened === "lab" ? (
+      {opened === "index" ? (
+        <Directory
+          exit={() => setOpened(null)}
+          open={(id) => {
+            setOpened(null);
+            requestAnimationFrame(() => {
+              go.current?.(2, true);
+              open(id);
+            });
+          }}
+          jump={(i) => {
+            setOpened(null);
+            requestAnimationFrame(() => go.current?.(i, true));
+          }}
+        />
+      ) : opened === "lab" ? (
         <Playground close={close} />
       ) : opened !== null ? (
-        <Study id={opened} close={close} />
+        <Study quiet={quiet} id={opened} close={close} />
       ) : null}
     </>
   );

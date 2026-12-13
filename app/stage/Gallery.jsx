@@ -6,7 +6,7 @@ import { details } from "../projects";
 
 // A clip-space plane keeps the preview aligned with the index as the camera crosses the core.
 const vertex = `
- uniform float clockTime, bend, aspect, reveal;
+ uniform float clockTime, bend, aspect, reveal, tilt, layer;
  uniform vec2 anchor;
  varying vec2 tex;
  void main(){
@@ -15,11 +15,14 @@ const vertex = `
    p.y += .035*bend*sin(uv.x*5.+clockTime*4.);
    p.x += .018*bend*sin(uv.y*6.+clockTime*3.);
    p.y *= smoothstep(0.,1.,reveal);
-   gl_Position=vec4(p*vec2(.79,.494*aspect)+anchor,0.,1.);
+   float z=1.+tilt*p.x+.1*p.y*(1.-reveal);
+   vec2 span=vec2(.77,.481*aspect)*(1.-layer*.046);
+   p.y+=p.x*(tilt*.13+layer*.027);
+   gl_Position=vec4(p*span+(anchor+vec2(layer*.018,layer*.055))*z,0.,z);
  }`;
 const fragment = `
  uniform sampler2D photo;
- uniform float bend, clockTime, reveal;
+ uniform float bend, clockTime, reveal, layer;
  varying vec2 tex;
  void main(){
    vec2 p=tex;
@@ -29,21 +32,28 @@ const fragment = `
    gl_FragColor=vec4(texture2D(photo,p+offset).r,texture2D(photo,p).g,
        texture2D(photo,p-offset).b,reveal);
    // Keep light screenshots below the studio bloom threshold.
-   gl_FragColor.rgb *= .68;
+   gl_FragColor.rgb *= .68*exp(-layer*.92);
+   vec2 border=min(tex,1.-tex)/max(fwidth(tex),vec2(.0001));
+   if(min(border.x,border.y)<1.)gl_FragColor.rgb=vec3(.22,.24,.38);
+   #include <tonemapping_fragment>
+   #include <colorspace_fragment>
  }`;
 export default function Gallery({ input }) {
-  const plane = useRef();
+  const planes = useRef([]);
   const { size } = useThree();
   const maps = useRef(new Map());
   const uniforms = useMemo(
-    () => ({
-      photo: { value: null },
-      clockTime: { value: 0 },
-      bend: { value: 0 },
-      aspect: { value: 1 },
-      anchor: { value: [0.46, 0] },
-      reveal: { value: 0 },
-    }),
+    () =>
+      [0, 1, 2].map((layer) => ({
+        layer: { value: layer },
+        tilt: { value: 0 },
+        photo: { value: null },
+        clockTime: { value: 0 },
+        bend: { value: 0 },
+        aspect: { value: 1 },
+        anchor: { value: [0.46, 0] },
+        reveal: { value: 0 },
+      })),
     [],
   );
   useEffect(() => {
@@ -67,35 +77,58 @@ export default function Gallery({ input }) {
     };
   }, []);
   useFrame((_, dt) => {
-    const s = input.current,
-      u = plane.current.material.uniforms;
-    const selected = maps.current.get(s.preview);
-    const amount =
-      selected && size.width >= 760 && s.depth > 1.7 && s.depth < 2.3 ? 1 : 0;
-    if (selected && selected !== u.photo.value) {
-      u.photo.value = selected;
-      u.bend.value = 1;
-      u.reveal.value = 0.12;
-    }
+    const s = input.current;
+    const ids = s.ids ?? [2, 3, 1, 0, 4];
+    const first = Math.max(0, ids.indexOf(s.preview ?? s.defaultId));
     const ease = 1 - Math.exp(-12 * dt);
-    u.reveal.value += (amount - u.reveal.value) * ease;
-    plane.current.visible = Boolean(u.photo.value) && u.reveal.value > 0.015;
-    u.clockTime.value += dt;
-    u.bend.value += (s.speed - u.bend.value) * ease;
-    u.aspect.value = Math.min(1.95, size.width / size.height);
-    u.anchor.value[1] += (s.position.y * 0.085 - u.anchor.value[1]) * ease;
+    const show = size.width >= 760 && s.depth > 1.58 && s.depth < 2.42;
+    planes.current.forEach((plane, i) => {
+      const u = plane.material.uniforms;
+      const selected = maps.current.get(ids[(first + i) % ids.length]);
+      if (selected && selected !== u.photo.value) {
+        u.photo.value = selected;
+        u.bend.value = 0.86;
+        u.tilt.value = -0.4;
+        u.reveal.value = 0.38;
+      }
+      u.reveal.value += ((show ? 1 : 0) - u.reveal.value) * ease;
+      plane.visible = !!u.photo.value && u.reveal.value > 0.015;
+      if (!plane.visible) return;
+      u.clockTime.value += dt;
+      u.bend.value += (s.speed - u.bend.value) * ease;
+      u.tilt.value +=
+        (Math.max(-0.12, Math.min(0.12, s.position.x * 0.055)) +
+          0.05 -
+          u.tilt.value) *
+        ease;
+      u.aspect.value = Math.min(1.95, size.width / size.height);
+      u.anchor.value[1] +=
+        (s.position.y * 0.04 - 0.045 - u.anchor.value[1]) * ease;
+    });
   });
   return (
-    <mesh ref={plane} visible={false} frustumCulled={false} renderOrder={10}>
-      <planeGeometry args={[1, 1, 48, 24]} />
-      <shaderMaterial
-        uniforms={uniforms}
-        vertexShader={vertex}
-        fragmentShader={fragment}
-        transparent
-        depthTest={false}
-        depthWrite={false}
-      />
-    </mesh>
+    <>
+      {uniforms.map((u, i) => (
+        <mesh
+          key={i}
+          ref={(el) => {
+            planes.current[i] = el;
+          }}
+          visible={false}
+          frustumCulled={false}
+          renderOrder={12 - i}
+        >
+          <planeGeometry args={[1, 1, 48, 24]} />
+          <shaderMaterial
+            uniforms={u}
+            vertexShader={vertex}
+            fragmentShader={fragment}
+            transparent
+            depthTest={false}
+            depthWrite={false}
+          />
+        </mesh>
+      ))}
+    </>
   );
 }
