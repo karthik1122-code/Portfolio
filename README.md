@@ -6,10 +6,11 @@ Next.js static export with a procedural React Three Fiber sculpture, four scroll
 
 ## Editing the experience
 
-- Edit the copy, contact links, chapter order and scroll tracks in `app/page.jsx`.
+- Edit the copy, contact links and chapter order in `app/page.jsx`.
 - In `app/projects.js`, each project and its corresponding details share a numeric index. Add its number to the order in page.jsx. Screenshots use `public/assets/pN.webp`. Use a null walk value to show a still instead of video.
 - `app/play.js` contains the local search corpus and ranking function. The evaluation report lives in `public/studies/`.
-- `app/Scene.jsx` defines the camera anchors, lighting inputs and mesh resolution. `app/metal.js` contains the vertex and fragment programs. Replace the Alloy component to load a mesh from public. The no-WebGL artwork is `public/fallback.svg`.
+- `app/motion.js` coordinates Lenis, ScrollTrigger, camera anchors and cursor physics. Left and right arrow keys move between chapters.
+- `app/stage/Engine.jsx` sets up the mesh and post-processing. `app/stage/shaders.js` contains the metal and lens shaders. `app/stage/Gallery.jsx` renders the project preview plane. The no-WebGL artwork is `public/fallback.svg`.
 - `app/style.css` controls type, colors, layout and reduced motion. The runtime loads fonts locally through Fontsource.
 
-Case studies are directly addressable with fragment links such as [DocuMind](https://karthikuppari.vercel.app/#documind). Use the keyboard to open a project, Escape to close it, and the footer controls to pause motion or copy the email address.
+Case studies are directly addressable with fragment links such as [DocuMind](https://karthikuppari.vercel.app/#documind). Use the keyboard to open a project, Escape to close it, and the motion control and contact chapter to pause motion or copy the email address.

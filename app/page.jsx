@@ -1,30 +1,47 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Component, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Vector2 } from "three";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
 import "lenis/dist/lenis.css";
+import { choreograph, cursorMotion } from "./motion";
 import { projects, details } from "./projects";
+import Study from "./Study";
 import { mount } from "./play";
 
-const Scene = dynamic(() => import("./Scene"), { ssr: false });
-const order = [2, 3, 1, 0, 4];
-const email = "upparikarthik505@gmail.com";
-const chapters = ["Origin", "Method", "Index", "Contact"];
-const notes = [
-  "I build tools that show their sources.",
-  "I measure what they miss.",
-  "And before an agent acts, I check what it can change.",
+const Engine = dynamic(() => import("./stage/Engine"), { ssr: false });
+const names = [
+  "The Signal",
+  "The Architecture",
+  "The Artifacts",
+  "The Terminal",
 ];
+const email = "upparikarthik505@gmail.com";
+const order = [2, 3, 1, 0, 4];
 
-function Study({ id, close }) {
-  const modal = useRef(null);
-  const project = projects[id],
-    data = details[id];
+class Boundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.ready();
+  }
+  render() {
+    return this.state.failed ? (
+      <div className="fallback" />
+    ) : (
+      this.props.children
+    );
+  }
+}
+
+function Playground({ close }) {
+  const modal = useRef(null),
+    lab = useRef(null);
   useEffect(() => {
     const dialog = modal.current;
+    mount(lab.current);
     dialog.showModal();
     return () => dialog.close();
   }, []);
@@ -32,446 +49,330 @@ function Study({ id, close }) {
     <dialog
       ref={modal}
       onCancel={close}
+      aria-label="Retrieval playground"
       data-lenis-prevent
-      aria-labelledby="study-name"
     >
       <button className="close" onClick={close}>
         Close ×
       </button>
-      <small>{data.kind}</small>
-      <h2 id="study-name">{project.name}</h2>
-      <p>{project.sum}</p>
+      <h2>Try retrieval</h2>
+      <div ref={lab} className="lab" />
       <div className="links">
-        <a href={project.live}>Open demo ↗</a>
-        <a href={project.repo}>Source ↗</a>
+        <a href="/studies/evalkit-report.html">evalkit report ↗</a>
+        <a href="https://github.com/karthik1122-code/tinygpt">TinyGPT ↗</a>
       </div>
-      {project.walk ? (
-        <video
-          controls
-          playsInline
-          preload="none"
-          poster={"/assets/walk-" + project.walk + ".webp"}
-          aria-label={project.name + " walkthrough"}
-        >
-          <source src={"/assets/walk-" + project.walk + ".webm"} />
-          <source src={"/assets/walk-" + project.walk + ".mp4"} />
-        </video>
-      ) : (
-        <img alt={project.name} src={"/assets/" + data.img + ".webp"} />
-      )}
-      {data.dec.map(([title, body]) => (
-        <div key={title}>
-          <h3>{title}</h3>
-          <p>{body}</p>
-        </div>
-      ))}
-      <h3>Measured outcomes</h3>
-      {data.stats.map((s) => (
-        <p key={s.l}>
-          <strong>{s.v}</strong> {s.l}
-        </p>
-      ))}
-      <p>{data.limit}</p>
-      <details>
-        <summary>Implementation notes</summary>
-        <ul>
-          {project.bul.map((b) => (
-            <li key={b}>{b}</li>
-          ))}
-        </ul>
-        {project.stack}
-      </details>
     </dialog>
   );
 }
 
 export default function Home() {
-  const signals = useRef({ chapter: 0, speed: 0, cursor: new Vector2() });
-  const [still, setStill] = useState(true),
+  const input = useRef({
+    position: new Vector2(),
+    speed: 0,
+    depth: 0,
+    preview: null,
+  });
+  const world = useRef(),
+    go = useRef(),
+    coords = useRef(),
+    cursor = useRef(),
+    loader = useRef(),
+    number = useRef(),
+    localTime = useRef();
+  const [index, setIndex] = useState(0),
+    [opened, setOpened] = useState(null),
     [paused, setPaused] = useState(false);
-  const [study, setStudy] = useState(null),
-    [preview, setPreview] = useState(null);
-  const [copy, setCopy] = useState("Copy email"),
-    [chapter, setChapter] = useState(0);
-  const lab = useRef(null),
-    coords = useRef(null),
-    ghost = useRef(null),
-    picture = useRef(null);
+  const [reduced, setReduced] = useState(null),
+    [painted, setPainted] = useState(false),
+    [font, setFont] = useState(false),
+    [loaded, setLoaded] = useState(false);
+  const [copied, setCopied] = useState("Copy email"),
+    [hidden, setHidden] = useState(false);
+  const quiet = reduced || paused;
   useEffect(() => {
-    mount(lab.current);
-    const query = matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => setStill(query.matches);
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const change = () => setReduced(media.matches);
+    const visibility = () => setHidden(document.hidden);
     change();
-    query.addEventListener("change", change);
-    function hash() {
-      const id = projects.findIndex((p) => p.slug === location.hash.slice(1));
-      setStudy(id < 0 ? null : id);
-    }
-    hash();
-    window.addEventListener("hashchange", hash);
+    visibility();
+    media.addEventListener("change", change);
+    document.addEventListener("visibilitychange", visibility);
+    document.fonts.ready.then(() => setFont(true));
+    if (!window.WebGL2RenderingContext) setPainted(true);
+    const timeout = setTimeout(() => {
+      setPainted(true);
+      setFont(true);
+    }, 7000);
+    const time = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+    const clock = () => {
+      localTime.current.textContent = time.format(new Date()) + " IST";
+    };
+    clock();
+    const timer = setInterval(clock, 1000);
     return () => {
-      query.removeEventListener("change", change);
-      window.removeEventListener("hashchange", hash);
+      clearTimeout(timeout);
+      clearInterval(timer);
+      media.removeEventListener("change", change);
+      document.removeEventListener("visibilitychange", visibility);
     };
   }, []);
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const s = signals.current;
-    const sections = [...document.querySelectorAll("[data-chapter]")];
-    const track = () => {
-      const mid = innerHeight * 0.5;
-      const index = sections.findLastIndex(
-        (el) => el.getBoundingClientRect().top <= mid,
-      );
-      setChapter(Math.max(0, index));
-    };
-    track();
-    window.addEventListener("scroll", track, { passive: true });
-    const context = gsap.context(() => {
-      sections.forEach((section, i) => {
-        if (i < 3)
-          ScrollTrigger.create({
-            trigger: section,
-            start: "top top",
-            end: "bottom top",
-            onUpdate: (t) => {
-              if (t.isActive) s.chapter = i + t.progress;
-            },
-            onLeave: () => {
-              s.chapter = i + 1;
-            },
-            onLeaveBack: () => {
-              s.chapter = i;
-            },
-          });
-      });
-      if (still || paused) return;
-      gsap.fromTo(
-        ".name b",
-        { yPercent: 114, rotate: 4 },
-        {
-          yPercent: 0,
-          rotate: 0,
-          duration: 1.1,
-          stagger: 0.11,
-          ease: "power4.out",
-        },
-      );
-      gsap.to(".name", {
-        yPercent: -26,
-        scrollTrigger: {
-          trigger: "#origin",
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
-      gsap.fromTo(
-        ".phrase span",
-        { opacity: 0.21 },
-        {
-          opacity: 1,
-          stagger: 0.13,
-          scrollTrigger: {
-            trigger: ".phrase",
-            start: "top 82%",
-            end: "bottom 57%",
-            scrub: 0.4,
-          },
-        },
-      );
-      gsap.fromTo(
-        ".line",
-        { y: 42, opacity: 0.1 },
-        {
-          opacity: 1,
-          y: 0,
-          stagger: 0.06,
-          scrollTrigger: {
-            trigger: ".index",
-            start: "top 85%",
-            end: "top 28%",
-            scrub: 0.35,
-          },
-        },
-      );
-      gsap.fromTo(
-        ".outro",
-        { xPercent: -13 },
-        {
-          xPercent: 0,
-          scrollTrigger: {
-            trigger: "#contact",
-            start: "top bottom",
-            end: "bottom bottom",
-            scrub: true,
-          },
-        },
-      );
+    if (reduced === null || loaded) return;
+    const percent = 20 + (font ? 25 : 0) + (painted ? 55 : 0);
+    const progress = { value: Number(number.current.textContent) };
+    const tl = gsap.timeline();
+    tl.to(progress, {
+      value: percent,
+      duration: reduced ? 0 : 0.55,
+      ease: "power2.out",
+      onUpdate: () => {
+        number.current.textContent = String(
+          Math.floor(progress.value),
+        ).padStart(3, "0");
+      },
     });
-    if (still || paused)
-      return () => {
-        context.revert();
-        window.removeEventListener("scroll", track);
-      };
-    const lenis = new Lenis({
-      duration: 1.08,
-      anchors: true,
-      allowNestedScroll: true,
-    });
-    const tick = (t) => lenis.raf(t * 1000);
-    lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add(tick);
-    let last = performance.now(),
-      x = 0,
-      y = 0;
-    const move = (e) => {
-      if (e.pointerType !== "mouse") return;
-      const now = performance.now(),
-        dt = Math.max(8, now - last);
-      s.speed = Math.min(
-        1,
-        (Math.hypot(e.clientX - x, e.clientY - y) / dt) * 0.45,
-      );
-      x = e.clientX;
-      y = e.clientY;
-      last = now;
-      s.cursor.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2);
-      coords.current.textContent =
-        "X " +
-        String(Math.round(x)).padStart(4, "0") +
-        "   Y " +
-        String(Math.round(y)).padStart(4, "0");
-      const button = e.target.closest("button,a,summary");
-      const box = button?.getBoundingClientRect();
-      const magnet = box && box.width < 250;
-      gsap.to(ghost.current, {
-        x: magnet ? x * 0.65 + (box.left + box.width / 2) * 0.35 : x,
-        y: magnet ? y * 0.65 + (box.top + box.height / 2) * 0.35 : y,
-        scale: button ? 2.4 : 1,
-        opacity: 1,
-        duration: 0.22,
-        overwrite: true,
+    if (percent === 100) {
+      tl.to(loader.current, {
+        yPercent: -101,
+        duration: reduced ? 0 : 0.72,
+        ease: "power4.inOut",
+        onComplete: () => setLoaded(true),
       });
-      if (picture.current) {
-        gsap.to(picture.current, {
-          y: Math.max(-110, Math.min(110, y - innerHeight / 2)) * 0.65,
-          rotation: s.cursor.x * 4,
-          duration: 0.44,
-          overwrite: true,
-        });
-        gsap.fromTo(
-          picture.current,
-          { "--shift": s.speed * 10 + "px" },
-          { "--shift": "0px", duration: 0.5, overwrite: "auto" },
+      if (!reduced)
+        tl.from(
+          ".signal .mask b",
+          { yPercent: 114, stagger: 0.11, duration: 1.05, ease: "power4.out" },
+          "<.24",
         );
+    }
+    return () => tl.kill();
+  }, [font, painted, reduced]);
+  useEffect(() => {
+    if (reduced === null) return;
+    return choreograph(world.current, input, setIndex, go, quiet);
+  }, [reduced, paused]);
+  useEffect(
+    () =>
+      cursorMotion(
+        input,
+        coords.current,
+        cursor.current,
+        quiet || opened !== null,
+      ),
+    [quiet, opened],
+  );
+  useEffect(() => {
+    if (!loaded) return;
+    const hash = () => {
+      const key = location.hash.slice(1);
+      const id = projects.findIndex((p) => p.slug === key);
+      if (id >= 0) {
+        go.current?.(2, true);
+        setOpened(id);
+      } else if (["ml", "evalkit", "tinygpt", "play"].includes(key)) {
+        go.current?.(2, true);
+        setOpened("lab");
+      } else if (key) {
+        const chapter = ["origin", "method", "work", "contact"].indexOf(key);
+        if (chapter >= 0) go.current?.(chapter);
       }
     };
-    window.addEventListener("pointermove", move);
-    return () => {
-      window.removeEventListener("scroll", track);
-      context.revert();
-      lenis.destroy();
-      gsap.ticker.remove(tick);
-      window.removeEventListener("pointermove", move);
+    hash();
+    window.addEventListener("hashchange", hash);
+    return () => window.removeEventListener("hashchange", hash);
+  }, [loaded]);
+  useEffect(() => {
+    const keys = (e) => {
+      if (opened !== null || e.metaKey || e.altKey || e.ctrlKey) return;
+      const directions = { ArrowRight: 1, ArrowLeft: -1 };
+      if (directions[e.key])
+        go.current?.(Math.max(0, Math.min(3, index + directions[e.key])));
     };
-  }, [still, paused]);
-  function show(id) {
-    history.replaceState(null, "", "#" + projects[id].slug);
-    setStudy(id);
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  }, [index, opened]);
+  function open(id) {
+    input.current.preview = null;
+    history.replaceState(
+      null,
+      "",
+      id === "lab" ? "#play" : "#" + projects[id].slug,
+    );
+    setOpened(id);
   }
   function close() {
+    setOpened(null);
     history.replaceState(null, "", "#work");
-    setStudy(null);
-    setPreview(null);
   }
-  async function copyEmail() {
+  async function copy() {
     try {
       await navigator.clipboard.writeText(email);
-      setCopy("Copied ✓");
+      setCopied("Copied ✓");
     } catch {
-      setCopy("Select the address below");
+      setCopied("Select the address to copy");
     }
   }
   return (
     <>
-      <a className="skip" href="#origin">
-        Skip to introduction
-      </a>
-      <div className={"world ch" + chapter} aria-hidden="true">
-        <Scene signals={signals} still={still || paused || study !== null} />
+      <div className="space" data-view={index} aria-hidden="true">
+        <Boundary ready={() => setPainted(true)}>
+          <Engine
+            gallery
+            input={input}
+            still={quiet || hidden || opened !== null}
+            onReady={() => setPainted(true)}
+          />
+        </Boundary>
       </div>
-      <svg
-        width="0"
-        height="0"
-        style={{ position: "absolute" }}
-        aria-hidden="true"
-      >
-        <defs>
-          {["red", "green", "blue"].map((channel, i) => (
-            <filter key={channel} id={channel} colorInterpolationFilters="sRGB">
-              <feColorMatrix
-                type="matrix"
-                values={[0, 1, 2, 3]
-                  .map((row) =>
-                    [0, 1, 2, 3, 4]
-                      .map((col) =>
-                        Number(row === col && (row === i || row === 3)),
-                      )
-                      .join(" "),
-                  )
-                  .join(" ")}
-              />
-            </filter>
-          ))}
-        </defs>
-      </svg>
       <div className="grain" />
-      <div className="pointer" ref={ghost} hidden={still || paused} />
-      <header>
-        <a className="brand" href="#origin" aria-label="Karthik Uppari home">
-          KU<span>.</span>
-        </a>
-        <span className="location">Hyderabad, IN</span>
-        <nav>
-          <a href="#work">
-            Work <sup>05</sup>
-          </a>
-          <a href="#contact">Contact ↗</a>
-        </nav>
-      </header>
-      <aside>
+      <div ref={loader} className="loader" aria-hidden="true">
         <span>
-          0{chapter + 1} / 04 &nbsp; {chapters[chapter]}
+          <b ref={number}>000</b>%
         </span>
+      </div>
+      <div className="cursor" ref={cursor} />
+      <div className="edge north">
+        <button
+          className="symbol"
+          onClick={() => go.current?.(0)}
+          aria-label="Return to the Signal"
+        >
+          KU<em>.</em>
+        </button>
         <span ref={coords} className="coords">
           X 0000 Y 0000
         </span>
-        {!still && (
-          <button onClick={() => setPaused(!paused)}>
-            {paused ? "▶ Resume" : "Ⅱ Pause"}
-          </button>
-        )}
-      </aside>
-      <main>
-        <section id="origin" data-chapter="">
-          <div className="hook">
+        <button
+          className="sound"
+          onClick={() => setPaused(!paused)}
+          disabled={!!reduced}
+        >
+          {reduced
+            ? "Reduced motion"
+            : paused
+              ? "Play motion"
+              : "Ⅱ Pause motion"}
+        </button>
+      </div>
+      <div className="edge south">
+        <span className="chapter-name">
+          0{index + 1} &nbsp; / &nbsp; {names[index]}
+        </span>
+        <div className="rail" role="group" aria-label="Jump to chapter">
+          {names.map((title, i) => (
+            <button
+              key={title}
+              aria-current={index === i ? "step" : undefined}
+              aria-label={title}
+              onClick={() => go.current?.(i)}
+            >
+              <i />
+            </button>
+          ))}
+        </div>
+        <span ref={localTime} />
+      </div>
+      <main ref={world} className="world">
+        <div className="chapter signal">
+          <div className="intro">
             <small>
               <i /> AI &amp; systems engineer
             </small>
-            <h1 className="name" aria-label="Karthik Uppari">
-              <span>
+            <h1 aria-label="Karthik Uppari">
+              <span className="mask">
                 <b>Karthik</b>
-              </span>{" "}
-              <span>
+              </span>
+              <span className="mask">
                 <b>
                   Uppari<em>.</em>
                 </b>
               </span>
             </h1>
-            <p>I build retrieval systems and put AI agents to the test.</p>
+          </div>
+          <div className="lead">
+            <p>I build retrieval systems and test how AI agents behave.</p>
+            <button onClick={() => go.current?.(1)}>Scroll to explore ↓</button>
+          </div>
+        </div>
+        <div className="chapter architecture">
+          <div className="manifesto">
+            <small>Hyderabad, India · NIAT</small>
+            <h2 className="mask">
+              <b>
+                Inside a request<em>.</em>
+              </b>
+            </h2>
+            <p className="statement">
+              I trace an answer back to its source. I measure what retrieval
+              missed. Before an agent acts, I check what it can change.
+            </p>
+            <p>
+              At T-Works, I wired sensors to a model for smart street lights.
+              Today I study AI and machine learning at NIAT and build software
+              around the same question. What happens when the input is messy?
+            </p>
             <div className="links">
-              <a href="#method">Scroll to explore ↓</a>
               <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
+              <button onClick={() => go.current?.(2)}>See the builds ↓</button>
             </div>
           </div>
-        </section>
-        <section id="method" data-chapter="">
-          <div>
-            <small>02 — Inside a request</small>
-            <h2 className="phrase" aria-label={notes.join(" ")}>
-              {notes.map((line) => (
-                <b key={line}>
-                  {line.split(" ").map((word, i) => (
-                    <span key={i}>{word} </span>
-                  ))}
-                </b>
+        </div>
+        <div className="chapter artifacts">
+          <div className="catalog">
+            <h2 className="mask">
+              <b>
+                Selected work<em>.</em>
+              </b>
+            </h2>
+            <div
+              className="list"
+              onMouseLeave={() => (input.current.preview = null)}
+            >
+              {order.map((id, i) => (
+                <button
+                  key={id}
+                  className="artifact"
+                  onMouseEnter={() => (input.current.preview = id)}
+                  onFocus={() => (input.current.preview = id)}
+                  onBlur={() => (input.current.preview = null)}
+                  onClick={() => open(id)}
+                >
+                  <small>0{i + 1}</small>
+                  <span>{projects[id].name}</span>
+                  <small>{details[id].kind}</small>
+                  <em>↗</em>
+                </button>
               ))}
-            </h2>
-            <p>
-              At T-Works I connected sensors to a street-light prototype. Now,
-              as a CS student at NIAT, I study the same problem in software.
-              What happens when the input is messy?
-            </p>
-          </div>
-        </section>
-        <section id="work" data-chapter="">
-          <small>Interactive index</small>
-          <h2>
-            Selected work<em>.</em>
-          </h2>
-          <div
-            className="index"
-            onMouseLeave={() => setPreview(null)}
-            onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget)) setPreview(null);
-            }}
-          >
-            {order.map((id, i) => (
-              <button
-                key={id}
-                className="line"
-                onFocus={() => setPreview(id)}
-                onMouseEnter={() => setPreview(id)}
-                onClick={() => show(id)}
-              >
-                <small>0{i + 1}</small>
-                <span>{projects[id].name}</span>
-                <small>{details[id].kind}</small>
-                <b>↗</b>
+            </div>
+            <div className="links">
+              <button onClick={() => open("lab")}>
+                Retrieval playground ↗
               </button>
-            ))}
-            {preview !== null && (
-              <div
-                ref={picture}
-                className="preview"
-                style={{ top: 10 + 20 * order.indexOf(preview) + "%" }}
-                key={preview}
-                aria-hidden="true"
-              >
-                {[0, 1, 2].map((n) => (
-                  <img
-                    key={n}
-                    alt=""
-                    src={"/assets/" + details[preview].img + ".webp"}
-                  />
-                ))}
-              </div>
-            )}
+              <a href="/studies/evalkit-report.html">evalkit ↗</a>
+              <a href="https://github.com/karthik1122-code/tinygpt">
+                TinyGPT ↗
+              </a>
+            </div>
           </div>
-          <div className="research" id="ml">
-            <small>Proof of work</small>
-            <h2>
-              Try retrieval<em>.</em>
-            </h2>
-            <div ref={lab} className="lab" />
-            <a id="evalkit" href="/studies/evalkit-report.html">
-              <b>evalkit ↗</b>
-              <span>
-                Read the held-out results for 26 Express questions, with
-                uncertainty intervals.
-              </span>
-            </a>
-            <a id="tinygpt" href="https://github.com/karthik1122-code/tinygpt">
-              <b>TinyGPT ↗</b>
-              <span>
-                Compare three tokenizer vocabularies on a transformer trained
-                from scratch.
-              </span>
-            </a>
-          </div>
-        </section>
-        <footer id="contact" data-chapter="">
+        </div>
+        <div className="chapter terminal">
           <small>
-            <i /> Open to internships
+            <i /> Available for internships
           </small>
-          <h2 className="outro">
-            Let’s talk<em>.</em>
+          <h2 className="mask">
+            <b>
+              Let’s talk<em>.</em>
+            </b>
           </h2>
-          <div className="links">
+          <div className="address">
             <a href={"mailto:" + email}>{email}</a>
             <button onClick={copy} aria-live="polite">
-              {copy}
+              {copied}
             </button>
           </div>
           <div className="links">
@@ -479,11 +380,15 @@ export default function Home() {
             <a href="https://linkedin.com/in/karthik-uppari-4005a7373">
               LinkedIn ↗
             </a>
-            <a href="#origin">Top ↑</a>
+            <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
           </div>
-        </footer>
+        </div>
       </main>
-      {study !== null && <Study id={study} close={close} />}
+      {opened === "lab" ? (
+        <Playground close={close} />
+      ) : opened !== null ? (
+        <Study id={opened} close={close} />
+      ) : null}
     </>
   );
 }

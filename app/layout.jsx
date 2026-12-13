@@ -1,3 +1,4 @@
+import "@fontsource/anton/latin.css";
 import "@fontsource-variable/archivo/index.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
 import "./style.css";

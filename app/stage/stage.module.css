@@ -1,0 +1,75 @@
+.stage {
+  --margin: clamp(18px, 3.2vw, 60px);
+  --gold: #ff9d00;
+  position: fixed;
+  inset: 0;
+  background: #050507;
+  color: #e8e8ed;
+  font:
+    450 10px/1.5 "JetBrains Mono Variable",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.canvas,
+.grain {
+  position: absolute;
+  inset: 0;
+}
+.grain {
+  pointer-events: none;
+  opacity: 0.02;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='176' height='176'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.89' stitchTiles='stitch' numOctaves='3'/%3E%3C/filter%3E%3Cpath d='M0 0H176V176H0Z' filter='url(%23grain)'/%3E%3C/svg%3E");
+}
+.identity,
+.coords,
+.mode,
+.control {
+  position: absolute;
+}
+.identity,
+.coords {
+  top: max(var(--margin), env(safe-area-inset-top));
+}
+.identity,
+.mode {
+  left: var(--margin);
+}
+.control,
+.coords {
+  right: var(--margin);
+}
+.coords {
+  white-space: pre;
+  color: #a3a3ab;
+}
+.mode,
+.control {
+  bottom: max(var(--margin), env(safe-area-inset-bottom));
+}
+.mode i {
+  background: var(--gold);
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+}
+.control {
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  padding: 15px;
+  margin: -15px;
+}
+.control:hover,
+.control:focus-visible {
+  color: var(--gold);
+  outline-color: var(--gold);
+}
+.canvas p {
+  position: absolute;
+  top: 45%;
+  left: 10%;
+  width: 80%;
+  text-align: center;
+}
