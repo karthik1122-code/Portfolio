@@ -28,6 +28,8 @@ const fragment = `
    vec2 offset=vec2(.009*bend,0.);
    gl_FragColor=vec4(texture2D(photo,p+offset).r,texture2D(photo,p).g,
        texture2D(photo,p-offset).b,reveal);
+   // Keep light screenshots below the studio bloom threshold.
+   gl_FragColor.rgb *= .68;
  }`;
 export default function Gallery({ input }) {
   const plane = useRef();
@@ -66,7 +68,7 @@ export default function Gallery({ input }) {
   }, []);
   useFrame((_, dt) => {
     const s = input.current,
-      u = uniforms;
+      u = plane.current.material.uniforms;
     const selected = maps.current.get(s.preview);
     const amount =
       selected && size.width >= 760 && s.depth > 1.7 && s.depth < 2.3 ? 1 : 0;

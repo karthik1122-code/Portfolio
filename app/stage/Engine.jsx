@@ -89,10 +89,10 @@ function Sculpture({ input, still }) {
       size.width,
       size.height,
     );
-    uniforms.depth.value = depth;
+    const u = mesh.current.material.uniforms;
+    u.depth.value = depth;
     if (still) return;
     const dt = Math.min(0.05, delta);
-    const u = uniforms;
     u.clockTime.value += dt;
     const ease = 1 - Math.exp(-6 * dt);
     u.pointer.value.lerp(input.current.position, ease);
