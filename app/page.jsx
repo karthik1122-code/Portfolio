@@ -425,6 +425,7 @@ export default function Home() {
               <div
                 ref={picture}
                 className="preview"
+                style={{ top: 10 + 20 * order.indexOf(preview) + "%" }}
                 key={preview}
                 aria-hidden="true"
               >

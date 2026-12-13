@@ -292,8 +292,8 @@ h2 {
 }
 .preview {
   position: absolute;
-  right: 8%;
-  top: calc(50% - 10vw);
+  right: 5%;
+  translate: 0 -50%;
   width: 32vw;
   aspect-ratio: 1.6;
   pointer-events: none;
