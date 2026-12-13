@@ -1,5 +1,5 @@
 export const vertex = /* glsl */ `
-uniform float clockTime, impulse;
+uniform float clockTime, impulse, depth;
 uniform vec2 pointer;
 varying vec3 eyePosition, surfaceNormal;
 varying float fold;
@@ -29,10 +29,10 @@ float simplex(vec3 p) {
 
 vec3 sculpture(vec2 st, out float field) {
   float u=TAU*st.x, v=TAU*st.y;
-  float t=clockTime*.26;
+  float t=clockTime*.26+depth*1.3;
   vec3 axis=vec3(cos(u),sin(u),0.);
-  float turn=2.*u + .56*sin(3.*u+t) + .38*t;
-  float sweep=.88 + .21*cos(3.*u+t) + .12*sin(2.*u-t);
+  float turn=depth*1.25+2.*u + .56*sin(3.*u+t) + .38*t;
+  float sweep=.88+.14*sin(depth*3.) + .21*cos(3.*u+t) + .12*sin(2.*u-t);
   vec3 centre=sweep*axis+vec3(0.,0.,.43*sin(2.*u+.51*t));
   float wide=.64*cos(v), thin=.34*sin(v);
   vec3 offset=axis*(wide*cos(turn)-thin*sin(turn));
@@ -41,7 +41,7 @@ vec3 sculpture(vec2 st, out float field) {
   float influence=exp(-1.8*dot(p.xy-pointer,p.xy-pointer));
   field=simplex(p*1.07+vec3(t,-t*.34,t*.4));
   float ripple=simplex(2.6*p+vec3(-t,.28*t,t));
-  float drift=.152*field+.033*ripple;
+  float drift=(.152+.09*sin(depth*2.))*field+.033*ripple;
   drift+=impulse*influence*(.16+.08*sin(7.*u+v+t));
   p+=normalize(offset)*drift;
   p.x+=.14*sin(2.8*p.y+t);
@@ -61,7 +61,7 @@ void main() {
 
 export const fragment = /* glsl */ `
 uniform vec3 rimA, rimB, chrome, amber, fogTint;
-uniform float fogDensity;
+uniform float fogDensity, depth;
 varying vec3 eyePosition, surfaceNormal;
 varying float fold;
 
@@ -94,7 +94,11 @@ void main() {
   vec3 color=mix(glass,lacquer,.68+.32*fresnel);
   color+=chrome*(.095*rim+.11*fresnel)+amber*edge*.34;
   float fog=1.-exp(-fogDensity*fogDensity*dot(eyePosition,eyePosition));
+  float atIndex=1.-smoothstep(.05,.56,abs(depth-2.));
+  float terminal=smoothstep(2.35,2.95,depth);
+  color*=1.-.975*atIndex-.86*terminal;
   gl_FragColor=vec4(mix(color,fogTint,fog),1.);
+  #include <colorspace_fragment>
 }`;
 
 export const lens = {
