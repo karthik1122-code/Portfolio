@@ -1,0 +1,16 @@
+import "@fontsource-variable/archivo/index.css";
+import "@fontsource-variable/jetbrains-mono/index.css";
+import "./style.css";
+export const metadata = {
+  title: "Karthik Uppari — AI & systems engineering",
+  description:
+    "Retrieval, model evaluation and reliable agent tools. Interactive engineering studies by Karthik Uppari, Hyderabad.",
+  openGraph: { images: ["https://karthikuppari.vercel.app/og.png"] },
+};
+export default function Layout({ children }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}
