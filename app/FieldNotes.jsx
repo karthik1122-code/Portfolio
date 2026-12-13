@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
+import { useEffect, useState } from "react";
 
 const history = [
   [
@@ -22,84 +21,100 @@ const history = [
   ],
   ["2023 – 2025", "Texas International", "Class XII", "90.5%"],
 ];
-export function Experience({ exit, quiet }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const d = ref.current;
-    d.showModal();
-    const ctx = gsap.context(() => {
-      if (!quiet)
-        gsap.from(".record", {
-          y: 20,
-          opacity: 0,
-          stagger: 0.055,
-          duration: 0.46,
-          ease: "power3.out",
-        });
-    }, d);
-    return () => {
-      ctx.revert();
-      d.close();
-    };
-  }, [quiet]);
+const skills = [
+  [
+    "Retrieval",
+    "Python · BM25 · LSA · Reciprocal rank fusion",
+    "documind",
+    "DocuMind",
+  ],
+  [
+    "Machine learning",
+    "PyTorch · Tokenization · Causal attention",
+    "tinygpt",
+    "TinyGPT",
+  ],
+  [
+    "Evaluation",
+    "Exact match · Token F1 · Paired bootstrap",
+    "evalkit",
+    "evalkit",
+  ],
+  [
+    "Backend",
+    "Node.js · Express · PostgreSQL · Webhooks",
+    "recoverflow",
+    "RecoverFlow",
+  ],
+  [
+    "Interfaces",
+    "React · TipTap · Server-sent events · MongoDB",
+    "cognispace",
+    "CogniSpace",
+  ],
+  [
+    "Agent systems",
+    "Policy checks · Event sourcing · Approval flows",
+    "agentgate",
+    "AgentGate",
+  ],
+];
+export function Experience() {
   return (
-    <dialog
-      className="directory background"
-      ref={ref}
-      onCancel={exit}
-      data-lenis-prevent
-      aria-labelledby="experience-title"
-    >
-      <div className="dirhead">
-        <small>Karthik Uppari</small>
-        <button onClick={exit}>Close ×</button>
-      </div>
-      <h2 id="experience-title">
-        Experience<em>.</em>
-      </h2>
-      {history.map(([date, name, role, text]) => (
-        <div className="record" key={name}>
-          <small>{date}</small>
-          <div>
-            <strong>{name}</strong>
-            <p>{role}</p>
+    <>
+      <section className="chapter history" aria-labelledby="experience-title">
+        <div className="sheet">
+          <div className="sheet-head">
+            <h2 className="mask" id="experience-title">
+              <b>
+                Experience<em>.</em>
+              </b>
+            </h2>
+            <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
           </div>
-          <p>{text}</p>
+          {history.map(([date, name, role, text], i) => (
+            <div key={name}>
+              {i === 2 && <h3>Education</h3>}
+              <div className="record">
+                <small>{date}</small>
+                <div>
+                  <strong>{name}</strong>
+                  <p>{role}</p>
+                </div>
+                <p>{text}</p>
+              </div>
+            </div>
+          ))}
         </div>
-      ))}
-      <h3>Skills</h3>
-      {[
-        [
-          "AI & retrieval",
-          "Python, PyTorch, BM25, LSA, evaluation",
-          "documind",
-          "DocuMind",
-        ],
-        [
-          "Systems",
-          "Node.js, Express, PostgreSQL, event sourcing",
-          "agentgate",
-          "AgentGate",
-        ],
-        [
-          "Interfaces",
-          "React, TipTap, streaming over SSE, MongoDB",
-          "cognispace",
-          "CogniSpace",
-        ],
-      ].map(([label, stack, slug, name]) => (
-        <div className="record" key={label}>
-          <small>{label}</small>
-          <p>{stack}</p>
-          <a href={"#" + slug} onClick={exit}>
-            {name} ↗
-          </a>
+      </section>
+      <section className="chapter skills" aria-labelledby="skills-title">
+        <div className="sheet">
+          <div className="sheet-head">
+            <h2 className="mask" id="skills-title">
+              <b>
+                Skills<em>.</em>
+              </b>
+            </h2>
+            <p>Where I used them ↓</p>
+          </div>
+          {skills.map(([label, stack, slug, name]) => (
+            <a
+              key={slug}
+              className="skill-line"
+              href={
+                slug === "tinygpt" || slug === "evalkit"
+                  ? "/labs/" + slug + "/"
+                  : "#" + slug
+              }
+            >
+              <strong>{label}</strong>
+              <span>{stack}</span>
+              <small>{name} ↗</small>
+            </a>
+          ))}
         </div>
-      ))}
-      <div className="links">
-        <a href="/assets/Karthik_Uppari_Resume.pdf">Download résumé ↗</a>
-      </div>
-    </dialog>
+      </section>
+    </>
   );
 }
 

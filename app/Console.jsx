@@ -106,10 +106,12 @@ export function Directory({ exit, open, jump }) {
       </div>
       <div className="links">
         {[
-          "The Signal",
+          "Introduction",
           "Inside a request",
           "Selected work",
           "Laboratory",
+          "Experience",
+          "Skills",
           "Contact",
         ].map((label, i) => (
           <button key={label} onClick={() => jump(i)}>

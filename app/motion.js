@@ -6,6 +6,7 @@ import Lenis from "lenis";
 export function choreograph(root, signals, active, go, reduced) {
   gsap.registerPlugin(ScrollTrigger, SplitText);
   const panels = Array.from(root.querySelectorAll(".chapter"));
+  const endIndex = panels.length - 1;
   const state = signals.current;
   const lenis = reduced
     ? null
@@ -35,16 +36,16 @@ export function choreograph(root, signals, active, go, reduced) {
     const h = () => innerHeight * 1.4;
     root.style.position = "sticky";
     root.style.top = "0";
-    document.body.style.height = "660vh";
+    document.body.style.height = 100 + endIndex * 140 + "vh";
     const show = (i) => {
       panels.forEach((panel, n) => {
         panel.style.visibility = i === n ? "visible" : "hidden";
       });
-      frame.style.setProperty("--progress", i / 4);
+      frame.style.setProperty("--progress", String(i / endIndex));
       select(i);
     };
     const sync = () =>
-      show(Math.max(0, Math.min(4, Math.round(window.scrollY / h()))));
+      show(Math.max(0, Math.min(endIndex, Math.round(window.scrollY / h()))));
     go.current = (i) => {
       window.scrollTo({ top: i * h(), behavior: "instant" });
       show(i);
@@ -71,7 +72,7 @@ export function choreograph(root, signals, active, go, reduced) {
         trigger: root,
         pin: true,
         start: "top top",
-        end: () => "+=" + innerHeight * 6.7,
+        end: () => "+=" + innerHeight * 8.35,
         scrub: 0.18,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
@@ -86,7 +87,7 @@ export function choreograph(root, signals, active, go, reduced) {
       },
       onUpdate() {
         frame.style.setProperty("--progress", String(this.progress()));
-        select(Math.min(4, Math.round(this.time())));
+        select(Math.min(endIndex, Math.round(this.time())));
       },
     });
     select(0);
@@ -95,6 +96,8 @@ export function choreograph(root, signals, active, go, reduced) {
       { angle: 1.68, distance: 2.72, shift: 0.36 },
       { angle: 3.9, distance: 6.7, shift: -0.26 },
       { angle: 5.3, distance: 5.65, shift: 0.286 },
+      { angle: 6.1, distance: 6, shift: 0 },
+      { angle: 6.8, distance: 5, shift: 0 },
       { angle: 7.5, distance: 4.3, shift: 0 },
     ];
     Object.assign(state, stops[0], { depth: 0 });
@@ -133,7 +136,7 @@ export function choreograph(root, signals, active, go, reduced) {
         );
       }
     });
-    sequence.to({ hold: 0 }, { hold: 1, duration: 0.18 }, 4);
+    sequence.to({ hold: 0 }, { hold: 1, duration: 0.18 }, endIndex);
     if (!reduced) {
       sequence.fromTo(
         ".trace circle",
@@ -172,20 +175,20 @@ export function choreograph(root, signals, active, go, reduced) {
         ".terminal h2",
         { xPercent: -5 },
         { xPercent: 0, duration: 0.48 },
-        3.58,
+        5.58,
       );
     }
     sequence.fromTo(
       ".terminal",
       { clipPath: "inset(100% 0% 0% 0%)" },
       { clipPath: "inset(0% 0% 0% 0%)", duration: 0.36, ease: "power2.inOut" },
-      3.39,
+      5.39,
     );
     sequence.fromTo(
       ".terminal h2 b",
       { color: "#050507" },
       { color: "#F4F3EE", duration: 0.23 },
-      3.6,
+      5.6,
     );
     sequence.from(
       ".experiment",
@@ -211,19 +214,36 @@ export function choreograph(root, signals, active, go, reduced) {
       { opacity: 1, y: 0, duration: 0.21 },
       0.78,
     );
+    for (const [selector, start] of [
+      [".record", 3.56],
+      [".skill-line", 4.56],
+    ]) {
+      sequence.fromTo(
+        String(selector),
+        { clipPath: "inset(0 0 100% 0)" },
+        {
+          clipPath: "inset(0 0 0% 0)",
+          duration: 0.18,
+          stagger: 0.032,
+          ease: "power3.out",
+        },
+        start,
+      );
+    }
     ScrollTrigger.refresh();
     go.current = (index, immediate = false) => {
       const st = sequence.scrollTrigger;
       const position =
         st.start +
-        (st.end - st.start) * (index === 4 ? 1 : index / sequence.duration());
+        (st.end - st.start) *
+          (index === endIndex ? 1 : index / sequence.duration());
       if (lenis)
         lenis.scrollTo(position, { duration: 0.82, immediate, force: true });
       else window.scrollTo({ top: position, behavior: "instant" });
       if (immediate) {
         st.update();
         st.getTween()?.progress(1);
-        sequence.time(index === 4 ? 4.18 : index);
+        sequence.time(index === endIndex ? sequence.duration() : index);
       }
     };
   }, root);
