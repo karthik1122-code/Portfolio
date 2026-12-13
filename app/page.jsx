@@ -18,7 +18,7 @@ const names = [
   "The Laboratory",
   "The Terminal",
 ];
-const groups = [order, [2, 3, 0], [3, 1, 4]];
+const groups = [order, [2, 0], [3]];
 const email = "upparikarthik505@gmail.com";
 
 class Boundary extends Component {
@@ -278,7 +278,7 @@ export default function Home() {
         selection?.removeAllRanges();
         selection?.addRange(range);
       }
-      setCopied("Email selected · copy manually");
+      setCopied("Copy unavailable");
     }
   }
   return (
@@ -325,6 +325,15 @@ export default function Home() {
             onClick={() => setOpened("index")}
           >
             <em>Spatial</em> / Index
+          </button>
+          <button
+            className="quick-copy"
+            aria-label={copied}
+            onClick={copy}
+            aria-live="polite"
+          >
+            <span>{copied}</span>
+            <b aria-hidden="true">{copied === "Copy email" ? "@" : "✓"}</b>
           </button>
           <Sound />
           <button
@@ -391,7 +400,9 @@ export default function Home() {
               </span>
             </h1>
             <div className="lead">
-              <p>I build retrieval systems and test how AI agents behave.</p>
+              <p>
+                I build AI products and test them until the numbers hold up.
+              </p>
               <button onClick={() => go.current?.(1)}>
                 <span aria-hidden="true">↓</span> Scroll to explore
               </button>
@@ -406,10 +417,24 @@ export default function Home() {
                 Inside a request<em>.</em>
               </b>
             </h2>
-            <div className="trace" aria-hidden="true">
-              <span>01 Retrieve</span>
-              <span>02 Evaluate</span>
-              <span>03 Authorize</span>
+            <div className="trace" role="group" aria-label="Request pipeline">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 500 12"
+                preserveAspectRatio="none"
+              >
+                <path stroke="currentColor" d="M0 6 H500" />
+                <circle r="5" cy="6" cx="0" fill="#2536F6" />
+              </svg>
+              <span>Input</span>
+              <span>Parse</span>
+              <span>
+                Retrieval
+                <br />
+                BM25 + LSA
+              </span>
+              <span>Eval</span>
+              <span>Dispatch</span>
             </div>
             <p className="statement">
               I trace an answer back to its source. I measure what retrieval
@@ -435,11 +460,12 @@ export default function Home() {
               </b>
             </h2>
             <div className="filters" role="group" aria-label="Filter projects">
-              {["All", "AI", "Systems"].map((f, i) => (
+              {["All", "Retrieval", "Security", "Lab ↗"].map((f, i) => (
                 <button
                   key={f}
                   aria-pressed={i === filter}
                   onClick={() => {
+                    if (i === 3) return go.current?.(3);
                     setFilter(i);
                     input.current.preview = null;
                     input.current.ids = groups[i];
@@ -538,23 +564,25 @@ export default function Home() {
               </b>
             </h2>
             <p className="lab-intro">
-              I build AI products and test them until the numbers hold up.
+              Rank six notes, predict a token or compare two runs.
             </p>
-            <LabLinks play={() => open("lab")} />
+            <LabLinks
+              active={index === 3}
+              quiet={quiet}
+              play={() => open("lab")}
+            />
           </div>
         </div>
         <div className="chapter terminal">
           <small>
-            <i /> Right now
+            <i /> Available for internships
           </small>
           <h2 className="mask">
             <b>
               Let’s talk<em>.</em>
             </b>
           </h2>
-          <p className="education">
-            CS (AI/ML) student at NIAT, Hyderabad. Open to internships.
-          </p>
+          <p className="education">CS (AI/ML) student at NIAT, Hyderabad.</p>
           <div className="address">
             <a href={"mailto:" + email}>{email}</a>
             <button onClick={copy} aria-live="polite">

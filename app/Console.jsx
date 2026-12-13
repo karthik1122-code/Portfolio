@@ -1,3 +1,4 @@
+import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
 import { projects } from "./projects";
 export const order = [2, 3, 1, 0, 4];
@@ -17,11 +18,36 @@ export const experiments = [
       "Replay 36 questions. Retrieval gained 34.6 exact-match points on the 26 answerable queries.",
   },
 ];
-export function LabLinks({ play }) {
+function Counter({ value, digits = 0, active, quiet }) {
+  const node = useRef(null);
+  useEffect(() => {
+    if (!active || quiet) {
+      node.current.textContent = value.toFixed(digits);
+      return;
+    }
+    const tween = gsap.fromTo(
+      node.current,
+      { textContent: 0 },
+      {
+        textContent: value,
+        duration: 1.1,
+        ease: "power3.out",
+        modifiers: { textContent: (n) => Number(n).toFixed(digits) },
+      },
+    );
+    return () => { tween.kill(); };
+  }, [active, quiet, value, digits]);
+  return <span ref={node}>{value.toFixed(digits)}</span>;
+}
+export function LabLinks({ play, active, quiet }) {
+  const timing = { active, quiet };
   return (
     <>
       <button onClick={play} className="playlink">
-        Retrieval playground ↗
+        Retrieval playground ↗{" "}
+        <small>
+          <Counter value={6} {...timing} /> notes
+        </small>
       </button>
       {experiments.map(({ id, name, description }, i) => (
         <div className="experiment" key={id}>
@@ -30,7 +56,21 @@ export function LabLinks({ play }) {
             {name}
             <em>↗</em>
           </a>
-          <p>{description}</p>
+          <p>
+            {i === 0 ? (
+              <>
+                Generate locally ·{" "}
+                <Counter value={0.355} digits={4} {...timing} /> bits/byte on
+                synthetic validation · 12 tests
+              </>
+            ) : (
+              <>
+                Retrieval gained +
+                <Counter value={34.6} digits={1} {...timing} /> points on 26
+                answerable questions · 52 tests
+              </>
+            )}
+          </p>
           <div className="links">
             <a href={"/labs/" + id + "/"}>Live demo ↗</a>
             <a href={"https://github.com/karthik1122-code/" + id}>GitHub ↗</a>

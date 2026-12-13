@@ -1,0 +1,29 @@
+# Portfolio workflow
+Hard cap of 45 lines forever. Merge and prune before adding.
+- Identity: Karthik Uppari — AI & systems engineer, CS (AI/ML) at NIAT, Hyderabad. Email: upparikarthik505@gmail.com. GitHub: karthik1122-code.
+- Non-Negotiable Copy & Projects: "I build AI products and test them until the numbers hold up.", "Inside a request" (T-Works smart street lights + NIAT Hyderabad), HUD (`KU`, `000%`, `X/Y`, `SPATIAL vs INDEX`, `Pause motion`), Projects (`01 DocuMind`, `02 AgentGate`, `03 RecoverFlow`, `04 CogniSpace`, `05 SpendLog`), Lab (`Retrieval playground`, `evalkit` +34.6 pts / 62 tests, `TinyGPT` 2.199 val b/b / 12 tests).
+- Locked Palette: `#050507`/`#0D1117` canvas, `#161B22` cards (`1px solid rgba(244,243,238,0.08)`), `#F4F3EE` text, `#8B949E` muted mono, `#2536F6` Electric Cobalt accent, `#3FB950` dot ONLY for "Available for internships".
+- Treat supplied metrics as historical until reproduced. Label their runs and flag discrepancies before publishing.
+- Banned AI Slop: NO purple/indigo/pink gradients, NO soft drop shadows (`shadow-md/lg/xl`), NO generic SaaS 3-column icon cards, NO fake metrics, NO lorem/placeholder text, NO mismatched border radii.
+- Free Stack Only: React Bits (`npx shadcn@latest add @react-bits/...`), EvilCharts, Three.js, GSAP ScrollTrigger, Lenis, Lucide (`1.5px` stroke).
+- Token Hygiene: Read only target files. Output max 6 lines (changed files, gate results, blockers). Run `scripts/audit.sh && npx tsc --noEmit && npm run build` BEFORE opening Playwright MCP.
+- Learned Rules (Max 8 bullets — refine/deduplicate instead of appending endlessly):
+  - (none yet)
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

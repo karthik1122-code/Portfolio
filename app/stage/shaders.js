@@ -65,9 +65,9 @@ vec3 sculpture(vec2 st, out float field) {
   vec2 a=vec2(cos(u),sin(u)), b=vec2(cos(v),sin(v));
   vec2 frame=a/pow(dot(pow(abs(a),vec2(4.)),vec2(1.)),.25);
   vec2 bevel=b/pow(dot(pow(abs(b),vec2(5.)),vec2(1.)),.2);
-  float pitch=2.*u+.35*sin(2.*u+t)+.28*sin(t);
+  float pitch=.38*sin(2.*u+t)+.27*sin(t);
   vec2 bevelled=mat2(cos(pitch),sin(pitch),-sin(pitch),cos(pitch))*(bevel*vec2(.455,.285));
-  vec3 block=vec3(frame*vec2(.73,1.14)+a*bevelled.x,bevelled.y+.32*sin(2.*u+.25*t));
+  vec3 block=vec3(frame*vec2(.64,1.16)+a*bevelled.x,bevelled.y+.32*sin(2.*u+.25*t));
   float melt=smoothstep(.08,.95,depth);
   vec3 p=mix(block,centre+offset,melt);
   float influence=exp(-1.8*dot(p.xy-pointer,p.xy-pointer));

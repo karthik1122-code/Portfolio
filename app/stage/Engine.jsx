@@ -20,6 +20,29 @@ import gsap from "gsap";
 import Orbit from "./Orbit";
 import Gallery from "./Gallery";
 // R3F manual mode takes elapsed seconds, the same units as the GSAP ticker.
+function Dust({ input, still }) {
+  const field = useRef(null);
+  useFrame((_, dt) => {
+    if (still) return;
+    const { position, depth } = input.current;
+    const r = field.current.rotation;
+    const k = 1 - Math.exp(-4 * dt);
+    r.x += (position.y * 0.12 - r.x) * k;
+    r.y += (position.x * 0.12 + depth * 0.48 - r.y) * k;
+  });
+  return (
+    <group ref={field}>
+      <Sparkles
+        count={168}
+        scale={[8, 5, 4]}
+        size={1.55}
+        speed={0.18}
+        color="#2536F6"
+        opacity={0.58}
+      />
+    </group>
+  );
+}
 function FrameClock({ still }) {
   const {
     advance,
@@ -233,16 +256,7 @@ export default function Engine({
       <Orbit input={input} still={still} />
       <Sculpture input={input} still={still} />
       {gallery && <Gallery input={input} />}
-      {gallery && (
-        <Sparkles
-          count={115}
-          scale={[8, 5, 4]}
-          size={1.25}
-          speed={0.18}
-          color="#2536F6"
-          opacity={0.48}
-        />
-      )}
+      {gallery && <Dust input={input} still={still} />}
       <Optics onReady={onReady} still={still} />
       <FrameClock still={still} />
     </Canvas>
