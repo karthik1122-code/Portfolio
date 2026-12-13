@@ -2,6 +2,8 @@
 import { useRef, useEffect, useState } from "react";
 import { projects, details } from "./projects";
 import css from "./Study.module.css";
+import dynamic from "next/dynamic";
+const Telemetry = dynamic(() => import("./Telemetry"), { ssr: false });
 
 // The scales describe different experiments. Never compare bars across studies.
 const studies = {
@@ -117,7 +119,7 @@ function Diagram({ flow }) {
   );
 }
 
-function Evidence({ study, data }) {
+function Evidence({ study, data, quiet }) {
   const [selected, select] = useState(study.initial ?? 0);
   const { rows, max, unit = "" } = study;
   const count = Number(data.stats[0].v);
@@ -127,7 +129,17 @@ function Evidence({ study, data }) {
       <h3 id="metrics-title">{study.title}</h3>
       {rows ? (
         <>
-          <div role="group" aria-label={"Chart scale 0 to " + max + unit}>
+          <div
+            className={css.plotArea}
+            role="group"
+            aria-label={"Chart scale 0 to " + max + unit}
+          >
+            <Telemetry
+              rows={rows}
+              max={max}
+              selected={selected}
+              quiet={quiet}
+            />
             {rows.map(([name, value], index) => (
               <button
                 key={name}
@@ -178,7 +190,7 @@ function Evidence({ study, data }) {
 function Viewer({ project, data, study }) {
   const [active, setActive] = useState(0);
   const tabs = useRef([]);
-  const names = ["Product UI", "Architecture X-ray"];
+  const names = ["Product UI", "System Architecture X-Ray"];
   function move(event) {
     const index = {
       ArrowLeft: 1 - active,
@@ -291,7 +303,7 @@ export default function Study({ id, close, quiet = false }) {
           <a href={project.repo}>Source ↗</a>
         </div>
         <Viewer project={project} data={data} study={study} />
-        <Evidence study={study} data={data} />
+        <Evidence study={study} data={data} quiet={quiet} />
         <small>Engineering decisions</small>
         {data.dec.map(([title, body]) => (
           <div key={title} className={css.decision}>

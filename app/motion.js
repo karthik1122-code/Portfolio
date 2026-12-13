@@ -10,14 +10,17 @@ export function choreograph(root, signals, active, go, reduced) {
   const lenis = reduced
     ? null
     : new Lenis({ autoRaf: false, duration: 1.04, allowNestedScroll: true });
-  const tick = (time) => lenis.raf(time * 1000);
+  const tick = (time) => {
+    if (!document.hidden) lenis.raf(time * 1000);
+  };
   if (lenis) {
     lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add(tick);
+    gsap.ticker.add(tick, false, true);
   }
-  let last = -1;
+  let disposed = false,
+    last = -1;
   function select(index) {
-    if (last === index) return;
+    if (disposed || last === index) return;
     last = index;
     state.preview = null;
     panels.forEach((el, i) => {
@@ -25,6 +28,7 @@ export function choreograph(root, signals, active, go, reduced) {
     });
     active(index);
   }
+  const frame = root.parentElement;
   const initialY = window.scrollY;
   // Native scrolling remains available while the pinned animation is paused.
   if (reduced) {
@@ -36,6 +40,7 @@ export function choreograph(root, signals, active, go, reduced) {
       panels.forEach((panel, n) => {
         panel.style.visibility = i === n ? "visible" : "hidden";
       });
+      frame.style.setProperty("--progress", i / 4);
       select(i);
     };
     const sync = () =>
@@ -69,8 +74,18 @@ export function choreograph(root, signals, active, go, reduced) {
         end: () => "+=" + innerHeight * 5.6,
         scrub: reduced ? true : 0.42,
         invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          state.scrollSpeed = Math.min(
+            1,
+            Math.abs(self.getVelocity()) / (innerHeight * 2.4),
+          );
+        },
+        onScrubComplete: () => {
+          state.scrollSpeed = 0;
+        },
       },
       onUpdate() {
+        frame.style.setProperty("--progress", String(this.progress()));
         select(Math.min(4, Math.round(this.time())));
       },
     });
@@ -149,17 +164,25 @@ export function choreograph(root, signals, active, go, reduced) {
         3.58,
       );
     }
+    ScrollTrigger.refresh();
     go.current = (index, immediate = false) => {
       const st = sequence.scrollTrigger;
       const position =
         st.start +
         (st.end - st.start) * (index === 4 ? 1 : index / sequence.duration());
-      if (lenis) lenis.scrollTo(position, { duration: 1.04, immediate });
+      if (lenis)
+        lenis.scrollTo(position, { duration: 1.04, immediate, force: true });
       else window.scrollTo({ top: position, behavior: "instant" });
+      if (immediate) {
+        st.update();
+        st.getTween()?.progress(1);
+        sequence.time(index === 4 ? 4.18 : index);
+      }
     };
   }, root);
   if (initialY) window.scrollTo({ top: initialY, behavior: "instant" });
   return () => {
+    disposed = true;
     ctx.revert();
     go.current = null;
     if (lenis) {
@@ -229,10 +252,14 @@ export function cursorMotion(input, coords, cursor, quiet) {
   function step(_, ms) {
     if (!prev) return;
     const dt = Math.min(0.032, ms / 1000);
-    vx += (650 * (tx - x) - 38 * vx) * dt;
-    vy += (650 * (ty - y) - 38 * vy) * dt;
-    x += vx * dt;
-    y += vy * dt;
+    const steps = Math.max(1, Math.ceil(dt * 120)),
+      h = dt / steps;
+    for (let i = 0; i < steps; i++) {
+      vx += (650 * (tx - x) - 38 * vx) * h;
+      vy += (650 * (ty - y) - 38 * vy) * h;
+      x += vx * h;
+      y += vy * h;
+    }
     const angle = Math.atan2(vy, vx);
     const stretch = 1 + Math.min(0.75, Math.hypot(vx, vy) * 0.00022);
     cursor.style.transform =

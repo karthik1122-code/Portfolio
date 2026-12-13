@@ -68,7 +68,7 @@ function refresh() {
       };
       chip.onfocus = chip.onpointerenter = chip.onclick = reveal;
       chip.style.backgroundColor =
-        "rgba(76,91,255," + (0.08 + (0.85 * attention[i]) / peak) + ")";
+        "rgba(37,54,246," + (0.08 + (0.85 * attention[i]) / peak) + ")";
       return chip;
     }),
   );

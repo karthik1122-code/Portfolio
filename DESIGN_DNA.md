@@ -1,9 +1,22 @@
 # Karthik Uppari · Design DNA
 
-**Phase 1 · Design specification for review**
-13 December 2026 · Audited branch `studio/cinema-pass-one` at `8c5ddeb` · Main at `50820ee` · [Open integration PR](https://github.com/karthik1122-code/Portfolio/pull/46)
+**Cobalt portfolio · Design and implementation contract**
+13 December 2026 · Audited branch `studio/cinema-pass-one` at `8c5ddeb` · Main at `50820ee` · [Integration PR](https://github.com/karthik1122-code/Portfolio/pull/46)
 
-This document defines the proposed redesign. The branch already contains a working iteration of the sculpture, deck, drawers and two labs. Keep it reviewable until Karthik approves Phase 2. The current deployment and this branch are different.
+## Six-source implementation brief · controlling revision
+
+The six references below govern the release. Keep the earlier source ledger as background. Use the palette in §2 with #2536F6 as the sole signal color. Blue material shading comes from light intensity. The only green is the internship indicator. The current implementation brief supersedes the initial approval hold and the proposed two-blue material where they differ.
+
+| Reference inspected | Evidence | Decision and test |
+|---|---|---|
+| [Scrolltide](https://www.scrolltide.co/) · [checks](https://github.com/scrolltide/ai-studio-skill/blob/c8f31ea/skills/scrolltide-ai-studio/checks.md) · [Otis](https://github.com/scrolltide/ai-studio-skill/blob/c8f31ea/skills/scrolltide-ai-studio/library/otis.md) | Check the transition itself as well as the initial frame. Otis weights displacement by a Gaussian and stops offscreen work. | One GSAP tick source for Lenis and R3F, Gaussian pointer response with sigma .527 world units. Inspect all five resting positions, intermediate handoffs, mobile, pause and resume. Cobalt chrome is a custom material designed here. |
+| [Recordmee](https://recordmee.com/) | Public categories separate interactive 3D, portfolios, AI products and product designs. Full creator prompts and frame timing were not available. | Original timing sequence: object silhouette first, masked lines 110ms apart, context sentence after the second line, hand control to scroll. The product reel begins only on demand. |
+| [Godly Design](https://godly.design/) | Search exposes keyboard navigation, preview and open as distinct actions. The catalog separates hero, CTA and footer. | Apply the requested −.05em to display labels with the optical exceptions in §2. Use a ruled index with Cmd/Ctrl+K, Escape, focused previews and Enter to open. The tracking value is the brief’s specification. |
+| [Oversight Supply](https://supply.madebyoversight.com/) | Repeated portfolio hero and scroll-story sections distinguish composition from smaller controls. The public stylesheet uses container sizing. | Use one stage, one heading mask primitive, an ordered chapter registry and reusable evidence and experiment views. Keep gutters independent of the media aspect. |
+| [Jiro](https://jiro.build/) | Developer portfolio, Varrow and Kade references are in the catalog. A 1000px perspective occurs in the library stylesheet. | Build the depth projection in §5 independently. The 30px horizontal threshold distinguishes taps from drags. Two recessed edges imply depth. Keyboard selection advances one filtered item. |
+| [EvilCharts](https://evilcharts.com/) · [ECharts implementation](https://github.com/legions-developer/evilcharts/blob/4c2dd7c/src/registry/charts/echarts-bar-chart.tsx) | The bar implementation separates a 500ms cubic-out entry with per-item delay from immediate updates. | Load the SVG chart only for evidence-bearing drawers. Retain a textual control for every bar. Enter once, show selection immediately, and remove stagger in quiet mode. Do not synthesize measurements. |
+
+Record one test run per pass. For the review use chapter stops at 0, 23.9, 47.8, 71.8 and 100 percent. Inspect 12, 36, 60 and 84 percent for accidental blank frames. Label unmeasured device tests clearly. Historical notes below refer to the pre-release branch.
 
 ## 1. The guiding interaction
 
@@ -287,4 +300,10 @@ Record a score out of 10 and observable evidence for every row. A pass needs ≥
 
 **Performance protocol.** Profile a warm 20-second traversal, repeated three times, plus a separate cold load. Record device, browser, battery mode, display rate, DPR, median and p95 frame time, slow frames >33ms, LCP and CLS. Aim for a 16.7ms median and p95 ≤20ms on a 60Hz test device, CLS ≤.05, LCP ≤2.5s under the recorded test profile. Observe raw animation-frame timestamps for measurement, independent of GSAP lag smoothing. Count stalls. Exclude time while hidden. Start DPR at min(devicePixelRatio, 1.25 mobile or 1.5 desktop). Over 90 active frames, reduce .25 if average exceeds 20ms, floor .75. Raise .25 only after two consecutive windows below 17ms. If the floor still misses, halve bloom resolution, reduce tessellation and disable bloom in that order. Keep the directory usable throughout.
 
-**Phase 1 status.** The draft branch passed a JS type check. A previous build rendered the blue scene and working labs. Known open risks are chapter reset on pause, color drift from the newly locked palette, oversized text in short viewports and unmeasured real-device frame times. Phase 2 implementation, final scores and deployment await approval.
+**Phase 1 status.** The draft branch passed a JS type check. A previous build rendered the blue scene and working labs. Known open risks are chapter reset on pause, color drift from the newly locked palette, oversized text in short viewports and unmeasured real-device frame times. The release checks follow these findings.
+
+## Release verification
+
+Six local passes ran `tsc --noEmit` followed by `npm run build`. The final pass also aligns texture loading with the project deck’s viewport breakpoints. The browser checks covered chapter navigation, preserving position on pause and resume, opening studies, and selecting chart values.
+
+Three 20-second samples on the local production export measured browser animation callbacks. The median interval was 16.7 ms in each sample. The respective 95th percentiles were 16.9, 16.8 and 17.0 ms. These mixed desktop samples included interaction, pauses and drawers. They do not measure GPU presentation time or sustained performance on physical phones. Device heat, battery throttling and independent visual ratings remain unmeasured.

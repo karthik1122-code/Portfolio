@@ -1,8 +1,8 @@
 :root {
-  background: #0e0e10;
-  color: #f3efe6;
-  --line: #33333b;
-  --blue: #8e99ff;
+  background: #050507;
+  color: #F4F3EE;
+  --line: rgba(244,243,238,.08);
+  --blue: #FFFFFF;
   --mono: 12px/1.5 ui-monospace, Menlo, monospace;
   color-scheme: dark;
   font:
@@ -54,7 +54,7 @@ dd {
   color: var(--blue);
 }
 #status {
-  color: #7cf2a6;
+  color: #FFFFFF;
 }
 .hero {
   padding: 5vw 0;
@@ -74,7 +74,7 @@ h1 {
   letter-spacing: -0.087em;
 }
 p {
-  color: #b5b5c0;
+  color: #8B949E;
   max-width: 71ch;
   margin-top: 18px;
 }
@@ -106,7 +106,7 @@ p {
 }
 label,
 h2 {
-  color: #dad9e0;
+  color: #F4F3EE;
 }
 textarea {
   display: block;
@@ -130,7 +130,7 @@ button {
   text-transform: inherit;
   cursor: pointer;
   border: none;
-  border-bottom: 1px solid #575764;
+  border-bottom: 1px solid #8B949E;
   background: none;
   color: inherit;
   min-height: 44px;
@@ -140,20 +140,20 @@ button:disabled {
   opacity: 0.5;
 }
 button:hover {
-  color: #7cf2a6;
+  color: #FFFFFF;
 }
 .primary {
-  background: #4c5bff;
+  background: #2536F6;
   color: white;
   padding: 0 14px;
   border: none;
 }
 .primary:hover {
-  background: #7cf2a6;
-  color: #0e0e10;
+  background: #FFFFFF;
+  color: #050507;
 }
 :focus-visible {
-  outline: 2px solid #7cf2a6;
+  outline: 2px solid #FFFFFF;
   outline-offset: 3px;
 }
 .controls {
@@ -202,15 +202,15 @@ input {
 }
 .track {
   flex: 1;
-  background: #1f1f25;
+  background: #0D1117;
 }
 .track i {
   height: 12px;
   display: block;
-  background: #8e99ff;
+  background: #2536F6;
 }
 .choice:hover i {
-  background: #7cf2a6;
+  background: #FFFFFF;
 }
 #tokens {
   display: flex;
@@ -286,18 +286,18 @@ dd {
   margin: 20px 0;
 }
 #loss button {
-  background: #8e99ff;
+  background: #2536F6;
   flex: 1;
   min-height: 2px;
   border: 0;
 }
 #loss button:hover,
 #loss button:focus {
-  background: #7cf2a6;
+  background: #FFFFFF;
 }
 #reading {
   font: var(--mono);
-  color: #7cf2a6;
+  color: #FFFFFF;
 }
 #compare {
   max-width: 70ch;
@@ -315,7 +315,7 @@ dd {
 #tokenInfo {
   display: block;
   margin-top: 12px;
-  color: #7cf2a6;
+  color: #FFFFFF;
   font: var(--mono);
 }
 #tokens span {

@@ -111,7 +111,7 @@ vec3 studio(vec3 ray) {
   float bounce=strip(ceiling+.22,.10)*.14;
   float band=strip(ceiling+.54,.023)+.22*strip(ceiling+.62,.04);
   return chrome*(.004+key*1.6+rim*2.1+bounce)
-        +indigo*(band*2.4+1.08*strip(panel-.4,.15)+.55*strip(ceiling+.61,.18))+vec3(.011,.022,.34)*(.28+.75*key);
+        +indigo*(band*2.4+1.08*strip(panel-.4,.15)+.55*strip(ceiling+.61,.18))+indigo*(.066+.3*key);
 }
 void main() {
   vec3 n=normalize(surfaceNormal), v=normalize(-eyePosition);
@@ -121,7 +121,7 @@ void main() {
   vec3 reflected=reflect(-v,n);
   vec3 transmitted=refract(-v,n,1./1.46);
   float film=6.*facing+1.55*fold;
-  vec3 interference=.93+.07*cos(vec3(0.,2.,4.)+film*3.);
+  vec3 interference=mix(chrome,vec3(1.),.5+.5*cos(film*3.));
   vec3 lacquer=studio(reflected)*interference;
   vec3 glass=studio(transmitted)*.16;
   float rim=pow(max(0.,dot(n,normalize(rimA))),8.);
@@ -132,7 +132,7 @@ void main() {
   float cosFilm=sqrt(1.-(1.-facing*facing)/(1.46*1.46));
   float path=2.*1.46*(390.+62.*fold)*cosFilm;
   vec3 tint=.5+.5*cos(6.2831853*path/vec3(650.,540.,460.));
-  color+=fresnel*(chrome*(.11+.32*tint)+indigo*.29*tint.r);
+  color+=fresnel*(chrome*.12+indigo*(.55+.75*tint.b));
   vec2 cell=weave*vec2(64.,24.);
   vec2 grid=abs(fract(cell-.5)-.5)/max(fwidth(cell),vec2(.0001));
   float wire=1.-smoothstep(.12,1.1,min(grid.x,grid.y));
@@ -141,7 +141,7 @@ void main() {
   float fog=1.-exp(-fogDensity*fogDensity*dot(eyePosition,eyePosition));
   float atIndex=1.-smoothstep(.05,.56,abs(depth-2.));
   float terminal=smoothstep(3.35,3.95,depth);
-  color*=1.-.88*atIndex-.45*terminal;
+  color*=1.-.975*atIndex-.52*terminal;
   gl_FragColor=vec4(mix(color,fogTint,fog),1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

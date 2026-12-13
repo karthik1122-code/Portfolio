@@ -7,14 +7,14 @@ export const experiments = [
     name: "TinyGPT",
     kind: "Train a transformer",
     description:
-      "Generate a weather poem with a 50,176-parameter transformer. Inspect the next token and its attention weights.",
+      "Generate a weather poem in your browser. Inspect attention and predict the next token.",
   },
   {
     id: "evalkit",
     name: "evalkit",
     kind: "Evaluate answers",
     description:
-      "Replay 36 Express questions. See where retrieval helped and how the result changes when you swap models.",
+      "Replay 36 questions. Retrieval gained 34.6 exact-match points on the 26 answerable queries.",
   },
 ];
 export function LabLinks({ play }) {
@@ -57,7 +57,7 @@ export function Directory({ exit, open, jump }) {
       data-lenis-prevent
     >
       <div className="dirhead">
-        <small>Karthik Uppari ( Index )</small>
+        <small>Karthik Uppari &nbsp; / &nbsp; ( Index )</small>
         <button onClick={exit}>Return to spatial ×</button>
       </div>
       <div className="links">
@@ -77,8 +77,15 @@ export function Directory({ exit, open, jump }) {
         <div className="entry" key={id}>
           <small>0{i + 1}</small>
           <button onClick={() => open(id)}>{projects[id].name}</button>
-          <a href={projects[id].live}>Demo ↗</a>
-          <a href={projects[id].repo}>GitHub ↗</a>
+          <a aria-label={projects[id].name + " demo"} href={projects[id].live}>
+            Demo ↗
+          </a>
+          <a
+            aria-label={projects[id].name + " GitHub"}
+            href={projects[id].repo}
+          >
+            GitHub ↗
+          </a>
         </div>
       ))}
       {experiments.map(({ id, name }, i) => (

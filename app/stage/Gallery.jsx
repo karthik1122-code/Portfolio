@@ -56,7 +56,10 @@ export default function Gallery({ input }) {
       })),
     [],
   );
+  const showDeck =
+    size.width >= 760 && size.height > 530 && size.width > 0.8 * size.height;
   useEffect(() => {
+    if (!showDeck) return;
     const loader = new TextureLoader();
     const textures = maps.current;
     let active = true;
@@ -75,13 +78,13 @@ export default function Gallery({ input }) {
       textures.forEach((t) => t.dispose());
       textures.clear();
     };
-  }, []);
+  }, [showDeck]);
   useFrame((_, dt) => {
     const s = input.current;
     const ids = s.ids ?? [2, 3, 1, 0, 4];
     const first = Math.max(0, ids.indexOf(s.preview ?? s.defaultId));
     const ease = 1 - Math.exp(-12 * dt);
-    const show = size.width >= 760 && s.depth > 1.58 && s.depth < 2.42;
+    const show = showDeck && s.depth > 1.58 && s.depth < 2.42;
     planes.current.forEach((plane, i) => {
       const u = plane.material.uniforms;
       const selected = maps.current.get(ids[(first + i) % ids.length]);
@@ -95,7 +98,10 @@ export default function Gallery({ input }) {
       plane.visible = !!u.photo.value && u.reveal.value > 0.015;
       if (!plane.visible) return;
       u.clockTime.value += dt;
-      u.bend.value += (s.speed - u.bend.value) * ease;
+      u.bend.value +=
+        (Math.min(1, s.speed + 0.22 * Math.abs(s.scrollSpeed ?? 0)) -
+          u.bend.value) *
+        ease;
       u.tilt.value +=
         (Math.max(-0.12, Math.min(0.12, s.position.x * 0.055)) +
           0.05 -

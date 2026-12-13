@@ -17,6 +17,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { vertex, fragment, lens } from "./shaders";
 
 import gsap from "gsap";
+import Orbit from "./Orbit";
 import Gallery from "./Gallery";
 // R3F manual mode takes elapsed seconds, the same units as the GSAP ticker.
 function FrameClock({ still }) {
@@ -31,7 +32,8 @@ function FrameClock({ still }) {
       window.devicePixelRatio,
       size.width < 760 ? 1.25 : 1.5,
     );
-    let frames = 0,
+    let fastWindows = 0,
+      frames = 0,
       total = 0;
     const draw = (time, ms) => {
       if (document.hidden) return;
@@ -40,10 +42,11 @@ function FrameClock({ still }) {
       total += ms;
       if (++frames === 90) {
         const mean = total / frames;
+        fastWindows = mean < 17 ? fastWindows + 1 : 0;
         const next =
           mean > 20
             ? Math.max(0.75, dpr - 0.25)
-            : mean < 17
+            : fastWindows >= 2
               ? Math.min(limit, dpr + 0.25)
               : dpr;
         if (next !== dpr) setDpr(next);
@@ -133,9 +136,9 @@ function Sculpture({ input, still }) {
       pointer: { value: new Vector2() },
       rimA: { value: new Vector3(-1, 1, 0.15) },
       rimB: { value: new Vector3(0.9, -0.5, -0.12) },
-      chrome: { value: new Color("#f3efe6") },
-      indigo: { value: new Color("#1e2bd6") },
-      fogTint: { value: scene.fog?.color ?? new Color("#0e0e10") },
+      chrome: { value: new Color("#F4F3EE") },
+      indigo: { value: new Color("#2536F6") },
+      fogTint: { value: scene.fog?.color ?? new Color("#050507") },
       fogDensity: { value: 0.052 },
     }),
     [scene],
@@ -164,7 +167,7 @@ function Sculpture({ input, still }) {
     );
     const u = mesh.current.material.uniforms;
     u.depth.value = depth;
-    if (still) u.clockTime.value = Math.max(u.clockTime.value, 3);
+    if (still && !u.clockTime.value) u.clockTime.value = 3;
     if (still) return;
     const dt = Math.max(0, Math.min(0.05, delta));
     u.clockTime.value += dt;
@@ -225,8 +228,9 @@ export default function Engine({
       frameloop="never"
       fallback={<p>WebGL is unavailable.</p>}
     >
-      <color attach="background" args={["#0e0e10"]} />
-      <fogExp2 attach="fog" args={["#0e0e10", 0.052]} />
+      <color attach="background" args={["#050507"]} />
+      <fogExp2 attach="fog" args={["#050507", 0.052]} />
+      <Orbit input={input} still={still} />
       <Sculpture input={input} still={still} />
       {gallery && <Gallery input={input} />}
       {gallery && (
@@ -235,7 +239,7 @@ export default function Engine({
           scale={[8, 5, 4]}
           size={1.25}
           speed={0.18}
-          color="#4c5bff"
+          color="#2536F6"
           opacity={0.48}
         />
       )}

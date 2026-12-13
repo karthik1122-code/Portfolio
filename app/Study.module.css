@@ -1,9 +1,9 @@
 .drawer {
-  --rule: 1px solid #26262c;
+  --rule: 1px solid rgba(244, 243, 238, 0.08);
   --inset: clamp(18px, 4vw, 70px);
-  --accent: #8e99ff;
-  --mint: #7cf2a6;
-  --paper: #f3efe6;
+  --accent: #ffffff;
+  --mint: #ffffff;
+  --paper: #f4f3ee;
   --hot: var(--accent);
   position: fixed;
   inset: 0 0 0 auto;
@@ -16,14 +16,14 @@
   overflow-y: auto;
   scroll-padding-top: 84px;
   overscroll-behavior: contain;
-  background: #0e0e10;
+  background: #050507;
   color: var(--paper);
   border: 0;
   border-left: var(--rule);
   font-variant-numeric: tabular-nums;
 }
 .drawer::backdrop {
-  background: #08080bd9;
+  background: #050507d9;
 }
 .drawer article {
   padding: 0 var(--inset) max(56px, env(safe-area-inset-bottom));
@@ -67,7 +67,7 @@
   justify-content: space-between;
   position: sticky;
   top: 0;
-  background: #0e0e10;
+  background: #050507;
   z-index: 2;
   border-bottom: var(--rule);
 }
@@ -81,7 +81,7 @@
   line-height: 0.94;
 }
 .drawer :is(p, li) {
-  color: #c5c5cd;
+  color: #f4f3ee;
   line-height: 1.5;
 }
 .drawer .intro {
@@ -110,7 +110,7 @@
 }
 .tabs button {
   text-transform: inherit;
-  color: #a3a3aa;
+  color: #8b949e;
   min-height: 52px;
   position: relative;
 }
@@ -155,8 +155,8 @@
   text-align: center;
   padding: 6px 0;
   color: var(--mint);
-  background: #0e0e10;
-  border: 1px solid #4c5bff;
+  background: #050507;
+  border: 1px solid #2536f6;
   z-index: 1;
 }
 .flow li:not(:last-child)::before {
@@ -166,7 +166,7 @@
   top: 50%;
   height: 100%;
   width: 1px;
-  background: #4c5bff;
+  background: #2536f6;
 }
 .flow strong {
   font-size: clamp(16px, 1.55vw, 24px);
@@ -195,7 +195,7 @@
   width: 100%;
   align-items: center;
   text-align: left;
-  color: #c5c5cd;
+  color: #f4f3ee;
   border-top: var(--rule);
 }
 .row strong {
@@ -207,7 +207,7 @@
 }
 .track {
   height: 5px;
-  background: #26262c;
+  background: #161b22;
 }
 .track span {
   display: block;
@@ -239,7 +239,7 @@
 }
 .drawer .limit {
   font-size: 15px;
-  color: #a3a3aa;
+  color: #8b949e;
   margin-top: 12px;
 }
 .tally {
@@ -351,5 +351,73 @@
   }
   to {
     clip-path: inset(0);
+  }
+}
+.drawer {
+  background: #0d1117;
+}
+.drawer .top {
+  background: #0d1117;
+}
+.drawer .actions a:first-child {
+  background: #2536f6;
+  color: #fff;
+  padding: 10px 14px;
+}
+.drawer .tabs [aria-selected="true"] {
+  color: #fff;
+  border-bottom: 2px solid #2536f6;
+}
+.drawer .tabs [aria-selected="true"]::after {
+  background: #2536f6;
+}
+.plotArea {
+  position: relative;
+  --left: clamp(105px, 13vw, 160px);
+  --right: 72px;
+}
+.plotArea .row {
+  height: 54px;
+  min-height: 54px;
+  grid-template-columns: var(--left) 1fr var(--right);
+  padding: 0;
+  gap: 0;
+  color: #8b949e;
+}
+.plotArea .row[aria-pressed="true"] {
+  color: white;
+}
+.plotArea .row strong {
+  font-variant-numeric: tabular-nums;
+}
+.plotArea .track span {
+  background: #2536f6;
+}
+.plot {
+  position: absolute;
+  inset: 0 var(--right) 0 var(--left);
+  pointer-events: none;
+}
+.plotArea:has(.plot svg) .track {
+  visibility: hidden;
+}
+.drawer .flow span {
+  color: white;
+  background: #161b22;
+}
+.drawer .flow li:not(:last-child)::before {
+  background: #2536f6;
+}
+@media (max-width: 480px) {
+  .plotArea {
+    --left: 102px;
+    --right: 56px;
+  }
+  .plotArea .row {
+    font-size: 11px;
+  }
+  .drawer .tabs button {
+    font-size: 9px;
+    letter-spacing: 0;
   }
 }

@@ -1,10 +1,10 @@
 .stage {
   --margin: clamp(18px, 3.2vw, 60px);
-  --band: #4c5bff;
+  --band: #2536F6;
   position: fixed;
   inset: 0;
-  background: #0e0e10;
-  color: #f3efe6;
+  background: #050507;
+  color: #F4F3EE;
   font:
     450 10px/1.5 "JetBrains Mono Variable",
     monospace;
@@ -35,7 +35,7 @@
 }
 .coords {
   white-space: pre;
-  color: #a3a3ab;
+  color: #8B949E;
 }
 .mode,
 .control {
