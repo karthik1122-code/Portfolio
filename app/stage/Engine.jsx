@@ -18,7 +18,7 @@ import { vertex, fragment, lens } from "./shaders";
 
 import gsap from "gsap";
 import Orbit from "./Orbit";
-import Gallery from "./Gallery";
+
 // R3F manual mode takes elapsed seconds, the same units as the GSAP ticker.
 function Dust({ input, still }) {
   const field = useRef(null);
@@ -190,6 +190,8 @@ function Sculpture({ input, still }) {
     );
     const u = mesh.current.material.uniforms;
     u.depth.value = depth;
+    const sweep = Math.sin(Math.PI * (s.trace ?? 0));
+    u.rimB.value.set(0.9 - sweep * 0.75, -0.5 + sweep, 0.35 * sweep - 0.12);
     if (still && !u.clockTime.value) u.clockTime.value = 3;
     if (still) return;
     const dt = Math.max(0, Math.min(0.05, delta));
@@ -237,7 +239,7 @@ export default function Engine({
   input,
   still,
   onReady = null,
-  gallery = false,
+  particles = false,
 }) {
   return (
     <Canvas
@@ -255,8 +257,8 @@ export default function Engine({
       <fogExp2 attach="fog" args={["#050507", 0.052]} />
       <Orbit input={input} still={still} />
       <Sculpture input={input} still={still} />
-      {gallery && <Gallery input={input} />}
-      {gallery && <Dust input={input} still={still} />}
+
+      {particles && <Dust input={input} still={still} />}
       <Optics onReady={onReady} still={still} />
       <FrameClock still={still} />
     </Canvas>

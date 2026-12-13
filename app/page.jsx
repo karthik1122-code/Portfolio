@@ -6,17 +6,19 @@ import gsap from "gsap";
 import "lenis/dist/lenis.css";
 import { choreograph, cursorMotion } from "./motion";
 import { projects, details } from "./projects";
+import WorkMark from "./WorkMark";
 import Study from "./Study";
-import { Directory, LabLinks, Sound, order } from "./Console";
+import { Experience, Replay } from "./FieldNotes";
+import { Directory, LabLinks, order } from "./Console";
 import { mount } from "./play";
 
 const Engine = dynamic(() => import("./stage/Engine"), { ssr: false });
 const names = [
-  "The Signal",
-  "The Architecture",
-  "The Artifacts",
-  "The Laboratory",
-  "The Terminal",
+  "Introduction",
+  "Approach",
+  "Selected work",
+  "Laboratory",
+  "Contact",
 ];
 const groups = [order, [2, 0], [3]];
 const email = "upparikarthik505@gmail.com";
@@ -26,9 +28,7 @@ class Boundary extends Component {
   static getDerivedStateFromError() {
     return { failed: true };
   }
-  componentDidCatch() {
-    this.props.ready();
-  }
+
   render() {
     return this.state.failed ? (
       <div className="fallback" />
@@ -71,40 +71,20 @@ export default function Home() {
   const input = useRef({
     position: new Vector2(),
     speed: 0,
+    trace: 0,
     depth: 0,
-    preview: null,
-    defaultId: 2,
-    ids: order,
   });
   const world = useRef(null),
     go = useRef(null),
-    coords = useRef(null),
-    cursor = useRef(null),
-    loader = useRef(null),
-    number = useRef(null),
     localTime = useRef(null);
   const [index, setIndex] = useState(0),
-    [opened, setOpened] = useState(null),
-    [paused, setPaused] = useState(false);
-  const [reduced, setReduced] = useState(null),
-    [painted, setPainted] = useState(false),
-    [font, setFont] = useState(false),
-    [loaded, setLoaded] = useState(false);
+    [opened, setOpened] = useState(null);
+  const [reduced, setReduced] = useState(null);
+  const quiet = reduced !== false;
+  const loaded = reduced !== null;
   const [copied, setCopied] = useState("Copy email"),
     [hidden, setHidden] = useState(false);
   const [filter, setFilter] = useState(0);
-  const [cover, setCover] = useState(order[0]);
-  const drag = useRef(null);
-
-  function choose(id) {
-    input.current.defaultId = id;
-    setCover(id);
-  }
-  function stepDeck(direction) {
-    const ids = input.current.ids;
-    choose(ids[(ids.indexOf(cover) + direction + ids.length) % ids.length]);
-  }
-  const quiet = reduced || paused;
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const change = () => setReduced(media.matches);
@@ -113,12 +93,6 @@ export default function Home() {
     visibility();
     media.addEventListener("change", change);
     document.addEventListener("visibilitychange", visibility);
-    document.fonts.ready.then(() => setFont(true));
-    if (!window.WebGL2RenderingContext) setPainted(true);
-    const timeout = setTimeout(() => {
-      setPainted(true);
-      setFont(true);
-    }, 7000);
     const time = new Intl.DateTimeFormat("en-GB", {
       timeZone: "Asia/Kolkata",
       hour: "2-digit",
@@ -131,55 +105,30 @@ export default function Home() {
     clock();
     const timer = setInterval(clock, 1000);
     return () => {
-      clearTimeout(timeout);
       clearInterval(timer);
       media.removeEventListener("change", change);
       document.removeEventListener("visibilitychange", visibility);
     };
   }, []);
   useEffect(() => {
-    if (reduced === null || loaded) return;
-    const percent = 20 + (font ? 25 : 0) + (painted ? 55 : 0);
-    const progress = { value: Number(number.current.textContent) };
-    const tl = gsap.timeline();
-    tl.to(progress, {
-      value: percent,
-      duration: reduced ? 0 : 0.55,
-      ease: "power2.out",
-      onUpdate: () => {
-        loader.current.style.setProperty(
-          "--completion",
-          String(progress.value / 100),
-        );
-        number.current.textContent = String(
-          Math.floor(progress.value),
-        ).padStart(3, "0");
-      },
+    if (quiet || location.hash || window.scrollY) return;
+    const ctx = gsap.context(() => {
+      gsap
+        .timeline({ defaults: { ease: "power4.out" } })
+        .from(".signal .mask b", {
+          yPercent: 104,
+          stagger: 0.09,
+          duration: 0.95,
+        })
+        .from(
+          ".intro small,.lead",
+          { opacity: 0, y: 14, duration: 0.58, stagger: 0.08 },
+          0.22,
+        )
+        .from(".space", { opacity: 0, scale: 1.06, duration: 1.15 }, 0);
     });
-    if (percent === 100) {
-      tl.to(loader.current, {
-        yPercent: -101,
-        duration: reduced ? 0 : 0.72,
-        ease: "power4.inOut",
-        onComplete: () => setLoaded(true),
-      });
-      if (!reduced) {
-        tl.from(
-          ".signal .mask b",
-          { yPercent: 114, stagger: 0.11, duration: 1.05, ease: "power4.out" },
-          "<.24",
-        );
-        tl.from(
-          ".lead",
-          { y: 18, autoAlpha: 0, duration: 0.65, ease: "power3.out" },
-          "<.32",
-        );
-      }
-    }
-    return () => {
-      tl.kill();
-    };
-  }, [font, painted, reduced]);
+    return () => ctx.revert();
+  }, [quiet]);
   useEffect(() => {
     if (reduced === null) return;
     // Capture React's committed chapter before reverting the previous timeline.
@@ -194,15 +143,9 @@ export default function Home() {
       cancelAnimationFrame(frame);
       cleanup();
     };
-  }, [reduced, paused]);
+  }, [reduced]);
   useEffect(
-    () =>
-      cursorMotion(
-        input,
-        coords.current,
-        cursor.current,
-        quiet || opened !== null,
-      ),
+    () => cursorMotion(input, quiet || opened !== null),
     [quiet, opened],
   );
   useEffect(() => {
@@ -228,9 +171,19 @@ export default function Home() {
         if (chapter >= 0) go.current?.(chapter, true);
       }
     };
-    hash();
+    // Wait for Next to restore its own scroll position before resolving scene links.
+    const initial = location.hash;
+    let cancelled = false;
+    document.fonts.ready.then(() =>
+      requestAnimationFrame(() => {
+        if (!cancelled && initial && initial === location.hash) hash();
+      }),
+    );
     window.addEventListener("hashchange", hash);
-    return () => window.removeEventListener("hashchange", hash);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("hashchange", hash);
+    };
   }, [loaded]);
   useEffect(() => {
     const keys = (e) => {
@@ -243,7 +196,14 @@ export default function Home() {
         setOpened(opened === null ? "index" : null);
         return;
       }
-      if (opened !== null || e.metaKey || e.altKey || e.ctrlKey) return;
+      if (
+        e.target instanceof HTMLSelectElement ||
+        opened !== null ||
+        e.metaKey ||
+        e.altKey ||
+        e.ctrlKey
+      )
+        return;
       const directions = { ArrowRight: 1, ArrowLeft: -1 };
       if (directions[e.key])
         go.current?.(Math.max(0, Math.min(4, index + directions[e.key])));
@@ -252,7 +212,6 @@ export default function Home() {
     return () => window.removeEventListener("keydown", keys);
   }, [index, opened]);
   function open(id) {
-    input.current.preview = null;
     history.replaceState(
       null,
       "",
@@ -289,34 +248,22 @@ export default function Home() {
         data-view={index}
         aria-hidden="true"
       >
-        <Boundary ready={() => setPainted(true)}>
+        <Boundary>
           <Engine
-            gallery
+            particles
             input={input}
-            still={quiet || hidden || opened !== null}
-            onReady={() => setPainted(true)}
+            still={quiet || hidden || opened !== null || index === 2}
           />
         </Boundary>
       </div>
-      <div ref={loader} className="loader" aria-hidden="true">
-        <small>KU &nbsp;/&nbsp; INITIALIZING</small>
-        <i />
-        <span>
-          <b ref={number}>000</b>%
-        </span>
-      </div>
-      <div className="cursor" aria-hidden="true" ref={cursor} />
       <div className="edge north">
         <button
           className="symbol"
           onClick={() => go.current?.(0)}
-          aria-label="Return to the Signal"
+          aria-label="Return to introduction"
         >
           KU<em>.</em>
         </button>
-        <span ref={coords} className="coords">
-          X 0000 Y 0000
-        </span>
         <div className="instruments">
           <button
             aria-label="Open project index"
@@ -324,30 +271,10 @@ export default function Home() {
             title="Project index (⌘K or Ctrl+K)"
             onClick={() => setOpened("index")}
           >
-            <em>Spatial</em> / Index
+            Projects <kbd>⌘ K</kbd>
           </button>
-          <button
-            className="quick-copy"
-            aria-label={copied}
-            onClick={copy}
-            aria-live="polite"
-          >
-            <span>{copied}</span>
-            <b aria-hidden="true">{copied === "Copy email" ? "@" : "✓"}</b>
-          </button>
-          <Sound />
-          <button
-            className="sound"
-            aria-pressed={paused}
-            onClick={() => setPaused(!paused)}
-            disabled={!!reduced}
-          >
-            {reduced
-              ? "Reduced motion"
-              : paused
-                ? "Play motion"
-                : "Ⅱ Pause motion"}
-          </button>
+          <button onClick={() => setOpened("experience")}>Experience</button>
+          <button onClick={() => go.current?.(4)}>Contact ↗</button>
         </div>
       </div>
       <div className="edge south">
@@ -381,14 +308,7 @@ export default function Home() {
             <small>( Hyderabad, IN )</small>
           </div>
           <div className="intro">
-            <small>
-              <span className="frequency" aria-hidden="true">
-                {[8, 14, 6, 10, 16, 8, 4].map((h, i) => (
-                  <i key={i} style={{ height: h }} />
-                ))}
-              </span>
-              AI &amp; systems engineer
-            </small>
+            <small>AI &amp; systems engineer</small>
             <h1 aria-label="Karthik Uppari">
               <span className="mask">
                 <b>Karthik</b>
@@ -403,8 +323,8 @@ export default function Home() {
               <p>
                 I build AI products and test them until the numbers hold up.
               </p>
-              <button onClick={() => go.current?.(1)}>
-                <span aria-hidden="true">↓</span> Scroll to explore
+              <button onClick={() => go.current?.(2)}>
+                <span aria-hidden="true">↓</span> Explore work
               </button>
             </div>
           </div>
@@ -437,23 +357,23 @@ export default function Home() {
               <span>Dispatch</span>
             </div>
             <p className="statement">
-              I trace an answer back to its source. I measure what retrieval
-              missed. Before an agent acts, I check what it can change.
+              “How do I know if Express already sent the headers?”
             </p>
-            <p>
-              At T-Works, I wired sensors to a model for smart street lights.
-              Today I study AI and machine learning at NIAT and build software
-              around the same question. What happens when the input is messy?
+            <p className="answer">
+              I match “sent” and “headers” against the Express docs, rank the
+              passages and check the source before answering. Here, the answer
+              is <code>res.headersSent</code>.
             </p>
             <div className="links">
               <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
-              <button onClick={() => go.current?.(2)}>See the builds ↓</button>
+              <button onClick={() => setOpened("experience")}>
+                Experience &amp; skills ↗
+              </button>
             </div>
           </div>
         </div>
         <div className="chapter artifacts">
           <div className="catalog">
-            <small className="kicker">( 01 — 05 ) Engineering studies</small>
             <h2 className="mask">
               <b>
                 Selected work<em>.</em>
@@ -467,33 +387,26 @@ export default function Home() {
                   onClick={() => {
                     if (i === 3) return go.current?.(3);
                     setFilter(i);
-                    input.current.preview = null;
-                    input.current.ids = groups[i];
-                    choose(input.current.ids[0]);
                   }}
                 >
                   {f}
                 </button>
               ))}
             </div>
-            <div
-              className="list"
-              onMouseLeave={() => (input.current.preview = null)}
-            >
+            <div className="list">
               {order.map((id, i) => (
                 <button
                   key={id}
                   hidden={!groups[filter].includes(id)}
-                  data-front={id === cover}
+                  data-slug={projects[id].slug}
                   className="artifact"
-                  onMouseEnter={() => choose(id)}
-                  onFocus={() => choose(id)}
-                  onBlur={() => (input.current.preview = null)}
                   onClick={() => open(id)}
                 >
                   <small>0{i + 1}</small>
                   <span>{projects[id].name}</span>
-                  <small>{details[id].kind}</small>
+                  <WorkMark id={id} />
+                  <small className="kind">{details[id].kind}</small>
+                  <small className="outcome">{projects[id].result}</small>
                   <em>↗</em>
                 </button>
               ))}
@@ -502,55 +415,6 @@ export default function Home() {
               <button onClick={() => go.current?.(3)}>Explore the lab ↓</button>
               <button onClick={() => open("lab")}>
                 Retrieval playground ↗
-              </button>
-            </div>
-          </div>
-          <div
-            className="deck"
-            role="group"
-            aria-label="Project previews"
-            onKeyDown={(e) => {
-              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-              e.stopPropagation();
-              e.preventDefault();
-              stepDeck(e.key === "ArrowRight" ? 1 : -1);
-            }}
-          >
-            <button
-              className="drag"
-              title="Drag to change project or click to open"
-              aria-label={"Open " + projects[cover].name + " study"}
-              onPointerDown={(e) => {
-                drag.current = e.clientX;
-                e.currentTarget.setPointerCapture(e.pointerId);
-              }}
-              onPointerCancel={() => (drag.current = null)}
-              onClick={(e) => {
-                const diff =
-                  drag.current === null || e.detail === 0
-                    ? 0
-                    : e.clientX - drag.current;
-                drag.current = null;
-                if (Math.abs(diff) > 30) stepDeck(diff < 0 ? 1 : -1);
-                else open(cover);
-              }}
-            >
-              {quiet && (
-                <img src={"/assets/" + details[cover].img + ".webp"} alt="" />
-              )}
-            </button>
-            <div className="deckbar">
-              <small aria-live="polite">
-                ( 0{order.indexOf(cover) + 1} ) &nbsp; {projects[cover].name}
-              </small>
-              <button
-                onClick={() => stepDeck(-1)}
-                aria-label="Previous preview"
-              >
-                ←
-              </button>
-              <button onClick={() => stepDeck(1)} aria-label="Next preview">
-                →
               </button>
             </div>
           </div>
@@ -563,9 +427,7 @@ export default function Home() {
                 Laboratory<em>.</em>
               </b>
             </h2>
-            <p className="lab-intro">
-              Rank six notes, predict a token or compare two runs.
-            </p>
+            <Replay active={index === 3} />
             <LabLinks
               active={index === 3}
               quiet={quiet}
@@ -606,7 +468,9 @@ export default function Home() {
           </div>
         </div>
       </main>
-      {opened === "index" ? (
+      {opened === "experience" ? (
+        <Experience exit={() => setOpened(null)} quiet={quiet} />
+      ) : opened === "index" ? (
         <Directory
           exit={() => setOpened(null)}
           open={(id) => {

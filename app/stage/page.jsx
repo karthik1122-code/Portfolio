@@ -28,14 +28,13 @@ class GraphicsBoundary extends Component {
 export default function Stage() {
   const input = useRef({ position: new Vector2(), speed: 0 });
   const telemetry = useRef(null);
-  const [paused, setPaused] = useState(true);
+
   const [hidden, setHidden] = useState(false);
   const [reduced, setReduced] = useState(true);
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     function motion() {
       setReduced(media.matches);
-      setPaused(media.matches);
     }
     function visibility() {
       setHidden(document.hidden);
@@ -50,7 +49,7 @@ export default function Stage() {
     };
   }, []);
   useEffect(() => {
-    if (reduced || paused || hidden) return;
+    if (reduced || hidden) return;
     gsap.registerPlugin(ScrollTrigger);
     const lenis = new Lenis({ autoRaf: false, duration: 1.12 });
     const tick = (seconds) => lenis.raf(seconds * 1000);
@@ -60,7 +59,7 @@ export default function Stage() {
       gsap.ticker.remove(tick);
       lenis.destroy();
     };
-  }, [reduced, paused, hidden]);
+  }, [reduced, hidden]);
   useEffect(() => {
     let previous;
     const move = (e) => {
@@ -71,7 +70,7 @@ export default function Stage() {
         Math.round(x).toString().padStart(4, "0") +
         "   Y " +
         Math.round(y).toString().padStart(4, "0");
-      if (!paused) {
+      if (!reduced) {
         const state = input.current;
         state.position.set(
           (x - innerWidth * 0.5) * scale,
@@ -100,7 +99,7 @@ export default function Stage() {
       window.removeEventListener("pointercancel", reset);
       reset();
     };
-  }, [paused]);
+  }, [reduced]);
   return (
     <div className={styles.stage}>
       <div
@@ -109,20 +108,13 @@ export default function Stage() {
         aria-label="A folded chrome and indigo glass sculpture ripples with pointer movement."
       >
         <GraphicsBoundary>
-          <Engine input={input} still={paused || hidden} />
+          <Engine input={input} still={reduced || hidden} />
         </GraphicsBoundary>
       </div>
       <div className={styles.identity}>Karthik Uppari</div>
       <div className={styles.coords} ref={telemetry} aria-hidden="true">
         X 0000 Y 0000
       </div>
-      <div className={styles.mode}>
-        <i />
-        {paused ? "Still" : "Real time"}
-      </div>
-      <button className={styles.control} onClick={() => setPaused(!paused)}>
-        {paused ? "Play motion" : "Pause motion"}
-      </button>
     </div>
   );
 }
