@@ -3,7 +3,7 @@ import { Component, useEffect, useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Vector2 } from "three";
 import gsap from "gsap";
-import { SplitText } from "gsap/SplitText";
+
 import { choreograph, cursorMotion } from "./motion";
 import { projects } from "./projects";
 import { Gallery, Dial } from "./Edition";
@@ -104,31 +104,25 @@ export default function Home() {
   useEffect(() => {
     if (quiet || location.hash || window.scrollY) return;
     const ctx = gsap.context(() => {
-      gsap.registerPlugin(SplitText);
-      const title = SplitText.create(".signal h1 b", {
-        type: "chars",
-        aria: "none",
-        charsClass: "letter",
-      });
       gsap
-        .timeline({ defaults: { ease: "power4.out" } })
-        .from(title.chars, {
-          yPercent: 115,
-          rotateX: -66,
-          rotation: 5,
-          transformOrigin: "50% 100%",
-          stagger: 0.032,
-          duration: 0.95,
-        })
+        .timeline({ defaults: { ease: "power3.out" } })
+        .from(".matrix h1 b", { yPercent: 110, duration: 0.8, stagger: 0.1 })
+        .from(".matrix .lead p", { yPercent: 105, duration: 0.8 }, 0.32)
         .from(
-          ".intro small,.lead,.labcell,.jump,.gitcell",
-          { opacity: 0, y: 14, duration: 0.58, stagger: 0.08 },
-          0.22,
+          ".matrix small,.matrix .jump,.matrix .labcell,.matrix .gitcell,.matrix .mailcell,.matrix .network",
+          {
+            scale: 0.42,
+            opacity: 0,
+            duration: 1,
+            stagger: { amount: 0.45, from: "center" },
+            ease: "elastic.out(1,0.75)",
+          },
+          0.55,
         )
         .from(
-          ".stamp span",
-          { yPercent: 110, stagger: 0.065, duration: 0.62 },
-          0.32,
+          ".stamp .reel-number",
+          { yPercent: -90, stagger: 0.16, duration: 1.25 },
+          0.2,
         )
         .from(
           ".space",
@@ -140,7 +134,6 @@ export default function Home() {
           },
           0,
         );
-      return () => title.revert();
     });
     return () => ctx.revert();
   }, [quiet]);
@@ -279,11 +272,13 @@ export default function Home() {
             <small>AI &amp; systems engineer · Hyderabad</small>
             <h1 aria-label="Karthik Uppari">
               <span className="mask">
-                <b>Karthik</b>
+                <b>
+                  K<i>ar</i>th<i>i</i>k
+                </b>
               </span>{" "}
               <span className="mask">
                 <b>
-                  Uppari<em>.</em>
+                  U<i>pp</i>ari<em>.</em>
                 </b>
               </span>
             </h1>
@@ -295,7 +290,11 @@ export default function Home() {
             <div className="stamp" aria-label="Portfolio 2026">
               {"2026".split("").map((digit, i) => (
                 <span key={i} aria-hidden="true">
-                  {digit}
+                  <i className="reel-number">
+                    {Array.from({ length: 10 }, (_, n) => (
+                      <b key={n}>{(Number(digit) + n) % 10}</b>
+                    ))}
+                  </i>
                 </span>
               ))}
             </div>
@@ -306,6 +305,20 @@ export default function Home() {
             >
               ↓
             </button>
+            <a
+              className="mailcell"
+              href={"mailto:" + email}
+              aria-label="Email Karthik"
+            >
+              @
+            </a>
+            <a
+              className="network"
+              href="https://linkedin.com/in/karthik-uppari-4005a7373"
+              aria-label="LinkedIn"
+            >
+              in
+            </a>
             <a className="gitcell" href="https://github.com/karthik1122-code">
               GitHub ↗
             </a>
@@ -418,8 +431,11 @@ export default function Home() {
             </button>
           </div>
           <div className="signature" aria-hidden="true">
-            Karthik <i>Uppari</i>
-            <Dial />
+            {["outline", "ink"].map((layer) => (
+              <span className={layer} key={layer}>
+                K<i>ar</i>th<i>i</i>k U<i>pp</i>ari.
+              </span>
+            ))}
           </div>
           <div className="links footerlinks">
             <a href="https://github.com/karthik1122-code">GitHub ↗</a>
