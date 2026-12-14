@@ -622,47 +622,57 @@
     transform: translateY(-100%);
   }
   .curtain {
-    pointer-events: none;
     position: fixed;
     inset: 0;
-    z-index: 10;
+    pointer-events: none;
+    z-index: 20;
     display: grid;
     place-items: center;
-    background: var(--signal);
-    animation: lift 0.6s 0.76s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+    background: #fdfcf8;
+    color: #141412;
+    border-bottom: 4px solid var(--signal);
+    animation: release-cover 0s 3s forwards;
   }
-  .curtain span,
-  .curtain small {
-    grid-area: 1/1;
-    animation: appear 0.55s both;
-  }
-  .curtain span {
-    font: clamp(52px, 6vw, 110px)/0.9 var(--serif);
-    animation-delay: 0.25s;
-  }
-  .curtain small {
-    animation: blinkOut 0.32s both;
-  }
-  @keyframes lift {
-    from {
-      clip-path: inset(0);
-    }
+  @keyframes release-cover {
     to {
-      clip-path: inset(0 0 100%);
       visibility: hidden;
     }
   }
-  @keyframes appear {
-    from {
-      opacity: 0;
-      translate: 0 18px;
-    }
+  .opening-name {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.15em;
+    font: 400 min(15vw, 22vh, 220px)/1.12 var(--serif);
+    letter-spacing: -0.045em;
   }
-  @keyframes blinkOut {
-    to {
-      opacity: 0;
-      letter-spacing: 0.45em;
-    }
+  .opening-name span {
+    overflow: hidden;
+    padding-inline: 0.06em;
+  }
+  .opening-name span:first-child {
+    text-align: right;
+  }
+  .opening-name b {
+    display: block;
+    font-weight: 400;
+    transform: translateY(112%);
+  }
+  .opening-name .dial {
+    width: 0.48em;
+    color: var(--signal);
+    transform: scale(0);
+  }
+  .curtain small {
+    position: absolute;
+    bottom: 12%;
+    font: 12px var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0;
+  }
+  .more > a .cover {
+    height: 0;
   }
 }
 .world .intro.matrix {
@@ -1321,66 +1331,6 @@
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .curtain {
-    background: #fdfcf8;
-    animation: lift 0.72s 1.2s cubic-bezier(0.77, 0, 0.18, 1) forwards;
-  }
-  .curtain::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 3px;
-    background: var(--signal);
-    width: 100%;
-    transform-origin: left;
-    animation: progressLine 1.2s cubic-bezier(0.33, 0.08, 0.1, 1) both;
-  }
-  .curtain span {
-    font-size: clamp(45px, 4.5vw, 74px);
-    animation: introType 1.13s 0.07s both;
-    letter-spacing: -0.025em;
-  }
-  .curtain small {
-    position: absolute;
-    bottom: 10%;
-    animation: salute 0.6s both;
-  }
-  .curtain small + small {
-    animation-delay: 0.6s;
-  }
-  @keyframes progressLine {
-    from {
-      transform: scaleX(0);
-    }
-  }
-  @keyframes introType {
-    0% {
-      opacity: 0;
-      clip-path: inset(0 100% 0 0);
-    }
-    55%,
-    86% {
-      opacity: 1;
-      clip-path: inset(0);
-    }
-    100% {
-      opacity: 0;
-      clip-path: inset(0 0 0 100%);
-    }
-  }
-  @keyframes salute {
-    0%,
-    100% {
-      opacity: 0;
-      letter-spacing: 0.23em;
-    }
-    28%,
-    78% {
-      opacity: 1;
-      letter-spacing: 0.06em;
-    }
-  }
   .mast {
     transition: transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
   }
@@ -2212,5 +2162,73 @@ dialog:not(.trail) :is(p, li) {
   }
   .folio .project-reel :is(img, video) {
     animation: none;
+  }
+}
+
+/* A cobalt hairline follows the reading order through the lists. */
+.world :is(.record, .skill-line, .experiment) {
+  position: relative;
+}
+.world :is(.record, .skill-line, .experiment)::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: var(--signal);
+  transform-origin: left;
+  transform: scaleX(var(--draw, 1));
+  opacity: 0.34;
+  pointer-events: none;
+}
+.world
+  :is(.record, .skill-line, .experiment):is(:hover, :focus-within)::before {
+  opacity: 1;
+}
+.world .history .record small,
+.world .sheet-head > a,
+.world .bio p i:last-child,
+.world .chapter:not(.signal, .terminal) h2 b::before,
+.world .chapter:not(.signal, .terminal) h2 b::after,
+.world .skill-line:is(:hover, :focus-visible) strong,
+.world .experiment em {
+  color: var(--signal);
+}
+.world .print > span .project-letter {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  transition: none;
+}
+.world .tiles span:is(:nth-child(3), :nth-child(6)) {
+  background: var(--signal);
+  color: #fff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .world .tiles {
+    perspective: 1100px;
+  }
+  .world .tiles span {
+    transition:
+      background-color 0.28s,
+      color 0.28s;
+  }
+  .world .tiles span:hover {
+    color: #fff;
+    background: var(--paper);
+  }
+  .world .record strong,
+  .world .skill-line strong {
+    transition: color 0.28s;
+  }
+  .world .record:hover strong {
+    color: var(--signal);
+  }
+  .world .experiment em {
+    display: inline-block;
+    transition: rotate 0.38s;
+  }
+  .world .experiment:focus-within em,
+  .world .experiment:hover em {
+    rotate: 45deg;
   }
 }

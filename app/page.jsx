@@ -80,7 +80,47 @@ export default function Home() {
     if (quiet) return;
     const ctx = gsap.context(() => {
       gsap
-        .timeline({ delay: 1.22, defaults: { ease: "power3.out" } })
+        .timeline({ defaults: { ease: "power3.out" } })
+        .fromTo(
+          ".opening-name .dial",
+          { rotation: -180, scale: 0 },
+          { rotation: 90, scale: 1, duration: 0.83, ease: "power4.out" },
+        )
+        .fromTo(
+          ".opening-name b",
+          { y: 0, yPercent: 112 },
+          { yPercent: 0, duration: 0.66, stagger: 0.09, ease: "power4.out" },
+          0.18,
+        )
+        .fromTo(
+          ".curtain small",
+          { opacity: 0, y: 9 },
+          { opacity: 1, y: 0, duration: 0.4 },
+          0.5,
+        )
+        .to(".curtain small", { opacity: 0, duration: 0.2 }, 1)
+        .to(
+          ".opening-name b",
+          { yPercent: -110, stagger: 0.05, duration: 0.42, ease: "power3.in" },
+          0.97,
+        )
+        .to(
+          ".opening-name .dial",
+          { rotation: 270, scale: 0, duration: 0.5, ease: "power3.inOut" },
+          1,
+        )
+        .to(
+          ".curtain",
+          {
+            yPercent: -101,
+            duration: 0.67,
+            ease: "power4.inOut",
+            onComplete: () => curtain?.setAttribute("hidden", ""),
+          },
+          1.18,
+        );
+      gsap
+        .timeline({ delay: 1.38, defaults: { ease: "power3.out" } })
         .from(".matrix h1 b", { yPercent: 110, duration: 0.8, stagger: 0.1 })
         .from(".matrix .lead p", { yPercent: 105, duration: 0.8 }, 0.32)
         .from(
@@ -204,12 +244,20 @@ export default function Home() {
     <>
       <Navigation index={index} go={go} />
       <div aria-hidden="true" className="curtain">
-        <small>Hold tight</small>
-        <small>Hi there!</small>
-        <span>
-          K<i>ar</i>thik
-          <br />U<i>pp</i>ar<i>i</i> ✳ 〈/〉
-        </span>
+        <div className="opening-name">
+          <span>
+            <b>
+              K<i>ar</i>th<i>ik</i>
+            </b>
+          </span>
+          <Dial />
+          <span>
+            <b>
+              U<i>pp</i>ar<i>i</i>
+            </b>
+          </span>
+        </div>
+        <small>AI &amp; systems engineer</small>
       </div>
       <main ref={world} className="world">
         <div className="passage" aria-hidden="true" />

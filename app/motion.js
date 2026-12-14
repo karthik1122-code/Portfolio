@@ -1,8 +1,9 @@
 import gsap from "gsap";
+import { SplitText } from "gsap/SplitText";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 // Scroll position is native. GSAP only animates content inside the document.
 export function choreograph(root, active, go, reduced) {
-  gsap.registerPlugin(ScrollTrigger);
+  gsap.registerPlugin(ScrollTrigger, SplitText);
   const panels = Array.from(root.querySelectorAll(".chapter"));
   let previous = -1;
   const current = () => {
@@ -54,25 +55,114 @@ export function choreograph(root, active, go, reduced) {
     if (reduced) return;
     const media = gsap.matchMedia();
     media.add("(min-width: 760px)", () => {
-      gsap
-        .timeline({
-          scrollTrigger: {
-            trigger: ".journey",
-            start: "top top",
-            end: "bottom bottom",
-            scrub: 0.35,
-          },
-        })
-        .to(".strip", { xPercent: -75, ease: "none" }, 0)
-        .to(".strip>b", { x: "365vw", rotation: 720, ease: "none" }, 0);
-    });
-    for (const plate of root.querySelectorAll(".print .cover")) {
-      gsap.from(plate, {
-        clipPath: "inset(85% 0 0)",
-        duration: 0.9,
-        ease: "power3.out",
-        scrollTrigger: { trigger: plate, start: "top 96%", once: true },
+      // One timeline unit per viewport travelled. Keep all tile reveals
+      // inside that range so they never extend the horizontal scroll.
+      const travel = gsap.timeline({
+        defaults: { ease: "none", duration: 3 },
+        scrollTrigger: {
+          trigger: ".journey",
+          invalidateOnRefresh: true,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.35,
+        },
       });
+      travel
+        .to(".strip", { xPercent: -75 }, 0)
+        .to(".strip>b", { x: () => innerWidth * 3.65, rotation: 720 }, 0);
+      root.querySelectorAll(".discipline").forEach((panel, i) => {
+        const start = i * 2;
+        travel
+          .to(
+            panel.querySelector(".phrase i"),
+            {
+              color: "#2536f6",
+              duration: 0.22,
+            },
+            start,
+          )
+          .from(
+            panel.querySelector(".tiles strong"),
+            {
+              scale: 0.68,
+              opacity: 0,
+              duration: 0.45,
+              ease: "power2.out",
+            },
+            start + 0.42,
+          )
+          .from(
+            panel.querySelectorAll(".tiles span"),
+            {
+              yPercent: 30,
+              rotationX: -65,
+              opacity: 0,
+              duration: 0.3,
+              stagger: { amount: 0.28, from: "center" },
+              ease: "power2.out",
+            },
+            start + 0.41,
+          );
+      });
+    });
+    const enter = (trigger) =>
+      gsap.timeline({
+        defaults: { duration: 0.72, ease: "power3.out" },
+        scrollTrigger: {
+          trigger,
+          start: "top 94%",
+          toggleActions: "play none none none",
+        },
+      });
+    for (const project of root.querySelectorAll(".print")) {
+      const title = SplitText.create(project.querySelector(":scope > span"), {
+        type: "chars",
+        tag: "span",
+        charsClass: "project-letter",
+        aria: "none",
+      });
+      enter(project)
+        .from(project.querySelector(".cover"), {
+          clipPath: "inset(96% 0 0 0)",
+          duration: 0.92,
+          ease: "power4.inOut",
+        })
+        .from(
+          project.querySelector(".scene"),
+          { scale: 1.15, duration: 1.15 },
+          0,
+        )
+        .from(
+          title.chars,
+          { yPercent: 55, opacity: 0, stagger: 0.026, duration: 0.48 },
+          0.35,
+        )
+        .from(
+          project.querySelector("small:last-child"),
+          { opacity: 0, y: 8 },
+          0.5,
+        );
+    }
+    for (const row of root.querySelectorAll(
+      ".record, .skill-line, .experiment",
+    )) {
+      enter(row)
+        .fromTo(row, { "--draw": 0 }, { "--draw": 1, duration: 0.86 })
+        .from(
+          row.children,
+          {
+            y: 14,
+            opacity: 0,
+            clipPath: "inset(0 0 100% 0)",
+            stagger: 0.085,
+          },
+          0.08,
+        );
+    }
+    for (const block of root.querySelectorAll(
+      ".statement, .answer, .sheet h3",
+    )) {
+      enter(block).from(block, { y: 18, opacity: 0 });
     }
     // Paired tweens transfer one preview's height to the next, keeping
     // the archive height constant while scrolling in either direction.
@@ -119,14 +209,18 @@ export function choreograph(root, active, go, reduced) {
       },
     });
     for (const block of root.querySelectorAll(
-      ".collection, .comparison, .experiment, .record, .skill-line, .terminal .education",
+      ".collection, .comparison, .terminal .education",
     )) {
       gsap.from(block, {
         y: 25,
         opacity: 0.12,
         duration: 0.74,
         ease: "power3.out",
-        scrollTrigger: { trigger: block, start: "top 98%", once: true },
+        scrollTrigger: {
+          trigger: block,
+          start: "top 98%",
+          toggleActions: "play none none none",
+        },
       });
     }
     media.add("(max-width:759px)", () => {
@@ -137,7 +231,11 @@ export function choreograph(root, active, go, reduced) {
           stagger: 0.055,
           duration: 0.6,
           ease: "power3.out",
-          scrollTrigger: { trigger: tile, start: "top 87%", once: true },
+          scrollTrigger: {
+            trigger: tile,
+            start: "top 87%",
+            toggleActions: "play none none none",
+          },
         });
       }
     });
@@ -155,7 +253,11 @@ export function choreograph(root, active, go, reduced) {
       .to(".signal h1 .mask:last-child", { xPercent: 9, duration: 0.8 }, 0)
       .to(".signal h1", { yPercent: -12, opacity: 0, duration: 0.48 }, 0.22);
     gsap.from(".terminal .address, .terminal .footerlinks", {
-      scrollTrigger: { trigger: ".terminal", start: "top 80%", once: true },
+      scrollTrigger: {
+        trigger: ".terminal",
+        start: "top 80%",
+        toggleActions: "play none none none",
+      },
       y: 24,
       opacity: 0,
       duration: 0.65,
@@ -164,7 +266,11 @@ export function choreograph(root, active, go, reduced) {
     });
     for (const section of panels.slice(1)) {
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: section, start: "top 89%", once: true },
+        scrollTrigger: {
+          trigger: section.querySelector("h2"),
+          start: "top 93%",
+          toggleActions: "play none none none",
+        },
       });
       tl.from(section.querySelector(".mask b"), {
         yPercent: 103,
