@@ -2764,3 +2764,20 @@ dialog:not(.trail) :is(p, li) {
     margin-top: 1vw;
   }
 }
+@media (min-width: 760px) {
+  .world .chapter.terminal {
+    padding-block: 110px 26px;
+    gap: clamp(10px, 1.25vw, 22px);
+  }
+  .world .terminal h2.mask {
+    margin: 0;
+    font-size: min(9.6vw, 12svh);
+    padding-bottom: 0.1em;
+  }
+  .world .terminal .signature {
+    margin-top: 1.8vw;
+  }
+  .world .terminal .footerlinks {
+    margin-top: 0;
+  }
+}

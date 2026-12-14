@@ -1,5 +1,6 @@
 import { About, Services } from "./Atlas";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import savedRuns from "../public/labs/evalkit/express.json";
 
 const history = [
   [
@@ -162,35 +163,12 @@ const runs = [
 ];
 const labels = ["Base + BM25", "Base only", "Small + BM25", "Extractive"];
 const normal = (s) => s.trim().toLowerCase().replace(/\s+/g, " ");
-export function Replay({ active }) {
-  const [data, setData] = useState(null),
-    [frame, seek] = useState(0),
+// Render the saved comparison before scroll positions are measured.
+const data = savedRuns.filter((q) => q.references.length);
+export function Replay() {
+  const [frame, seek] = useState(0),
     [a, A] = useState(0),
     [b, B] = useState(1);
-  useEffect(() => {
-    if (!active || data) return;
-    const ctrl = new AbortController();
-    fetch("/labs/evalkit/express.json", { signal: ctrl.signal })
-      .then((r) => {
-        if (!r.ok) throw Error();
-        return r.json();
-      })
-      .then((rows) => setData(rows.filter((q) => q.references.length)))
-      .catch(() => {
-        if (!ctrl.signal.aborted) setData([]);
-      });
-    return () => ctrl.abort();
-  }, [active, data]);
-  if (!data?.length)
-    return (
-      <p className="lab-intro">
-        {data ? (
-          <a href="/labs/evalkit/">Open the full report ↗</a>
-        ) : (
-          "Loading saved predictions…"
-        )}
-      </p>
-    );
   const answer = (q, id) => q.runs[runs[id]].answer ?? "";
   const matched = (q, id) =>
     q.references.some((r) => normal(r) === normal(answer(q, id)));

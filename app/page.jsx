@@ -530,7 +530,7 @@ export default function Home() {
             </div>
             <div className="comparison">
               <h3>Does retrieval help?</h3>
-              <Replay active={index >= 1} />
+              <Replay />
             </div>
             <div className="tools">
               <LabLinks active={index >= 1} quiet={quiet} />

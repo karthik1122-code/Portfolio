@@ -542,6 +542,7 @@ function footerMotion(root, media) {
     const start = innerHeight * 0.94;
     const end = Math.max(
       0,
+      innerHeight - (root.getBoundingClientRect().bottom - rect.top),
       Math.min(innerHeight * 0.42, innerHeight - rect.height - 100),
     );
     fill.progress(gsap.utils.clamp(0, 1, (start - rect.top) / (start - end)));
