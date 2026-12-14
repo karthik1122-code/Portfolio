@@ -413,15 +413,15 @@ export default function Study({ id, close, open, quiet = false }) {
           {project.name}
         </h2>
         <p className={css.intro}>{project.sum}</p>
-        <div className="finding">
-          <strong>{project.result}</strong>
-          <p>{project.finding}</p>
-        </div>
         <div className={css.actions}>
           <a href={project.live}>Open demo ↗</a>
           <a href={project.repo}>Source ↗</a>
         </div>
         <Viewer project={project} data={data} study={study} />
+        <div className="finding">
+          <strong>{project.result}</strong>
+          <p>{project.finding}</p>
+        </div>
         <Evidence study={study} data={data} quiet={quiet} />
         <small>Engineering decisions</small>
         {data.dec.map(([title, body]) => (

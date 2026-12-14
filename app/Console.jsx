@@ -77,8 +77,45 @@ export function LabLinks({ active, quiet }) {
 export function Directory({ exit, open, jump }) {
   const modal = useRef(null);
   const [query, search] = useState("");
+  const [category, filter] = useState("All");
   const matches = (text) =>
     text.toLowerCase().includes(query.trim().toLowerCase());
+  const entries = [
+    ...order.map((id, i) => ({
+      item: projects[id],
+      id,
+      slug: projects[id].slug,
+      number: i + 1,
+      category: "Projects",
+    })),
+    ...experiments.map((item, i) => ({
+      item,
+      id: null,
+      slug: item.id,
+      number: i + 6,
+      category: "AI Labs",
+    })),
+  ];
+  const visible = entries.filter(
+    (entry) =>
+      (category === "All" || entry.category === category) &&
+      matches(Object.values(entry.item).join(" ")),
+  );
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      const rows = modal.current.querySelectorAll(".entry");
+      if (rows.length)
+        gsap.from(rows, {
+          opacity: 0.25,
+          y: 12,
+          stagger: 0.045,
+          duration: 0.38,
+          ease: "power3.out",
+        });
+    }, modal);
+    return () => ctx.revert();
+  }, [category]);
   useEffect(() => {
     const d = modal.current;
     d.showModal();
@@ -119,40 +156,50 @@ export function Directory({ exit, open, jump }) {
         value={query}
         onChange={(e) => search(e.target.value)}
       />
-      {![...projects, ...experiments].some((item) =>
-        matches(Object.values(item).join(" ")),
-      ) && <p>No matching projects.</p>}
-      {order.map((id, i) => (
-        <div
-          className="entry"
-          hidden={!matches(Object.values(projects[id]).join(" "))}
-          key={id}
-        >
-          <small>0{i + 1}</small>
-          <button onClick={() => open(id)}>{projects[id].name}</button>
-          <a aria-label={projects[id].name + " demo"} href={projects[id].live}>
-            Demo ↗
-          </a>
-          <a
-            aria-label={projects[id].name + " GitHub"}
-            href={projects[id].repo}
+      <div className="index-types" role="group" aria-label="Filter projects">
+        {["All", "Projects", "AI Labs"].map((type) => (
+          <button
+            key={type}
+            aria-pressed={category === type}
+            onClick={() => filter(type)}
           >
-            GitHub ↗
-          </a>
-        </div>
-      ))}
-      {experiments.map(({ id, name }, i) => (
-        <div
-          className="entry"
-          hidden={!matches(Object.values(experiments[i]).join(" "))}
-          key={id}
-        >
-          <small>0{i + 6}</small>
-          <a href={"/labs/" + id + "/"}>{name}</a>
-          <a href={"/labs/" + id + "/"}>Demo ↗</a>
-          <a href={"https://github.com/karthik1122-code/" + id}>GitHub ↗</a>
-        </div>
-      ))}
+            {type}
+          </button>
+        ))}
+        <small aria-live="polite">
+          {visible.length} / {entries.length}
+        </small>
+      </div>
+      {!visible.length && <p>No matching projects.</p>}
+      {visible.map(({ item, id, slug, number }) => {
+        const demo = id === null ? `/labs/${slug}/` : projects[id].live;
+        return (
+          <div className="entry" key={slug}>
+            <small>0{number}</small>
+            {id === null ? (
+              <a href={demo}>{item.name}</a>
+            ) : (
+              <button onClick={() => open(id)}>{item.name}</button>
+            )}
+            <img
+              src={`/art/${slug}.webp`}
+              loading="lazy"
+              alt=""
+              width="1200"
+              height="800"
+            />
+            <a aria-label={item.name + " demo"} href={demo}>
+              Demo ↗
+            </a>
+            <a
+              aria-label={item.name + " GitHub"}
+              href={`https://github.com/karthik1122-code/${slug}`}
+            >
+              GitHub ↗
+            </a>
+          </div>
+        );
+      })}
       <div className="links">
         <button onClick={() => open("lab")}>Retrieval playground ↗</button>
         <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>

@@ -22,25 +22,45 @@ export function choreograph(root, active, go, reduced) {
   let transition;
   go.current = (i, immediate = false) => {
     transition?.kill();
-    if (veil) gsap.set(veil, { clipPath: "inset(0 0 100% 0)" });
-    if (!immediate && !reduced && Math.abs(i - previous) > 1 && i >= 3) {
+    const destinations = [
+      "Home",
+      "Projects",
+      "Retrieval",
+      "AI Labs",
+      "Experience",
+      "Skills",
+      "Contact",
+    ];
+    if (veil) gsap.set(veil, { yPercent: -110, visibility: "hidden" });
+    if (veil && !immediate && !reduced && Math.abs(i - previous) > 1) {
+      const title = veil.querySelector("span");
+      title.textContent = destinations[i];
       transition = gsap
-        .timeline()
+        .timeline({ defaults: { ease: "power3.inOut" } })
         .fromTo(
           veil,
-          { clipPath: "inset(100% 0 0 0)" },
-          {
-            clipPath: "inset(0% 0 0 0)",
-            duration: 0.32,
-            ease: "power3.inOut",
-          },
+          { yPercent: 110, visibility: "visible" },
+          { yPercent: 0, duration: 0.42 },
         )
-        .call(() => panels[i]?.scrollIntoView({ behavior: "instant" }))
-        .to(veil, {
-          clipPath: "inset(0 0 100% 0)",
-          duration: 0.46,
-          ease: "power3.inOut",
-        });
+        .fromTo(
+          title,
+          { yPercent: 75, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.27 },
+          0.18,
+        )
+        .fromTo(
+          veil.querySelector("svg"),
+          { rotation: -135 },
+          { rotation: 90, duration: 0.75 },
+          0.07,
+        )
+        .call(
+          () => panels[i]?.scrollIntoView({ behavior: "instant" }),
+          [],
+          0.48,
+        )
+        .to(veil, { yPercent: -110, duration: 0.5 }, 0.56)
+        .set(veil, { visibility: "hidden" });
       return;
     }
     panels[i]?.scrollIntoView({
@@ -284,7 +304,7 @@ export function choreograph(root, active, go, reduced) {
       .to(".signal h1 .mask:first-child", { xPercent: -12, duration: 0.8 }, 0)
       .to(".signal h1 .mask:last-child", { xPercent: 9, duration: 0.8 }, 0)
       .to(".signal h1", { yPercent: -12, opacity: 0, duration: 0.48 }, 0.22);
-    gsap.from(".terminal .address, .contact-links > div", {
+    gsap.from(".terminal .address, .terminal .footerlinks", {
       scrollTrigger: {
         trigger: ".terminal",
         start: "top 80%",
@@ -310,19 +330,17 @@ export function choreograph(root, active, go, reduced) {
         ease: "power4.out",
       });
     }
-    const signoff = gsap.timeline({
-      defaults: { duration: 1, ease: "none" },
+    gsap.to(".home-city svg", {
+      rotation: 150,
+      ease: "none",
       scrollTrigger: {
-        trigger: ".signoff",
-        start: "top bottom",
-        end: "bottom 95%",
-        scrub: 0.28,
+        trigger: panels[0],
+        start: "top top",
+        end: "bottom top",
+        scrub: 0.4,
       },
     });
-    signoff
-      .from(".signoff span:first-child", { xPercent: -16 }, 0)
-      .from(".signoff span:last-child", { xPercent: 16 }, 0)
-      .from(".signoff .dial", { rotation: -180, scale: 0.25 }, 0);
+    footerMotion(root, media);
     gsap.to(".matrix .dial", {
       rotation: 225,
       ease: "none",
@@ -501,5 +519,83 @@ function galleryMotion(root, media) {
       controller.abort();
       gsap.killTweensOf(reel);
     };
+  });
+}
+
+function footerMotion(root, media) {
+  const footer = root.querySelector(".terminal");
+  const name = footer.querySelector(".signature");
+  media.add(
+    {
+      desktop: "(min-width:760px) and (min-height:640px)",
+      compact: "(max-width:759px), (max-height:639px)",
+      all: "all",
+    },
+    (context) => {
+      const hold = context.conditions.desktop;
+      const fill = gsap.timeline({
+        defaults: { duration: 1, ease: "none" },
+        scrollTrigger: {
+          trigger: hold ? footer : name,
+          start: hold ? "bottom bottom" : "top 94%",
+          end: hold
+            ? () => "+=" + Math.min(620, innerHeight * 0.58)
+            : "bottom 76%",
+          pin: hold,
+          scrub: 0.18,
+          invalidateOnRefresh: true,
+        },
+      });
+      const hidden = { clipPath: "inset(100% 0% 0% 0%)" };
+      const filled = { clipPath: "inset(0% 0% 0% 0%)" };
+      fill
+        .fromTo(name.querySelector(".fillEdge"), hidden, filled, 0)
+        .fromTo(name.querySelector(".ink"), hidden, filled, 0.045);
+    },
+  );
+  media.add("(hover:hover) and (pointer:fine) and (min-width:760px)", () => {
+    const events = new AbortController();
+    footer
+      .querySelectorAll(".address button,.footerlinks a,.footerlinks button")
+      .forEach((link) => {
+        const x = gsap.quickTo(link, "x", {
+          duration: 0.38,
+          ease: "power3.out",
+        });
+        const y = gsap.quickTo(link, "y", {
+          duration: 0.38,
+          ease: "power3.out",
+        });
+        const reset = () => {
+          x(0);
+          y(0);
+        };
+        const options = { signal: events.signal };
+        link.addEventListener(
+          "pointermove",
+          (event) => {
+            const box = link.getBoundingClientRect();
+            x(
+              gsap.utils.clamp(
+                -9,
+                9,
+                (event.clientX - box.left - box.width / 2) * 0.23,
+              ),
+            );
+            y(
+              gsap.utils.clamp(
+                -5,
+                5,
+                (event.clientY - box.top - box.height / 2) * 0.28,
+              ),
+            );
+          },
+          options,
+        );
+        link.addEventListener("pointerleave", reset, options);
+        link.addEventListener("pointercancel", reset, options);
+        link.addEventListener("blur", reset, options);
+      });
+    return () => events.abort();
   });
 }

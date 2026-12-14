@@ -261,7 +261,12 @@ export default function Home() {
         <small>AI &amp; systems engineer</small>
       </div>
       <main ref={world} className="world">
-        <div className="passage" aria-hidden="true" />
+        <div className="passage" aria-hidden="true">
+          <div>
+            <Dial />
+            <span />
+          </div>
+        </div>
         <div className="chapter signal" aria-label="Introduction">
           <div className="intro matrix">
             <Trail />
@@ -270,7 +275,22 @@ export default function Home() {
               <br />
               engineer
             </small>
-            {[1, 2, 3].map((n) => (
+            <div className="home-city">
+              <svg
+                viewBox="0 0 64 64"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+              >
+                <circle cx="32" cy="32" r="29" />
+                <path d="M3 32h58M9 15Q32 24 55 15M9 49Q32 40 55 49" />
+                <ellipse cx="32" cy="32" rx="14" ry="29" />
+                <path d="M32 3v58" />
+              </svg>
+              Hyderabad, IN
+            </div>
+            {[2, 3].map((n) => (
               <div aria-hidden="true" key={n} className={"cross c" + n}>
                 {[1, 2, 3, 4].map((j) => (
                   <span key={j}>+</span>
@@ -385,6 +405,26 @@ export default function Home() {
                 <em>.</em>
               </b>
             </h2>
+            <div className="browse-work">
+              <span>
+                Selected <i>work</i>
+              </span>
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setOpened("index")}
+              >
+                <svg
+                  width="18"
+                  height="14"
+                  viewBox="0 0 18 14"
+                  aria-hidden="true"
+                >
+                  <path stroke="currentColor" d="M0 2h18M0 7h18M0 12h18" />
+                </svg>
+                Project index
+              </button>
+            </div>
             <Gallery open={open} />
           </div>
         </div>
@@ -473,61 +513,40 @@ export default function Home() {
         </div>
         <Experience />
         <footer className="chapter terminal" aria-label="Contact">
-          <div className="contact-strip">
-            <small>
-              <i aria-hidden="true" /> Available for internships
-            </small>
-            <p className="education">Hyderabad, India</p>
+          <small>
+            <i /> Available for internships
+          </small>
+          <h2 className="mask">
+            <b>
+              Let’s work
+              <br />
+              <i>together</i>
+              <em>.</em>
+            </b>
+          </h2>
+          <p className="education">Karthik Uppari · Hyderabad, India</p>
+          <div className="address">
+            <a href={"mailto:" + email}>{email}</a>
+            <button onClick={copy} aria-live="polite">
+              {copied}
+            </button>
           </div>
-          <div className="contact-body">
-            <div>
-              <h2 className="mask">
-                <b>
-                  Let’s work <i>together</i>
-                  <em>.</em>
-                </b>
-              </h2>
-              <div className="address">
-                <a href={"mailto:" + email}>{email}</a>
-                <button onClick={copy} aria-live="polite">
-                  {copied}
-                </button>
-              </div>
-            </div>
-            <nav className="contact-links" aria-label="Portfolio and profiles">
-              <div>
-                <small>Connect</small>
-                <a href="https://github.com/karthik1122-code">GitHub ↗</a>
-                <a href="https://linkedin.com/in/karthik-uppari-4005a7373">
-                  LinkedIn ↗
-                </a>
-                <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
-              </div>
-              <div>
-                <small>Work</small>
-                <button onClick={() => setOpened("index")}>
-                  Project index ↗
-                </button>
-                <a href="https://github.com/karthik1122-code/tinygpt">
-                  TinyGPT ↗
-                </a>
-                <a href="https://github.com/karthik1122-code/evalkit">
-                  evalkit ↗
-                </a>
-              </div>
-            </nav>
+          <div className="signature" aria-hidden="true">
+            {["outline", "fillEdge", "ink"].map((layer) => (
+              <span className={layer} key={layer}>
+                K<i>ar</i>th<i>ik</i> U<i>pp</i>ar<i>i</i>
+                <em>.</em>
+              </span>
+            ))}
           </div>
-          <div className="signoff" aria-hidden="true">
-            <span>
-              K<i>ar</i>th<i>ik</i>
-            </span>
-            <Dial />
-            <span>
-              U<i>pp</i>ar<i>i</i>
-            </span>
-          </div>
-          <div className="contact-strip">
+          <div className="links footerlinks">
             <Clock />
+            <button onClick={() => setOpened("index")}>Project index ↗</button>
+            <a href="https://github.com/karthik1122-code">GitHub ↗</a>
+            <a href="https://linkedin.com/in/karthik-uppari-4005a7373">
+              LinkedIn ↗
+            </a>
+            <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
             <button
               onClick={() => {
                 history.replaceState(null, "", "#origin");
