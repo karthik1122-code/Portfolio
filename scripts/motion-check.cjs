@@ -1,0 +1,46 @@
+const {chromium}=require('playwright-core')
+require('fs').mkdirSync('captures',{recursive:true})
+async function scan(browser,name,url,width) {
+ const height=width===390?844:820
+ const page=await browser.newPage({viewport:{width,height},isMobile:width===390,hasTouch:width===390})
+ const id=name+width
+ const wait=ms=>page.waitForTimeout(ms)
+ const shot=async label=>page.screenshot({path:'captures/'+id+'-'+label+'.jpg',quality:78,timeout:8000})
+ const go=async y=>page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),y)
+ page.on('pageerror',e=>console.log(id,'error',e.message.slice(0,130)))
+ page.on('response',r=>{if(r.status()>=400)console.log(id,r.status(),r.url().split('?')[0].slice(0,110))})
+ try {
+ const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:35000})
+ console.log(id,response.status())
+ await wait(900);await shot('intro')
+ await wait(4700);await shot('hero')
+ console.log(id,await page.evaluate(()=>[document.title,innerWidth,document.body.scrollWidth,document.documentElement.scrollHeight]))
+ await page.mouse.move(230,400)
+ await page.mouse.wheel(0,1350);await wait(1900);await shot('work')
+ if(name==='ku'){
+ for(const selector of ['.print','.lab-stage','.record','.skill-line']){
+ const el=page.locator(selector).first()
+ await el.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+ await wait(1050)
+ if(width>390)await el.hover({timeout:3000}).catch(()=>{})
+ await wait(700);await shot(selector.slice(1))
+ }
+ }
+ await page.mouse.wheel(0,60000);await go(99999);await wait(2600)
+ for(const [i,offset] of [0,170,415,580,780,580,415,170,0].entries()){
+ await go(await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight)-offset)
+ await wait(420)
+ if([0,2,4].includes(i))await shot('bottom'+i)
+ if(name==='ku')console.log(id,offset,await page.evaluate(()=>[scrollY,...['.terminal','.signature','.footerlinks'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().top)),getComputedStyle(document.querySelector('.signature .ink')).clipPath]))
+ }
+ if(name==='ku'){
+ await page.getByRole('button',{name:/Back to top/}).click({timeout:3000})
+ await wait(580);await shot('transition');await wait(1300)
+ console.log(id,'top',await page.evaluate(()=>scrollY))
+ }
+ }catch(e){console.log(id,e.message.slice(0,300))}finally{await page.close()}
+}
+;(async()=>{
+const browser=await chromium.launch({channel:'chrome',headless:true})
+try{for(const width of [1280,390])await Promise.all(Object.entries({ku:'https://karthikuppari.vercel.app/',rs:'https://rekhchandsahu.com/',ds:'https://dennissnellenberg.com/'}).map(([name,url])=>scan(browser,name,url,width)))}finally{await browser.close()}
+})()
