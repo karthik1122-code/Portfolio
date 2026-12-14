@@ -238,6 +238,7 @@ export default function Home() {
         selection?.addRange(range);
       }
       setCopied("Copy unavailable");
+      window.setTimeout(() => setCopied("Copy email"), 2200);
     }
   }
   return (
@@ -471,50 +472,75 @@ export default function Home() {
           </div>
         </div>
         <Experience />
-        <div className="chapter terminal">
-          <small>
-            <i /> Available for internships
-          </small>
-          <h2 className="mask">
-            <b>
-              Let’s work
-              <br />
-              <i>together</i>
-              <em>.</em>
-            </b>
-          </h2>
-          <p className="education">Karthik Uppari · Hyderabad, India</p>
-          <div className="address">
-            <a href={"mailto:" + email}>{email}</a>
-            <button onClick={copy} aria-live="polite">
-              {copied}
-            </button>
+        <footer className="chapter terminal" aria-label="Contact">
+          <div className="contact-strip">
+            <small>
+              <i aria-hidden="true" /> Available for internships
+            </small>
+            <p className="education">Hyderabad, India</p>
           </div>
-          <div className="signature" aria-hidden="true">
-            {["outline", "ink"].map((layer) => (
-              <span className={layer} key={layer}>
-                K<i>ar</i>th<i>ik</i> U<i>pp</i>ar<i>i</i>.
-              </span>
-            ))}
+          <div className="contact-body">
+            <div>
+              <h2 className="mask">
+                <b>
+                  Let’s work <i>together</i>
+                  <em>.</em>
+                </b>
+              </h2>
+              <div className="address">
+                <a href={"mailto:" + email}>{email}</a>
+                <button onClick={copy} aria-live="polite">
+                  {copied}
+                </button>
+              </div>
+            </div>
+            <nav className="contact-links" aria-label="Portfolio and profiles">
+              <div>
+                <small>Connect</small>
+                <a href="https://github.com/karthik1122-code">GitHub ↗</a>
+                <a href="https://linkedin.com/in/karthik-uppari-4005a7373">
+                  LinkedIn ↗
+                </a>
+                <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
+              </div>
+              <div>
+                <small>Work</small>
+                <button onClick={() => setOpened("index")}>
+                  Project index ↗
+                </button>
+                <a href="https://github.com/karthik1122-code/tinygpt">
+                  TinyGPT ↗
+                </a>
+                <a href="https://github.com/karthik1122-code/evalkit">
+                  evalkit ↗
+                </a>
+              </div>
+            </nav>
           </div>
-          <div className="links footerlinks">
+          <div className="signoff" aria-hidden="true">
+            <span>
+              K<i>ar</i>th<i>ik</i>
+            </span>
+            <Dial />
+            <span>
+              U<i>pp</i>ar<i>i</i>
+            </span>
+          </div>
+          <div className="contact-strip">
             <Clock />
-            <button onClick={() => setOpened("index")}>Project index ↗</button>
-            <a href="https://github.com/karthik1122-code">GitHub ↗</a>
-            <a href="https://linkedin.com/in/karthik-uppari-4005a7373">
-              LinkedIn ↗
-            </a>
-            <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
             <button
               onClick={() => {
                 history.replaceState(null, "", "#origin");
                 go.current?.(0);
+                const first = document.querySelector(".mast button");
+                if (first instanceof HTMLElement)
+                  first.focus({ preventScroll: true });
               }}
             >
-              Back to top ↑
+              Back to top <span aria-hidden="true">↑</span>
             </button>
           </div>
-        </div>
+        </footer>
       </main>
       {opened === "index" ? (
         <Directory

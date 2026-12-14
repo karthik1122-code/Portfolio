@@ -284,7 +284,7 @@ export function choreograph(root, active, go, reduced) {
       .to(".signal h1 .mask:first-child", { xPercent: -12, duration: 0.8 }, 0)
       .to(".signal h1 .mask:last-child", { xPercent: 9, duration: 0.8 }, 0)
       .to(".signal h1", { yPercent: -12, opacity: 0, duration: 0.48 }, 0.22);
-    gsap.from(".terminal .address, .terminal .footerlinks", {
+    gsap.from(".terminal .address, .contact-links > div", {
       scrollTrigger: {
         trigger: ".terminal",
         start: "top 80%",
@@ -310,16 +310,19 @@ export function choreograph(root, active, go, reduced) {
         ease: "power4.out",
       });
     }
-    gsap.from(".signature .ink", {
-      clipPath: "inset(100% 0 0 0)",
-      ease: "none",
+    const signoff = gsap.timeline({
+      defaults: { duration: 1, ease: "none" },
       scrollTrigger: {
-        trigger: ".signature",
-        start: "top 98%",
-        end: "bottom 92%",
-        scrub: true,
+        trigger: ".signoff",
+        start: "top bottom",
+        end: "bottom 95%",
+        scrub: 0.28,
       },
     });
+    signoff
+      .from(".signoff span:first-child", { xPercent: -16 }, 0)
+      .from(".signoff span:last-child", { xPercent: 16 }, 0)
+      .from(".signoff .dial", { rotation: -180, scale: 0.25 }, 0);
     gsap.to(".matrix .dial", {
       rotation: 225,
       ease: "none",
