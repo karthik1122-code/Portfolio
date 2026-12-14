@@ -3,7 +3,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build --webpack"
+    "build": "next build --webpack",
+    "prebuild": "node scripts/prepare-labs.mjs",
+    "predev": "node scripts/prepare-labs.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

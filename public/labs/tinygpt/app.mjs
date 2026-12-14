@@ -72,6 +72,7 @@ function refresh() {
       return chip;
     }),
   );
+  window.labMotion?.predict(Boolean(timer));
 }
 function stop() {
   clearInterval(timer);
@@ -106,6 +107,7 @@ function reset() {
       }),
     );
   }
+  window.labMotion?.compare();
   seed = model ? model.bpe.encode($("prompt").value) : [];
   generated = [];
   refresh();

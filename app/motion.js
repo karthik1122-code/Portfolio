@@ -164,6 +164,37 @@ export function choreograph(root, active, go, reduced) {
     )) {
       enter(block).from(block, { y: 18, opacity: 0 });
     }
+    for (const record of root.querySelectorAll(".record")) {
+      gsap.fromTo(
+        record,
+        { "--read": 0 },
+        {
+          "--read": 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: record,
+            start: "top 82%",
+            end: "top 42%",
+            scrub: 0.22,
+          },
+        },
+      );
+    }
+    for (const lane of root.querySelectorAll(".tracks > div")) {
+      enter(lane).from(lane.children, {
+        scaleY: 0.1,
+        transformOrigin: "bottom",
+        duration: 0.28,
+        stagger: { amount: 0.42 },
+      });
+    }
+    for (const link of root.querySelectorAll(".skill-line")) {
+      enter(link).from(link.querySelector("small"), {
+        x: -16,
+        duration: 0.58,
+        delay: 0.16,
+      });
+    }
     // Paired tweens transfer one preview's height to the next, keeping
     // the archive height constant while scrolling in either direction.
     const items = Array.from(root.querySelectorAll(".more > :is(a,button)"));

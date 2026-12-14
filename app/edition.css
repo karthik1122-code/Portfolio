@@ -2232,3 +2232,54 @@ dialog:not(.trail) :is(p, li) {
     rotate: 45deg;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .history .record::after {
+    content: "";
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--signal);
+    top: -4px;
+    left: calc((100% - 7px) * var(--read, 0));
+    pointer-events: none;
+  }
+  .world .skill-line small,
+  .world .experiment > a {
+    width: fit-content;
+    background: linear-gradient(var(--signal), var(--signal)) left bottom / 0
+      1px no-repeat;
+    transition:
+      background-size 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.22s,
+      translate 0.32s;
+  }
+  .world .skill-line small {
+    justify-self: end;
+  }
+  .world .skill-line:is(:hover, :focus-visible) small,
+  .world .experiment > a:is(:hover, :focus-visible) {
+    color: var(--signal);
+    text-decoration: none;
+    background-size: 100% 1px;
+  }
+  .world .tiles span {
+    transition:
+      background-color 0.28s,
+      color 0.28s,
+      translate 0.4s,
+      rotate 0.4s;
+  }
+  .world .tiles span:hover {
+    translate: 0 -4%;
+    rotate: -2deg;
+    z-index: 1;
+  }
+  .world .replay button[aria-label="Swap runs"] {
+    transition: rotate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .world .replay button[aria-label="Swap runs"]:is(:hover, :focus-visible) {
+    rotate: 180deg;
+  }
+}
