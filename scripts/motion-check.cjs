@@ -23,7 +23,7 @@ async function scan(browser,name,url,width) {
  await el.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
  await wait(1050)
  if(width>390)await el.hover({timeout:3000}).catch(()=>{})
- await wait(700);await shot(selector.slice(1))
+ await wait(700);await shot(selector.slice(1));if(selector==='.print')console.log(id,'video',await el.evaluate(e=>Array.from(e.querySelectorAll('video'),v=>[v.paused,v.currentTime])))
  }
  }
  if(name==='ds')for(let i=0;i<50;i++){await page.mouse.wheel(0,240);await wait(30)}
@@ -52,10 +52,13 @@ async function scan(browser,name,url,width) {
  await page.locator(lab==='tinygpt'?'#step':'#swap').click({timeout:3500});await wait(600);await shot(lab)
  console.log(id,lab,await page.evaluate(()=>[document.documentElement.scrollWidth,document.querySelector('#count,.summary strong')?.textContent]))
  }
+ for(const path of ['projects','about','labs/','contact','projects/documind','skills','stage']){
+ const res=await page.goto(url+path);await wait(1400);console.log(id,path,res.status(),page.url(),await page.title())
+ }
  }
  }catch(e){console.log(id,e.message.slice(0,300))}finally{await page.close()}
 }
 ;(async()=>{
 const browser=await chromium.launch({channel:'chrome',headless:true})
-try{await Promise.all([1280,390].map(width=>Promise.all(Object.entries({ku:'http://127.0.0.1:4495/',rs:'https://rekhchandsahu.com/',ds:'https://dennissnellenberg.com/'}).map(([name,url])=>scan(browser,name,url,width)))))}finally{await browser.close()}
+try{await Promise.all([1280,390].map(width=>Promise.all(Object.entries({ku:'https://karthikuppari.vercel.app/',rs:'https://rekhchandsahu.com/',ds:'https://dennissnellenberg.com/'}).map(([name,url])=>scan(browser,name,url,width)))))}finally{await browser.close()}
 })()
