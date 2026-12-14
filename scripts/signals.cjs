@@ -45,15 +45,17 @@ async function scan(b,engine,name,width){
  console.log(id,'frames',JSON.stringify(await p.evaluate(()=>samples.filter((s,i)=>!i||s[1]!==samples[i-1][1]||s[2]!==samples[i-1][2]||s[3]!==samples[i-1][3]).filter((s,i)=>i%12===0).slice(0,15))))
  await p.mouse.click(6,190)
  await read('unlock',450)
- const link=p.locator(({ku:'.mast button:visible',rs:mobile?'#navProjectsTrigger':'a[aria-label="Projects"]:visible',ds:'.links-wrap a[href$="/work"]:visible'})[name]).nth(name==='ku'?1:0)
- if(!mobile){await link.hover({force:true});await read('hover',480)}
+ const act=async e=>mobile?e.tap():e.click()
+ let link=p.locator(({ku:'.mast button:visible',rs:mobile?'#navProjectsTrigger':'a[aria-label="Projects"]:visible',ds:'.links-wrap a[href$="/work"]:visible'})[name]).nth(name==='ku'?1:0)
+ if(name==='ds'&&!mobile)link=p.locator('a[data-strength="20"][href$="/work"]').first()
+ if(!mobile){await link.hover();await read('hover',480)}
  if(name==='ds')return
  if(name==='ku'){
  const stack=p.locator('.work-stack')
  await act(stack);await read('stack',900)
  await p.keyboard.press('Escape');await read('exit-stack',850)
  }
- const act=async e=>mobile?e.tap():e.click()
+
  await act(link);await read('projects',1050);console.log(id,'expanded',await link.getAttribute('aria-expanded'))
  if(name==='ku'){
  if(mobile)await act(p.locator('[aria-label="Close projects"]'));await read('exit',650)
@@ -63,7 +65,7 @@ async function scan(b,engine,name,width){
  await p.keyboard.press('Escape');await p.reload({waitUntil:'domcontentloaded',timeout:25000});await p.waitForTimeout(1200)
  console.log(id,'persisted',await toggle.getAttribute('aria-label'))
  }
- }catch(e){console.log(id,e.message.slice(0,170))}finally{await p.close()}
+ }catch(e){console.log(id,e.message.slice(0,170));process.exitCode=1}finally{await p.close()}
 }
 ;(async()=>{for(const engine of ['chromium','webkit']){
  const b=await pw[engine].launch(engine==='chromium'?{channel:'chrome'}:{})
