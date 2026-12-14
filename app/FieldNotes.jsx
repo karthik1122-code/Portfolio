@@ -196,6 +196,20 @@ export function Replay({ active }) {
         </button>
         {select("Baseline", b, B)}
       </div>
+      <ol className="scores" aria-label="Exact match by run">
+        {[
+          [a, x],
+          [b, y],
+        ].map(([id, hits], i) => (
+          <li key={i}>
+            <span>{labels[id]}</span>
+            <span className="meter" aria-hidden="true">
+              <i style={{ transform: "scaleX(" + hits / data.length + ")" }} />
+            </span>
+            <span>{((100 * hits) / data.length).toFixed(1)}%</span>
+          </li>
+        ))}
+      </ol>
       <output aria-live="polite">
         <b>
           {delta > 0 ? "+" : ""}

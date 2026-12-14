@@ -1,6 +1,8 @@
 import "@fontsource/anton/latin.css";
 import "@fontsource-variable/archivo/index.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
+import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./style.css";
 export const metadata = {
   title: "Karthik Uppari — AI & systems engineering",
