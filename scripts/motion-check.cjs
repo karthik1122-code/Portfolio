@@ -16,7 +16,7 @@ async function scan(browser,name,url,width) {
  await wait(4700);await shot('hero')
  console.log(id,await page.evaluate(()=>[document.title,innerWidth,document.body.scrollWidth,document.documentElement.scrollHeight]))
  await page.mouse.move(230,400)
- await page.mouse.wheel(0,1350);await wait(1900);await shot('work')
+ for(let i=0;i<12;i++){await page.mouse.wheel(0,115);await wait(45)};await wait(1900);await shot('work')
  if(name==='ku'){
  for(const selector of ['.print','.lab-stage','.record','.skill-line']){
  const el=page.locator(selector).first()
@@ -26,6 +26,7 @@ async function scan(browser,name,url,width) {
  await wait(700);await shot(selector.slice(1))
  }
  }
+ if(name==='ds')for(let i=0;i<50;i++){await page.mouse.wheel(0,240);await wait(30)}
  await page.mouse.wheel(0,60000);await go(99999);await wait(2600)
  for(const [i,offset] of [0,170,415,580,780,580,415,170,0].entries()){
  await go(await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight)-offset)
@@ -37,10 +38,24 @@ async function scan(browser,name,url,width) {
  await page.getByRole('button',{name:/Back to top/}).click({timeout:3000})
  await wait(580);await shot('transition');await wait(1300)
  console.log(id,'top',await page.evaluate(()=>scrollY))
+ await page.locator('.work-stack').click({timeout:3500});await wait(950);await shot('index')
+ await page.locator('.index-types button').last().click();await wait(550);console.log(id,'labs',await page.locator('.entry').count())
+ await page.keyboard.press('Escape'); await wait(300)
+ for(const el of await page.locator('.print,.more button').all()){
+ await el.click({timeout:4000});await wait(1050);const study=await page.locator('#study-name').textContent({timeout:2000})
+ console.log(id,'study',study,await page.evaluate(()=>{const d=document.querySelector('dialog[open]');return d.scrollWidth-d.clientWidth}))
+ if(study==='DocuMind')await shot('study')
+ await page.keyboard.press('Escape');await wait(850)
+ }
+ for(const lab of ['tinygpt','evalkit']){
+ await page.goto(url+'labs/'+lab+'/');await wait(1200)
+ await page.locator(lab==='tinygpt'?'#step':'#swap').click({timeout:3500});await wait(600);await shot(lab)
+ console.log(id,lab,await page.evaluate(()=>[document.documentElement.scrollWidth,document.querySelector('#count,.summary strong')?.textContent]))
+ }
  }
  }catch(e){console.log(id,e.message.slice(0,300))}finally{await page.close()}
 }
 ;(async()=>{
 const browser=await chromium.launch({channel:'chrome',headless:true})
-try{for(const width of [1280,390])await Promise.all(Object.entries({ku:'https://karthikuppari.vercel.app/',rs:'https://rekhchandsahu.com/',ds:'https://dennissnellenberg.com/'}).map(([name,url])=>scan(browser,name,url,width)))}finally{await browser.close()}
+try{await Promise.all([1280,390].map(width=>Promise.all(Object.entries({ku:'http://127.0.0.1:4495/',rs:'https://rekhchandsahu.com/',ds:'https://dennissnellenberg.com/'}).map(([name,url])=>scan(browser,name,url,width)))))}finally{await browser.close()}
 })()
