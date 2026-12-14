@@ -18,7 +18,7 @@ async function scan(b,engine,name,width){
  for(const node of [AudioBufferSourceNode,OscillatorNode]){
  const start=node.prototype.start
  node.prototype.start=function(...args){
- sounds.push([node.name,Math.round((this.buffer?.duration||0)*1000),this.context.state])
+ sounds.push([node.name,Math.round((this.buffer?.duration||0)*1000),this.context.state,Math.round(this.frequency?.value||0)])
  return start.apply(this,args)
  }
  }
@@ -28,7 +28,7 @@ async function scan(b,engine,name,width){
  for(const a of meters){a.getFloatTimeDomainData(data);for(const x of data)peak=Math.max(peak,Math.abs(x))}
  },12)
  const frame=()=>{
- const e=document.querySelector('h1 b,h1 span:not(.mask),.home-header h1')
+ const e=document.querySelector('h1 b,h1 .hero-word,.home-header h1')
  if(e){const r=e.getBoundingClientRect();samples.push([Math.round(performance.now()),Math.round(r.x),Math.round(r.y),getComputedStyle(e).opacity])}
  if(performance.now()<9000)requestAnimationFrame(frame)
  };requestAnimationFrame(frame)
@@ -48,10 +48,15 @@ async function scan(b,engine,name,width){
  const link=p.locator(({ku:'.mast button:visible',rs:'a[aria-label="Projects"]:visible',ds:'a[href*="work"]:visible'})[name]).nth(name==='ku'?1:0)
  if(!mobile){await link.hover();await read('hover',480)}
  if(name==='ds')return
+ if(name==='ku'){
+ const stack=p.locator('.work-stack')
+ await act(stack);await read('stack',900)
+ await p.keyboard.press('Escape');await read('exit-stack',850)
+ }
  const act=async e=>mobile?e.tap():e.click()
  await act(link);await read('projects',1050)
  if(name==='ku'){
- await p.keyboard.press('Escape');await read('escape',650)
+ if(mobile)await act(p.locator('[aria-label="Close projects"]'));await read('exit',650)
  const toggle=p.locator('[data-sound]')
  await act(toggle);await read('mute',350)
  await act(link);await read('muted-projects',700)
@@ -61,7 +66,7 @@ async function scan(b,engine,name,width){
  }catch(e){console.log(id,e.message.slice(0,170))}finally{await p.close()}
 }
 ;(async()=>{for(const engine of ['chromium','webkit']){
- const b=await pw[engine].launch(engine==='chromium'?{channel:'chrome'}:{})
+ const b=await pw[engine].launch({})
  for(const w of engine==='chromium'?[1280,390]:[390])await Promise.all(Object.keys(sites).map(n=>scan(b,engine,n,w)))
  await b.close()
 }})()
