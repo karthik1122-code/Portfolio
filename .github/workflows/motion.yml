@@ -6,8 +6,7 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: ubuntu-latest
-    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -18,5 +17,6 @@ jobs:
           node-version: 22
       - run: npm install --prefix /tmp/check playwright-core@1.56.1
       - run: |
+          /tmp/check/node_modules/.bin/playwright-core install --with-deps webkit
           cp scripts/signals.cjs /tmp/check/
           node /tmp/check/signals.cjs
