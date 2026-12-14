@@ -20,11 +20,11 @@
       "destination": "/index.html"
     },
     {
-      "source": "/projects/:slug(documind|agentgate|recoverflow|cognispace|spendlog)",
+      "source": "/projects/:slug(tinygpt|evalkit|documind|agentgate|recoverflow|cognispace|spendlog)",
       "destination": "/index.html"
     },
     {
-      "source": "/projects/:slug(documind|agentgate|recoverflow|cognispace|spendlog)/",
+      "source": "/projects/:slug(tinygpt|evalkit|documind|agentgate|recoverflow|cognispace|spendlog)/",
       "destination": "/index.html"
     }
   ]
