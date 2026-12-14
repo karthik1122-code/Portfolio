@@ -422,3 +422,46 @@
   border-bottom: 2px solid #2536f6;
   padding-bottom: 0.22em;
 }
+
+.top::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: #2536f6;
+  transform-origin: left;
+  transform: scaleX(var(--sweep, 0));
+}
+.drawer .nextStudy {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr 24% auto;
+  align-items: center;
+  text-align: left;
+  gap: 3%;
+  margin-top: 48px;
+  padding: 24px 0;
+  background: transparent;
+  border: 0;
+  border-block: var(--rule);
+  color: var(--paper);
+  font: 400 clamp(30px, 7vw, 68px)/1.08 "Instrument Serif", serif;
+  letter-spacing: -.035em;
+}
+.nextStudy small {
+  display: block;
+  margin-bottom: 8px;
+}
+.nextStudy span:last-child {
+  font: .65em Arial, sans-serif;
+  color: #2536f6;
+}
+.nextArt {overflow: hidden}
+.drawer .nextArt img {display:block;width:100%;height:auto;margin:0}
+@media (prefers-reduced-motion: no-preference) {
+  .nextStudy span:last-child, .nextArt img {
+    transition: transform .55s cubic-bezier(.22,1,.36,1);
+  }
+  .nextStudy:is(:hover,:focus-visible) img {transform:scale(1.12)}
+  .nextStudy:is(:hover,:focus-visible) span:last-child {transform:rotate(45deg)}
+}

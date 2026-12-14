@@ -534,7 +534,7 @@ export default function Home() {
       ) : opened === "lab" ? (
         <Playground close={close} />
       ) : opened !== null ? (
-        <Study quiet={quiet} id={opened} close={close} />
+        <Study quiet={quiet} id={opened} close={close} open={open} />
       ) : null}
     </>
   );

@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { Flip } from "gsap/Flip";
 import { useRef, useLayoutEffect, useState } from "react";
 import { projects, details } from "./projects";
+import { order } from "./Console";
 import css from "./Study.module.css";
 import dynamic from "next/dynamic";
 const Telemetry = dynamic(() => import("./Telemetry"), { ssr: false });
@@ -267,28 +268,70 @@ function Viewer({ project, data, study }) {
   );
 }
 
-export default function Study({ id, close, quiet = false }) {
+export default function Study({ id, close, open, quiet = false }) {
   const modal = useRef(null);
   const project = projects[id],
     data = details[id],
     study = studies[project.slug];
   const leave = useRef(close);
+  const advance = useRef(null);
+  const initial = useRef(id);
+  const nextId = order[(order.indexOf(id) + 1) % order.length];
+  const next = projects[nextId];
+
+  // Keep one modal open across studies so browser focus returns to the
+  // original trigger only when the reader leaves the entire sequence.
   useLayoutEffect(() => {
     const dialog = modal.current;
+    const origin = document.activeElement;
     dialog.showModal();
+    return () => {
+      dialog.close();
+      if (origin instanceof HTMLElement && origin.isConnected)
+        origin.focus({ preventScroll: true });
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const dialog = modal.current;
+    dialog.scrollTop = 0;
+    dialog.querySelector("header button").focus({ preventScroll: true });
     const source = document.querySelector(
       `.artifacts:not([inert]) [data-slug="${project.slug}"] span`,
     );
     const panel = dialog.querySelector("#study-name");
     let closing = false;
+    let exit;
+    advance.current = () => open(nextId);
     const ctx = gsap.context(() => {
       leave.current = close;
       if (quiet) return;
       gsap.registerPlugin(Flip);
       const linked =
+        id === initial.current &&
         source?.getBoundingClientRect().width > 0 &&
+        source.getBoundingClientRect().bottom > 0 &&
+        source.getBoundingClientRect().top < innerHeight &&
         source.textContent === project.name;
       const tl = gsap.timeline();
+      const article = dialog.querySelector("article");
+      advance.current = () => {
+        if (closing) return;
+        closing = true;
+        exit = gsap
+          .timeline({ onComplete: () => open(nextId) })
+          .to(
+            article,
+            { xPercent: -6, opacity: 0, duration: 0.32, ease: "power3.in" },
+            0,
+          )
+          .fromTo(
+            dialog.querySelector("header"),
+            { "--sweep": 0 },
+            { "--sweep": 1, duration: 0.32, ease: "power2.inOut" },
+            0,
+          );
+      };
       if (linked) {
         const home = Flip.getState(panel);
         Flip.fit(panel, source, { scale: true });
@@ -297,12 +340,13 @@ export default function Study({ id, close, quiet = false }) {
         );
       } else
         tl.from(panel, {
-          clipPath: "inset(0 0 100% 0)",
+          xPercent: 12,
+          clipPath: "inset(0 100% 0 0)",
           duration: 0.45,
           ease: "power3.out",
         });
       tl.from(
-        "article > :not(#study-name), header",
+        "article > :not(#study-name)",
         {
           y: 18,
           autoAlpha: 0,
@@ -325,12 +369,17 @@ export default function Study({ id, close, quiet = false }) {
             .timeScale(1.65)
             .reverse();
         } else
-          gsap.to(dialog, { opacity: 0, duration: 0.16, onComplete: close });
+          exit = gsap.to(dialog, {
+            xPercent: 8,
+            opacity: 0,
+            duration: 0.24,
+            onComplete: close,
+          });
       };
     }, dialog);
     return () => {
+      exit?.revert();
       ctx.revert();
-      dialog.close();
     };
   }, [id, quiet]);
   function dismiss() {
@@ -390,6 +439,26 @@ export default function Study({ id, close, quiet = false }) {
           </ul>
           {project.stack}
         </details>
+        <button
+          type="button"
+          className={css.nextStudy}
+          onClick={() => advance.current()}
+        >
+          <span>
+            <small>Next project</small>
+            {next.name}
+          </span>
+          <span className={css.nextArt}>
+            <img
+              src={`/art/${next.slug}.webp`}
+              alt=""
+              width="1200"
+              height="800"
+              loading="lazy"
+            />
+          </span>
+          <span aria-hidden="true">↗</span>
+        </button>
       </article>
     </dialog>
   );

@@ -185,7 +185,10 @@ export function Gallery({ open }) {
       ))}
       <div className="more">
         <small>( More projects )</small>
-        <button onClick={() => open(order[4])}>
+        <button
+          data-slug={projects[order[4]].slug}
+          onClick={() => open(order[4])}
+        >
           <Plate id={order[4]} />
           <span>SpendLog</span>
         </button>
