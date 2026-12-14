@@ -81,8 +81,8 @@ export function choreograph(root, signals, active, go, reduced) {
           0.12,
         );
     }
-    gsap.from(".signature", {
-      clipPath: "inset(0 100% 0 0)",
+    gsap.from(".signature .ink", {
+      clipPath: "inset(100% 0 0 0)",
       ease: "none",
       scrollTrigger: {
         trigger: ".signature",

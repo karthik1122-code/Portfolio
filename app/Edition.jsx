@@ -1,3 +1,4 @@
+import { useRef, useEffect } from "react";
 import { projects, details } from "./projects";
 import { order } from "./Console";
 
@@ -16,6 +17,64 @@ export function Dial() {
   );
 }
 
+function Plate({ id }) {
+  const film = useRef(null);
+  const slug = projects[id].walk;
+  useEffect(() => {
+    const video = film.current;
+    if (!video) return;
+    const button = video.closest("button");
+    const motion = matchMedia(
+      "(prefers-reduced-motion: no-preference) and (hover:hover)",
+    );
+    function stop() {
+      video.pause();
+      video.classList.remove("playing");
+    }
+    function start() {
+      if (!motion.matches) return;
+      if (!video.src) video.src = "/assets/loop-" + slug + ".mp4";
+      video.play().catch(stop);
+    }
+    button.addEventListener("pointerenter", start);
+    button.addEventListener("pointerleave", stop);
+    button.addEventListener("focus", start);
+    button.addEventListener("blur", stop);
+    motion.addEventListener("change", stop);
+    return () => {
+      stop();
+      button.removeEventListener("pointerenter", start);
+      button.removeEventListener("pointerleave", stop);
+      button.removeEventListener("focus", start);
+      button.removeEventListener("blur", stop);
+      motion.removeEventListener("change", stop);
+    };
+  }, [slug]);
+  return (
+    <div className="plate">
+      <img
+        loading="lazy"
+        decoding="async"
+        alt=""
+        width="1100"
+        height="688"
+        src={`/assets/${details[id].img}.webp`}
+      />
+      {slug && (
+        <video
+          ref={film}
+          muted
+          playsInline
+          preload="none"
+          aria-hidden="true"
+          onPlaying={(e) => e.currentTarget.classList.add("playing")}
+          onEnded={(e) => e.currentTarget.classList.remove("playing")}
+        />
+      )}
+    </div>
+  );
+}
+
 export function Gallery({ open }) {
   return (
     <div className="folio">
@@ -27,16 +86,7 @@ export function Gallery({ open }) {
           data-slug={projects[id].slug}
           onClick={() => open(id)}
         >
-          <picture>
-            <img
-              loading="lazy"
-              decoding="async"
-              alt=""
-              width="1100"
-              height="688"
-              src={`/assets/${details[id].img}.webp`}
-            />
-          </picture>
+          <Plate id={id} />
           <small>( 0{i + 1} )</small>
           <span>{projects[id].name}</span>
           <em aria-hidden="true">↗</em>
