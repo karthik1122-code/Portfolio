@@ -1,3 +1,4 @@
+import Script from "next/script";
 import "@fontsource/anton/latin.css";
 import "@fontsource-variable/archivo/index.css";
 import "@fontsource-variable/jetbrains-mono/index.css";
@@ -14,7 +15,13 @@ export const metadata = {
 export default function Layout({ children }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <head>
+        <link rel="stylesheet" href="/cues.css" />
+      </head>
+      <body>
+        {children}
+        <Script src="/cues.js" strategy="afterInteractive" />
+      </body>
     </html>
   );
 }

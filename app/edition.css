@@ -850,7 +850,7 @@
 }
 .bars {
   background: #0d1117;
-  padding: 10%;
+  padding-inline: 10%;
   gap: 2px;
 }
 .bars i {
@@ -1281,4 +1281,383 @@
   .world .matrix .space {
     display: none;
   }
+}
+
+/* Intro, navigation and pointer feedback */
+.mast {
+  gap: 16px;
+}
+.mast .lookupKey {
+  margin-left: auto;
+}
+.mast [aria-current] span {
+  border-bottom: 0 !important;
+}
+.mast button[aria-current] {
+  position: relative;
+}
+.mast button[aria-current]::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #7486ff;
+}
+.mast button[data-sound] {
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  padding: 0;
+}
+.mast button[data-sound][hidden],
+.curtain[hidden] {
+  display: none;
+}
+.mast div {
+  min-width: 0;
+}
+.world .matrix .gitcell {
+  color: #7187ff;
+}
+.matrix .dial {
+  width: 45%;
+}
+.matrix .space {
+  opacity: 0.72;
+}
+.more span {
+  display: block;
+}
+.more .plate video {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .curtain {
+    background: #050507;
+    animation: lift 0.72s 2.04s cubic-bezier(0.77, 0, 0.18, 1) forwards;
+  }
+  .curtain::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: #f4f3ee;
+    width: 100%;
+    transform-origin: left;
+    animation: progressLine 2.04s cubic-bezier(0.33, 0.08, 0.1, 1) both;
+  }
+  .curtain span {
+    font-size: clamp(45px, 4.5vw, 74px);
+    animation: introType 1.95s 0.14s both;
+    letter-spacing: -0.025em;
+  }
+  .curtain small {
+    position: absolute;
+    bottom: 10%;
+    animation: salute 0.95s both;
+  }
+  .curtain small + small {
+    animation-delay: 0.96s;
+  }
+  @keyframes progressLine {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes introType {
+    0% {
+      opacity: 0;
+      clip-path: inset(0 100% 0 0);
+    }
+    55%,
+    86% {
+      opacity: 1;
+      clip-path: inset(0);
+    }
+    100% {
+      opacity: 0;
+      clip-path: inset(0 0 0 100%);
+    }
+  }
+  @keyframes salute {
+    0%,
+    100% {
+      opacity: 0;
+      letter-spacing: 0.23em;
+    }
+    28%,
+    78% {
+      opacity: 1;
+      letter-spacing: 0.06em;
+    }
+  }
+  .mast {
+    transition: transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .mast button[aria-current]::after {
+    animation: dotIn 0.35s both;
+  }
+  @keyframes dotIn {
+    from {
+      transform: scale(0);
+    }
+  }
+  .matrix :is(.network b, .mailcell svg, .gitcell svg, .jump svg) {
+    transition: transform 0.5s cubic-bezier(0.2, 1.5, 0.3, 1);
+  }
+  .matrix :is(.network, .mailcell, .gitcell):is(:hover, :focus-visible) > * {
+    transform: rotate(-12deg) scale(1.2);
+  }
+  .matrix .jump:hover svg {
+    transform: translate(-9%, 9%);
+  }
+  .matrix .dial {
+    animation: spinPixels 14s linear infinite;
+  }
+  @keyframes spinPixels {
+    to {
+      rotate: 1turn;
+    }
+  }
+  .plate img {
+    transition:
+      scale 0.8s cubic-bezier(0.22, 0.61, 0.36, 1),
+      opacity 0.5s;
+  }
+  .print:hover img {
+    scale: 1.045;
+  }
+  .plate video {
+    transition:
+      opacity 0.35s,
+      clip-path 0.63s cubic-bezier(0.19, 1, 0.22, 1),
+      transform 0.5s;
+    clip-path: inset(100% 0 0);
+  }
+  .plate video.playing {
+    opacity: 1;
+    clip-path: inset(0);
+    transform: none;
+  }
+  .plate:has(.playing) img {
+    opacity: 0.45;
+  }
+  .skill-line,
+  .experiment > a,
+  .terminal a {
+    transition:
+      color 0.3s,
+      background-color 0.3s,
+      translate 0.38s;
+  }
+  .skill-line:is(:hover, :focus-visible),
+  .experiment > a:hover {
+    translate: 0.45vw 0;
+  }
+}
+@media (max-width: 759px) {
+  .mast {
+    gap: 0;
+    padding-right: 8px;
+  }
+  .mast .lookupKey {
+    display: none;
+  }
+  .mast div {
+    gap: 25px;
+    padding-inline: 20px;
+    mask-image: linear-gradient(90deg, #000 90%, transparent);
+  }
+  .mast span {
+    font-size: 23px;
+  }
+  .mast button[aria-current]::after {
+    bottom: 2px;
+  }
+  .world .matrix .stamp {
+    display: none;
+  }
+  .world .matrix .lead {
+    padding-bottom: 4vw;
+  }
+  .world .matrix h1 {
+    font-size: 21.4vw;
+  }
+  .world .matrix .mailcell svg,
+  .world .matrix .gitcell svg {
+    width: 27px;
+  }
+  .matrix .network b {
+    font-size: 18px;
+    width: 27px;
+    line-height: 23px;
+  }
+  .mast[data-away="true"]:not(:focus-within) {
+    transform: translateY(150%);
+  }
+}
+.passage {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: var(--signal);
+  pointer-events: none;
+  clip-path: inset(0 0 100% 0);
+}
+.projectPicker {
+  height: auto;
+  position: fixed;
+  inset: auto auto calc(69px + env(safe-area-inset-bottom)) 12px;
+  margin: 0;
+  padding: 0;
+  width: 180px;
+  max-height: calc(100dvh - 90px);
+  background: none;
+  border: 0;
+  color: #f4f3ee;
+  text-align: center;
+}
+.projectPicker::backdrop {
+  background: #05050799;
+  backdrop-filter: blur(14px);
+}
+.projectPicker section {
+  border: 1px solid var(--rule);
+  background: #050507ef;
+  padding: 8px 0;
+}
+.projectPicker section > * {
+  font: italic 23px/1.1 var(--serif);
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  width: 100%;
+  text-decoration: none;
+}
+.projectPicker section > *:is(:hover, :focus-visible) {
+  background: var(--signal);
+  color: white;
+}
+.projectPicker > button {
+  display: block;
+  margin: 0 auto 5px;
+  width: 34px;
+  height: 34px;
+  font: 24px/1 var(--mono);
+  background: #050507;
+  border: 1px solid var(--rule);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .projectPicker[open]::backdrop {
+    animation: fog 0.32s both;
+  }
+  .projectPicker[open] section > * {
+    animation: rise 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+  .projectPicker section > :nth-child(2) {
+    animation-delay: 0.035s;
+  }
+  .projectPicker section > :nth-child(3) {
+    animation-delay: 0.07s;
+  }
+  .projectPicker section > :nth-child(4) {
+    animation-delay: 0.105s;
+  }
+  .projectPicker section > :nth-child(5) {
+    animation-delay: 0.14s;
+  }
+  .projectPicker section > :nth-child(6) {
+    animation-delay: 0.175s;
+  }
+  @keyframes fog {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+}
+@media (max-width: 759px) {
+  .world .matrix .lead p {
+    width: auto;
+    max-width: 21em;
+    text-wrap: wrap;
+    font-weight: 400;
+    letter-spacing: 0;
+    font-size: 14px;
+    line-height: 1.38;
+  }
+  .world .matrix .lead {
+    width: 100%;
+    padding-bottom: 7vw;
+  }
+  .world .matrix .jump svg {
+    width: 53%;
+  }
+  .world .matrix h1 .mask:last-child {
+    margin-top: -0.19em;
+  }
+}
+@media (min-width: 760px) and (max-width: 960px) {
+  .mast div {
+    gap: 1.6vw;
+  }
+  .mast span {
+    font-size: clamp(20px, 2.6vw, 25px);
+  }
+  .mast {
+    gap: 10px;
+  }
+}
+.more > :is(button, a) {
+  grid-template-rows: auto auto;
+  min-width: 0;
+  align-content: start;
+}
+.more :is(.plate, .sample) {
+  min-height: 0;
+  overflow: hidden;
+  align-self: start;
+}
+.more .plate img {
+  height: auto;
+  aspect-ratio: 1.5;
+  object-fit: cover;
+}
+.more span {
+  white-space: nowrap;
+}
+@media (min-width: 760px) {
+  .mast {
+    height: 100px;
+  }
+  .mast span {
+    font-size: clamp(23px, 2.75vw, 40px);
+  }
+  .world .matrix .lead {
+    padding: 16px;
+    max-width: 15em;
+  }
+  .world .matrix .lead p {
+    text-wrap: wrap;
+    letter-spacing: 0;
+    font-weight: 400;
+  }
+}
+@media(max-width:759px) {
+  .world .artifacts {padding-top:74px}
+  .print {row-gap:10px}
+  .print .plate {margin-bottom:9px}
+  .projectPicker::backdrop {clip-path:inset(0 0 calc(66px + env(safe-area-inset-bottom)) 0)}
+}
+@media(min-width:760px) {
+  .world .matrix .lead p {text-wrap:balance}
 }

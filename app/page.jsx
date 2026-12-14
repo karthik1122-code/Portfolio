@@ -104,10 +104,15 @@ export default function Home() {
     };
   }, []);
   useEffect(() => {
-    if (quiet || location.hash || window.scrollY) return;
+    const curtain = document.querySelector(".curtain");
+    if (location.hash || window.scrollY) {
+      curtain?.setAttribute("hidden", "");
+      return;
+    }
+    if (quiet) return;
     const ctx = gsap.context(() => {
       gsap
-        .timeline({ delay: 0.84, defaults: { ease: "power3.out" } })
+        .timeline({ delay: 2.05, defaults: { ease: "power3.out" } })
         .from(".matrix h1 b", { yPercent: 110, duration: 0.8, stagger: 0.1 })
         .from(".matrix .lead p", { yPercent: 105, duration: 0.8 }, 0.32)
         .from(
@@ -184,6 +189,7 @@ export default function Home() {
   }, [loaded]);
   useEffect(() => {
     const keys = (e) => {
+      if (document.querySelector(".projectPicker[open]")) return;
       if (
         (e.metaKey || e.ctrlKey) &&
         e.key.toLowerCase() === "k" &&
@@ -245,12 +251,14 @@ export default function Home() {
       <Navigation index={index} go={go} directory={() => setOpened("index")} />
       <div aria-hidden="true" className="curtain">
         <small>Hold tight</small>
+        <small>Hi there!</small>
         <span>
           K<i>ar</i>thik
-          <br />U<i>pp</i>ari ✳
+          <br />U<i>pp</i>ari ✳ 〈/〉
         </span>
       </div>
       <main ref={world} className="world">
+        <div className="passage" aria-hidden="true" />
         <div className="chapter signal" aria-label="Introduction">
           <div className="intro matrix">
             <Trail />
@@ -335,8 +343,26 @@ export default function Home() {
             >
               <b>in</b>
             </a>
-            <a className="gitcell" href="https://github.com/karthik1122-code">
-              GitHub ↗
+            <a
+              className="gitcell"
+              aria-label="GitHub"
+              href="https://github.com/karthik1122-code"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                width="34"
+                shapeRendering="crispEdges"
+              >
+                <path
+                  fill="currentColor"
+                  d="M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z"
+                />
+                <path
+                  fill="#050507"
+                  d="M3 3l3 1h4l3-1v3h1v4h-2v1h-2v4H6v-2H4v-1H3v-1H2v-1h2v1h2v-1H4V9H2V6h1z"
+                />
+              </svg>
             </a>
             <button
               className="labcell"

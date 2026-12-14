@@ -4,15 +4,44 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 export function choreograph(root, signals, active, go, reduced) {
   gsap.registerPlugin(ScrollTrigger);
   const panels = Array.from(root.querySelectorAll(".chapter"));
+  let previous = -1;
   const current = () => {
     const line = innerHeight * 0.42;
     let selected = 0;
     panels.forEach((el, i) => {
       if (el.getBoundingClientRect().top <= line) selected = i;
     });
-    active(selected);
+    if (previous !== selected) {
+      if (previous !== -1) document.dispatchEvent(new Event("ku:section"));
+      previous = selected;
+      active(selected);
+    }
   };
+  const veil = root.querySelector(".passage");
+  let transition;
   go.current = (i, immediate = false) => {
+    transition?.kill();
+    if (veil) gsap.set(veil, { clipPath: "inset(0 0 100% 0)" });
+    if (!immediate && !reduced && Math.abs(i - previous) > 1 && i >= 3) {
+      transition = gsap
+        .timeline()
+        .fromTo(
+          veil,
+          { clipPath: "inset(100% 0 0 0)" },
+          {
+            clipPath: "inset(0% 0 0 0)",
+            duration: 0.32,
+            ease: "power3.inOut",
+          },
+        )
+        .call(() => panels[i]?.scrollIntoView({ behavior: "instant" }))
+        .to(veil, {
+          clipPath: "inset(0 0 100% 0)",
+          duration: 0.46,
+          ease: "power3.inOut",
+        });
+      return;
+    }
     panels[i]?.scrollIntoView({
       behavior: reduced || immediate ? "instant" : "smooth",
       block: "start",
@@ -45,28 +74,72 @@ export function choreograph(root, signals, active, go, reduced) {
         scrollTrigger: { trigger: plate, start: "top 96%", once: true },
       });
     }
-    for (const item of root.querySelectorAll(".more :is(a,button)")) {
-      gsap
-        .timeline({
-          scrollTrigger: {
-            trigger: item,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 0.24,
-          },
-        })
-        .fromTo(item, { scale: 0.68, opacity: 0.45 }, { scale: 1, opacity: 1 })
-        .to(item, { scale: 0.68, opacity: 0.45 });
-    }
-    gsap.from(".bio p", {
-      opacity: 0.24,
-      y: 50,
+    // Paired tweens transfer one preview's height to the next, keeping
+    // the archive height constant while scrolling in either direction.
+    const items = Array.from(root.querySelectorAll(".more > :is(a,button)"));
+    const archive = gsap.timeline({
+      defaults: { duration: 1, ease: "power2.inOut" },
+      scrollTrigger: {
+        trigger: ".more",
+        start: "top 34%",
+        end: "bottom 70%",
+        scrub: 0.28,
+        invalidateOnRefresh: true,
+      },
+    });
+    const height = () => items[0].clientWidth / 1.5;
+    items.forEach((item, i) => {
+      const preview = item.firstElementChild;
+      const title = item.lastElementChild;
+      if (i) {
+        archive
+          .fromTo(preview, { height: 0 }, { height }, i - 1)
+          .fromTo(
+            title,
+            { opacity: 0.46, scale: 0.64 },
+            { opacity: 1, scale: 1 },
+            i - 1,
+          );
+      }
+      if (i < items.length - 1) {
+        archive
+          .to(preview, { height: 0 }, i)
+          .to(title, { opacity: 0.46, scale: 0.64 }, i);
+      }
+    });
+    gsap.from(".bio .word", {
+      opacity: 0.22,
+      stagger: 0.055,
+      ease: "none",
       scrollTrigger: {
         trigger: ".bio",
-        start: "top 85%",
-        end: "center 52%",
-        scrub: true,
+        start: "top 78%",
+        end: "bottom 68%",
+        scrub: 0.25,
       },
+    });
+    for (const block of root.querySelectorAll(
+      ".collection, .comparison, .experiment, .record, .skill-line, .terminal .education",
+    )) {
+      gsap.from(block, {
+        y: 25,
+        opacity: 0.12,
+        duration: 0.74,
+        ease: "power3.out",
+        scrollTrigger: { trigger: block, start: "top 98%", once: true },
+      });
+    }
+    media.add("(max-width:759px)", () => {
+      for (const tile of root.querySelectorAll(".tiles")) {
+        gsap.from(tile.children, {
+          scale: 0.62,
+          opacity: 0,
+          stagger: 0.055,
+          duration: 0.6,
+          ease: "power3.out",
+          scrollTrigger: { trigger: tile, start: "top 87%", once: true },
+        });
+      }
     });
     const orbit = gsap.timeline({
       defaults: { ease: "sine.inOut" },
@@ -110,21 +183,6 @@ export function choreograph(root, signals, active, go, reduced) {
         duration: 0.72,
         ease: "power4.out",
       });
-      const rows = section.querySelectorAll(
-        ".skill-line strong,.record strong,.experiment > a",
-      );
-      if (rows.length)
-        tl.from(
-          rows,
-          {
-            opacity: 0,
-            y: 10,
-            stagger: 0.044,
-            duration: 0.4,
-            ease: "power2.out",
-          },
-          0.12,
-        );
     }
     gsap.from(".signature .ink", {
       clipPath: "inset(100% 0 0 0)",
@@ -137,7 +195,7 @@ export function choreograph(root, signals, active, go, reduced) {
       },
     });
     gsap.to(".matrix .dial", {
-      rotation: 135,
+      rotation: 225,
       ease: "none",
       scrollTrigger: {
         trigger: panels[0],
@@ -177,6 +235,7 @@ export function choreograph(root, signals, active, go, reduced) {
     });
   }, root);
   return () => {
+    transition?.kill();
     ctx.revert();
     go.current = null;
     window.removeEventListener("scroll", current);

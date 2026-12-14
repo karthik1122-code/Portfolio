@@ -5,11 +5,11 @@ import { order } from "./Console";
 export function Dial() {
   return (
     <svg className="dial" viewBox="0 0 100 100" aria-hidden="true">
-      {Array.from({ length: 16 }, (_, i) => (
+      {Array.from({ length: 8 }, (_, i) => (
         <path
           key={i}
-          transform={`rotate(${i * 22.5} 50 50)`}
-          d="M46 6h8l-2 30h-4z"
+          transform={`rotate(${i * 45} 50 50)`}
+          d="M48 5h4v7h-4z M48 14h4v7h-4z M48 23h4v27h-4z"
           fill="currentColor"
         />
       ))}
@@ -24,11 +24,10 @@ function Plate({ id }) {
     const video = film.current;
     if (!video) return;
     const button = video.closest("button");
-    const motion = matchMedia(
-      "(prefers-reduced-motion: no-preference) and (hover:hover)",
-    );
+    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
     function stop() {
       video.pause();
+      video.currentTime = 0;
       video.classList.remove("playing");
     }
     function start() {
@@ -36,6 +35,16 @@ function Plate({ id }) {
       if (!video.src) video.src = "/assets/loop-" + slug + ".mp4";
       video.play().catch(stop);
     }
+    const touch = matchMedia("(hover:none), (max-width:759px)");
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!touch.matches) return;
+        if (entry.intersectionRatio > 0.65) start();
+        else stop();
+      },
+      { threshold: [0, 0.65, 1] },
+    );
+    observer.observe(button);
     button.addEventListener("pointerenter", start);
     button.addEventListener("pointerleave", stop);
     button.addEventListener("focus", start);
@@ -43,6 +52,7 @@ function Plate({ id }) {
     motion.addEventListener("change", stop);
     return () => {
       stop();
+      observer.disconnect();
       button.removeEventListener("pointerenter", start);
       button.removeEventListener("pointerleave", stop);
       button.removeEventListener("focus", start);
@@ -68,7 +78,7 @@ function Plate({ id }) {
           preload="none"
           aria-hidden="true"
           onPlaying={(e) => e.currentTarget.classList.add("playing")}
-          onEnded={(e) => e.currentTarget.classList.remove("playing")}
+          loop
         />
       )}
     </div>
@@ -99,13 +109,13 @@ export function Gallery({ open }) {
         <small>( More projects )</small>
         <button onClick={() => open(order[4])}>
           <Plate id={order[4]} />
-          SpendLog
+          <span>SpendLog</span>
         </button>
         <a href="/labs/tinygpt/">
           <div className="sample" aria-hidden="true">
             The sky is <i>clear</i> ▊
           </div>
-          TinyGPT
+          <span>TinyGPT</span>
         </a>
         <a href="/labs/evalkit/">
           <div className="sample bars" aria-hidden="true">
@@ -113,7 +123,7 @@ export function Gallery({ open }) {
               <i key={i} />
             ))}
           </div>
-          evalkit
+          <span>evalkit</span>
         </a>
       </div>
     </div>
