@@ -2316,3 +2316,24 @@ body {
     min-height: 225px;
   }
 }
+
+.signal h1 .mask { perspective: 900px }
+.reel { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 16px; font: 15px/1.45 system-ui; overflow-wrap: anywhere }
+.reel label, .reel strong { font: 12px/1.45 monospace; color: #364756 }
+.tracks { position: relative; padding: 9px 0; }
+.tracks div { display:flex; gap: 2px; margin: 3px 0 }
+.tracks i { flex:1; background:#10172120; height: 12px }
+.tracks i[data-hit=true] { background:#2536f6 }
+.tracks div+div i[data-hit=true] { background:#364756 }
+.tracks i[data-current=true] { outline: 2px solid #101721; outline-offset: 1px }
+.tracks input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize }
+.tracks:focus-within { outline:2px solid #2536f6 }
+.reel h4 { font: 500 clamp(20px,1.65vw,32px)/1.12 system-ui; letter-spacing:-.035em; margin:20px 0 10px }
+.prediction { margin-top:12px; display:grid; gap:3px; border-top:1px solid var(--line); padding-top:10px }
+@media (prefers-reduced-motion:no-preference) {
+  .tracks i { transition: background-color .28s }
+  .scores .meter { animation: sweep-in .65s cubic-bezier(.22,1,.36,1) }
+  .prediction span { animation: answer-in .32s ease-out }
+}
+@keyframes sweep-in { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
+@keyframes answer-in { from { transform:translateY(6px); opacity:.4 } }
