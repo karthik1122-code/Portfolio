@@ -28,7 +28,7 @@ async function scan(b,engine,name,width){
  for(const a of meters){a.getFloatTimeDomainData(data);for(const x of data)peak=Math.max(peak,Math.abs(x))}
  },12)
  const frame=()=>{
- const e=document.querySelector('h1 span,h1,.hero-name')
+ const e=document.querySelector('h1 b,h1 span:not(.mask),.home-header h1')
  if(e){const r=e.getBoundingClientRect();samples.push([Math.round(performance.now()),Math.round(r.x),Math.round(r.y),getComputedStyle(e).opacity])}
  if(performance.now()<9000)requestAnimationFrame(frame)
  };requestAnimationFrame(frame)
@@ -43,7 +43,7 @@ async function scan(b,engine,name,width){
  }
  await read('intro',5200)
  console.log(id,'frames',JSON.stringify(await p.evaluate(()=>samples.filter((s,i)=>!i||s[1]!==samples[i-1][1]||s[2]!==samples[i-1][2]||s[3]!==samples[i-1][3]).filter((s,i)=>i%12===0).slice(0,15))))
- await p.mouse.click(width/2,18)
+ await p.mouse.click(6,190)
  await read('unlock',450)
  const link=p.locator(({ku:'.mast button:visible',rs:'a[aria-label="Projects"]:visible',ds:'a[href*="work"]:visible'})[name]).nth(name==='ku'?1:0)
  if(!mobile){await link.hover();await read('hover',480)}
