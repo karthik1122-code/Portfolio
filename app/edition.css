@@ -2543,11 +2543,9 @@ dialog:not(.trail) :is(p, li) {
   margin-left: auto;
 }
 .directory .entry {
-  grid-template-columns: minmax(28px, 4vw) 1fr clamp(
-      90px,
-      10vw,
-      170px
-    ) auto auto;
+  grid-template-columns:
+    minmax(28px, 4vw) 1fr clamp(90px, 10vw, 170px)
+    auto auto;
   padding-block: 10px;
   border-top-color: #15151430;
 }
@@ -2622,5 +2620,147 @@ dialog:not(.trail) :is(p, li) {
   }
   .directory .entry:is(:hover, :focus-within) img {
     transform: none;
+  }
+}
+
+/* A compact index built from the actual projects. */
+.work-stack {
+  grid-area: 4/2;
+  position: relative;
+  align-self: stretch;
+  justify-self: stretch;
+  display: grid;
+  place-items: center;
+}
+.work-stack img {
+  grid-area: 1/1;
+  width: 58%;
+  height: auto;
+  border: 2px solid #fdfcf8;
+  transform-origin: 50% 90%;
+}
+.work-stack img:first-child {
+  transform: translate(-18%, -8%) rotate(-17deg);
+}
+.work-stack img:nth-child(2) {
+  transform: translate(18%, -9%) rotate(15deg);
+}
+.work-stack img:last-child {
+  transform: translateY(9%) rotate(-2deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .work-stack img {
+    transition: transform 0.55s cubic-bezier(0.18, 0.84, 0.26, 1.15);
+  }
+  .work-stack:is(:hover, :focus-visible) img:first-child {
+    transform: translate(-35%, -22%) rotate(-25deg);
+  }
+  .work-stack:is(:hover, :focus-visible) img:nth-child(2) {
+    transform: translate(35%, -22%) rotate(25deg);
+  }
+  .work-stack:is(:hover, :focus-visible) img:last-child {
+    transform: translateY(-13%) scale(1.08);
+  }
+}
+.world .terminal .signature {
+  aspect-ratio: 3.7;
+  font-size: 14.4vw;
+}
+.world .terminal .footerlinks > * {
+  border: 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.world .terminal .footerlinks button:last-child span {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  margin-left: 9px;
+  width: 38px;
+  height: 38px;
+  background: var(--signal);
+  color: white;
+  font: 20px Arial;
+}
+@media (min-width: 760px) {
+  .world .intro.matrix {
+    aspect-ratio: auto;
+    height: max(560px, calc(100svh - 120px));
+    grid-template-rows: 1fr 1.34fr 1fr 1fr;
+    background-size: calc(100% / 6) 100%;
+    background-image: linear-gradient(
+      to right,
+      var(--rule) 1px,
+      transparent 1px
+    );
+  }
+  .world .matrix h1 {
+    font-size: min(13.5vw, 21svh);
+    line-height: 1;
+  }
+  .world .matrix h1 .mask {
+    padding-block: 0.07em 0.13em;
+  }
+  .world .matrix .lead {
+    grid-column: 3/5;
+    align-self: center;
+    justify-self: center;
+    max-width: 26em;
+    text-align: center;
+  }
+  .world .matrix .lead p {
+    font-size: clamp(16px, 1.55vw, 25px);
+  }
+  .world .matrix .jump {
+    border-radius: 50%;
+    width: min(9vw, 13vh);
+    aspect-ratio: 1;
+    height: auto;
+    justify-self: center;
+    align-self: center;
+    color: white;
+    background: var(--signal);
+  }
+  .world .matrix .jump:is(:hover, :focus-visible) {
+    background: var(--paper);
+    color: white;
+  }
+  .world .terminal .footerlinks {
+    margin-top: 1.5vw;
+  }
+}
+@media (max-width: 759px) {
+  .world .matrix h1 {
+    font-size: 20vw;
+    line-height: 1;
+  }
+  .world .matrix .lead {
+    padding-bottom: 4vw;
+  }
+  .world .matrix .jump {
+    background: var(--signal);
+    color: white;
+    border-radius: 50%;
+    width: 68%;
+    aspect-ratio: 1;
+    align-self: center;
+    justify-self: center;
+  }
+  .world .matrix .home-city {
+    display: grid;
+    grid-area: 5/3;
+    font-size: 8px;
+    gap: 4px;
+  }
+  .world .terminal .signature {
+    aspect-ratio: 2.55;
+  }
+  .world .terminal .address {
+    justify-content: flex-start;
+  }
+  .world .terminal .footerlinks {
+    margin-top: 1vw;
   }
 }

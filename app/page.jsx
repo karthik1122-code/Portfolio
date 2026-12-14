@@ -73,7 +73,7 @@ export default function Home() {
   }, []);
   useEffect(() => {
     const curtain = document.querySelector(".curtain");
-    if (location.hash || window.scrollY) {
+    if (location.pathname !== "/" || location.hash || window.scrollY) {
       curtain?.setAttribute("hidden", "");
       return;
     }
@@ -124,7 +124,7 @@ export default function Home() {
         .from(".matrix h1 b", { yPercent: 110, duration: 0.8, stagger: 0.1 })
         .from(".matrix .lead p", { yPercent: 105, duration: 0.8 }, 0.32)
         .from(
-          ".matrix small,.matrix .jump,.matrix .labcell,.matrix .gitcell,.matrix .mailcell,.matrix .network",
+          ".matrix small,.matrix .work-stack,.matrix .jump,.matrix .labcell,.matrix .gitcell,.matrix .mailcell,.matrix .network",
           {
             scale: 0.42,
             opacity: 0,
@@ -149,7 +149,8 @@ export default function Home() {
   useEffect(() => {
     if (!loaded) return;
     const hash = () => {
-      const key = location.hash.slice(1);
+      const raw = location.hash.slice(1);
+      const key = aliases[raw] || raw;
       const id = projects.findIndex((p) => p.slug === key);
       if (key === "tinygpt" || key === "evalkit") {
         location.replace("/labs/" + key + "/");
@@ -168,6 +169,22 @@ export default function Home() {
       }
     };
     // Wait for Next to restore its own scroll position before resolving scene links.
+    // Public paths and the original hash links share one navigation model.
+    const alias = location.pathname.replace(/\/$/, "").split("/").pop();
+    const aliases = {
+      projects: "work",
+      studies: "work",
+      about: "experience",
+      labs: "lab",
+    };
+    if (alias && alias !== "index.html") {
+      const section = aliases[alias] || alias;
+      history.replaceState(
+        null,
+        "",
+        "/" + location.search + (location.hash || "#" + section),
+      );
+    }
     const initial = location.hash;
     let cancelled = false;
     document.fonts.ready.then(() =>
@@ -290,13 +307,22 @@ export default function Home() {
               </svg>
               Hyderabad, IN
             </div>
-            {[2, 3].map((n) => (
-              <div aria-hidden="true" key={n} className={"cross c" + n}>
-                {[1, 2, 3, 4].map((j) => (
-                  <span key={j}>+</span>
-                ))}
-              </div>
-            ))}
+            <button
+              className="work-stack"
+              aria-label="Browse all projects"
+              aria-haspopup="dialog"
+              onClick={() => setOpened("index")}
+            >
+              {["recoverflow", "agentgate", "documind"].map((slug) => (
+                <img
+                  key={slug}
+                  alt=""
+                  width="1200"
+                  height="800"
+                  src={`/art/${slug}.webp`}
+                />
+              ))}
+            </button>
             <h1 aria-label="Karthik Uppari">
               <span className="mask">
                 <b>

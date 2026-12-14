@@ -340,7 +340,7 @@ export function choreograph(root, active, go, reduced) {
         scrub: 0.4,
       },
     });
-    footerMotion(root, media);
+    const stopFooter = footerMotion(root, media);
     gsap.to(".matrix .dial", {
       rotation: 225,
       ease: "none",
@@ -380,6 +380,7 @@ export function choreograph(root, active, go, reduced) {
         i * 0.105,
       );
     });
+    return stopFooter;
   }, root);
   return () => {
     transition?.kill();
@@ -525,34 +526,35 @@ function galleryMotion(root, media) {
 function footerMotion(root, media) {
   const footer = root.querySelector(".terminal");
   const name = footer.querySelector(".signature");
-  media.add(
-    {
-      desktop: "(min-width:760px) and (min-height:640px)",
-      compact: "(max-width:759px), (max-height:639px)",
-      all: "all",
-    },
-    (context) => {
-      const hold = context.conditions.desktop;
-      const fill = gsap.timeline({
-        defaults: { duration: 1, ease: "none" },
-        scrollTrigger: {
-          trigger: hold ? footer : name,
-          start: hold ? "bottom bottom" : "top 94%",
-          end: hold
-            ? () => "+=" + Math.min(620, innerHeight * 0.58)
-            : "bottom 76%",
-          pin: hold,
-          scrub: 0.18,
-          invalidateOnRefresh: true,
-        },
-      });
-      const hidden = { clipPath: "inset(100% 0% 0% 0%)" };
-      const filled = { clipPath: "inset(0% 0% 0% 0%)" };
-      fill
-        .fromTo(name.querySelector(".fillEdge"), hidden, filled, 0)
-        .fromTo(name.querySelector(".ink"), hidden, filled, 0.045);
-    },
-  );
+  // No pin or spacer. The same position gives the same fill in either direction,
+  // including after a resize, a font swap or a change in the archive height.
+  const fill = gsap.timeline({
+    paused: true,
+    defaults: { duration: 1, ease: "none" },
+  });
+  const hidden = { clipPath: "inset(100% 0% 0% 0%)" };
+  const filled = { clipPath: "inset(0% 0% 0% 0%)" };
+  fill
+    .fromTo(name.querySelector(".fillEdge"), hidden, filled, 0)
+    .fromTo(name.querySelector(".ink"), hidden, filled, 0.045);
+  const update = () => {
+    const rect = name.getBoundingClientRect();
+    const start = innerHeight * 0.94;
+    const end = Math.max(
+      0,
+      Math.min(innerHeight * 0.42, innerHeight - rect.height - 100),
+    );
+    fill.progress(gsap.utils.clamp(0, 1, (start - rect.top) / (start - end)));
+  };
+  const events = new AbortController();
+  window.addEventListener("scroll", update, {
+    passive: true,
+    signal: events.signal,
+  });
+  window.addEventListener("resize", update, { signal: events.signal });
+  const resize = new ResizeObserver(update);
+  resize.observe(root);
+  update();
   media.add("(hover:hover) and (pointer:fine) and (min-width:760px)", () => {
     const events = new AbortController();
     footer
@@ -598,4 +600,8 @@ function footerMotion(root, media) {
       });
     return () => events.abort();
   });
+  return () => {
+    events.abort();
+    resize.disconnect();
+  };
 }
