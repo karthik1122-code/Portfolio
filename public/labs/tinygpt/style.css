@@ -321,3 +321,12 @@ dd {
 #tokens span {
   cursor: help;
 }
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+body h1 { font:400 clamp(72px,12vw,170px)/1.1 "Instrument Serif",serif; letter-spacing:-.03em; text-transform:none }
+body h1 span { color:#586eff }
+header { border-bottom:1px solid #2536f6 }
+body h2 {font-family:"Instrument Serif",serif; font-weight:400; font-size:clamp(32px,4vw,54px); letter-spacing:-.02em }

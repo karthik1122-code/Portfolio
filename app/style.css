@@ -2210,16 +2210,16 @@ body {
 
 /* Ink on paper for the reading sequence, cobalt at the close. */
 .world :is(.architecture, .experiments, .history, .skills) {
-  --paper: #101721;
-  --muted: #405364;
-  --base: #f4f3ee;
+  --paper: #f4f3ee;
+  --muted: #aeb8c5;
+  --base: #050507;
   --hot: #2536f6;
-  --line: #10172130;
+  --line: #ffffff26;
   color: var(--paper);
   background: #f4f3ee;
   border-block-start: 1px solid var(--line);
   border-bottom: none;
-  color-scheme: light;
+  color-scheme: dark;
 }
 .world :is(.history, .skills) {
   background: #dce6ec;
@@ -2236,7 +2236,7 @@ body {
     .experiment p,
     .experiment .links a
   ) {
-  color: #364756;
+  color: #b5bfcc;
   opacity: 1;
 }
 .world
@@ -2248,21 +2248,21 @@ body {
     .manifesto .links button,
     .research .links a:first-child
   ) {
-  color: #101721;
+  color: #f4f3ee;
 }
 .world .experiment em {
-  color: var(--signal);
+  color: #91a1ff;
 }
 .world .trace svg {
   filter: none;
 }
 .world .research .links a {
-  color: var(--signal);
+  color: #91a1ff;
   text-underline-offset: 4px;
 }
 .world .replay select {
-  background: #fff;
-  color: #101721;
+  background: #161b22;
+  color: #f4f3ee;
   padding: 11px;
 }
 .world .replay button {
@@ -2289,7 +2289,7 @@ body {
 }
 .meter {
   height: 9px;
-  background: #10172118;
+  background: #ffffff24;
 }
 .meter i {
   display: block;
@@ -2298,7 +2298,7 @@ body {
   transform-origin: left;
 }
 .scores li + li i {
-  background: #364756;
+  background: #b5bfcc;
 }
 @media (prefers-reduced-motion: no-preference) {
   .meter i {
@@ -2319,13 +2319,13 @@ body {
 
 .signal h1 .mask { perspective: 900px }
 .reel { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 16px; font: 15px/1.45 system-ui; overflow-wrap: anywhere }
-.reel label, .reel strong { font: 12px/1.45 monospace; color: #364756 }
+.reel label, .reel strong { font: 12px/1.45 monospace; color: #b5bfcc }
 .tracks { position: relative; padding: 9px 0; }
 .tracks div { display:flex; gap: 2px; margin: 3px 0 }
-.tracks i { flex:1; background:#10172120; height: 12px }
+.tracks i { flex:1; background:#ffffff30; height: 12px }
 .tracks i[data-hit=true] { background:#2536f6 }
-.tracks div+div i[data-hit=true] { background:#364756 }
-.tracks i[data-current=true] { outline: 2px solid #101721; outline-offset: 1px }
+.tracks div+div i[data-hit=true] { background:#b5bfcc }
+.tracks i[data-current=true] { outline: 2px solid #f4f3ee; outline-offset: 1px }
 .tracks input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize }
 .tracks:focus-within { outline:2px solid #2536f6 }
 .reel h4 { font: 500 clamp(20px,1.65vw,32px)/1.12 system-ui; letter-spacing:-.035em; margin:20px 0 10px }

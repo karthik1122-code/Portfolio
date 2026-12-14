@@ -78,7 +78,7 @@ function Plate({ id }) {
 export function Gallery({ open }) {
   return (
     <div className="folio">
-      {order.map((id, i) => (
+      {order.slice(0, 4).map((id, i) => (
         <button
           type="button"
           className="print"
@@ -87,7 +87,7 @@ export function Gallery({ open }) {
           onClick={() => open(id)}
         >
           <Plate id={id} />
-          <small>( 0{i + 1} )</small>
+          <small>0{i + 1}.</small>
           <span>{projects[id].name}</span>
           <em aria-hidden="true">↗</em>
           <small>
@@ -95,6 +95,27 @@ export function Gallery({ open }) {
           </small>
         </button>
       ))}
+      <div className="more">
+        <small>( More projects )</small>
+        <button onClick={() => open(order[4])}>
+          <Plate id={order[4]} />
+          SpendLog
+        </button>
+        <a href="/labs/tinygpt/">
+          <div className="sample" aria-hidden="true">
+            The sky is <i>clear</i> ▊
+          </div>
+          TinyGPT
+        </a>
+        <a href="/labs/evalkit/">
+          <div className="sample bars" aria-hidden="true">
+            {Array.from({ length: 36 }, (_, i) => (
+              <i key={i} />
+            ))}
+          </div>
+          evalkit
+        </a>
+      </div>
     </div>
   );
 }

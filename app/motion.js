@@ -23,6 +23,51 @@ export function choreograph(root, signals, active, go, reduced) {
   window.addEventListener("resize", current);
   const ctx = gsap.context(() => {
     if (reduced) return;
+    const media = gsap.matchMedia();
+    media.add("(min-width: 760px)", () => {
+      gsap
+        .timeline({
+          scrollTrigger: {
+            trigger: ".journey",
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.35,
+          },
+        })
+        .to(".strip", { xPercent: -75, ease: "none" }, 0)
+        .to(".strip>b", { x: "365vw", rotation: 720, ease: "none" }, 0);
+    });
+    for (const plate of root.querySelectorAll(".print .plate")) {
+      gsap.from(plate, {
+        clipPath: "inset(85% 0 0)",
+        duration: 0.9,
+        ease: "power3.out",
+        scrollTrigger: { trigger: plate, start: "top 96%", once: true },
+      });
+    }
+    for (const item of root.querySelectorAll(".more :is(a,button)")) {
+      gsap
+        .timeline({
+          scrollTrigger: {
+            trigger: item,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.24,
+          },
+        })
+        .fromTo(item, { scale: 0.68, opacity: 0.45 }, { scale: 1, opacity: 1 })
+        .to(item, { scale: 0.68, opacity: 0.45 });
+    }
+    gsap.from(".bio p", {
+      opacity: 0.24,
+      y: 50,
+      scrollTrigger: {
+        trigger: ".bio",
+        start: "top 85%",
+        end: "center 52%",
+        scrub: true,
+      },
+    });
     const orbit = gsap.timeline({
       defaults: { ease: "sine.inOut" },
       scrollTrigger: {
@@ -126,7 +171,7 @@ export function choreograph(root, signals, active, go, reduced) {
       pipeline.fromTo(
         node,
         { y: 6 },
-        { y: 0, color: "#2536F6", duration: 0.07 },
+        { y: 0, color: "#8398ff", duration: 0.07 },
         i * 0.105,
       );
     });

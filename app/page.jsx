@@ -6,6 +6,8 @@ import gsap from "gsap";
 
 import { choreograph, cursorMotion } from "./motion";
 import { projects } from "./projects";
+import Trail from "./Trail";
+import { Navigation, Clock } from "./Atlas";
 import { Gallery, Dial } from "./Edition";
 import Study from "./Study";
 import { Experience, Replay } from "./FieldNotes";
@@ -105,7 +107,7 @@ export default function Home() {
     if (quiet || location.hash || window.scrollY) return;
     const ctx = gsap.context(() => {
       gsap
-        .timeline({ defaults: { ease: "power3.out" } })
+        .timeline({ delay: 0.84, defaults: { ease: "power3.out" } })
         .from(".matrix h1 b", { yPercent: 110, duration: 0.8, stagger: 0.1 })
         .from(".matrix .lead p", { yPercent: 105, duration: 0.8 }, 0.32)
         .from(
@@ -240,36 +242,30 @@ export default function Home() {
   }
   return (
     <>
-      <div className="edge north">
-        <button
-          className="symbol"
-          onClick={() => go.current?.(0)}
-          aria-label="Return to introduction"
-        >
-          KU<em>.</em>
-        </button>
-        <div className="instruments">
-          <button
-            aria-label="Open project index"
-            aria-keyshortcuts="Meta+k Control+k"
-            title="Project index (⌘K or Ctrl+K)"
-            onClick={() => setOpened("index")}
-          >
-            Index <kbd>⌘ K</kbd>
-          </button>
-          <button onClick={() => go.current?.(1)}>Work</button>
-          <button className="navlab" onClick={() => go.current?.(3)}>
-            Lab
-          </button>
-          <button onClick={() => go.current?.(4)}>Experience</button>
-          <button onClick={() => go.current?.(5)}>Skills</button>
-          <button onClick={() => go.current?.(6)}>Contact ↗</button>
-        </div>
+      <Navigation index={index} go={go} directory={() => setOpened("index")} />
+      <div aria-hidden="true" className="curtain">
+        <small>Hold tight</small>
+        <span>
+          K<i>ar</i>thik
+          <br />U<i>pp</i>ari ✳
+        </span>
       </div>
       <main ref={world} className="world">
         <div className="chapter signal" aria-label="Introduction">
           <div className="intro matrix">
-            <small>AI &amp; systems engineer · Hyderabad</small>
+            <Trail />
+            <small>
+              AI &amp; systems
+              <br />
+              engineer
+            </small>
+            {[1, 2, 3].map((n) => (
+              <div aria-hidden="true" key={n} className={"cross c" + n}>
+                {[1, 2, 3, 4].map((j) => (
+                  <span key={j}>+</span>
+                ))}
+              </div>
+            ))}
             <h1 aria-label="Karthik Uppari">
               <span className="mask">
                 <b>
@@ -303,21 +299,41 @@ export default function Home() {
               onClick={() => go.current?.(1)}
               aria-label="Explore work"
             >
-              ↓
+              <svg
+                viewBox="0 0 12 12"
+                width="47%"
+                fill="currentColor"
+                shapeRendering="crispEdges"
+              >
+                <path d="M1 3h1v7h7v1H1z" />
+                {Array.from({ length: 9 }, (_, i) => (
+                  <rect key={i} x={2 + i} y={9 - i} width="1" height="1" />
+                ))}
+              </svg>
             </button>
             <a
               className="mailcell"
               href={"mailto:" + email}
               aria-label="Email Karthik"
             >
-              @
+              <svg viewBox="0 0 18 14" width="34" shapeRendering="crispEdges">
+                <rect
+                  x="1"
+                  y="1"
+                  width="16"
+                  height="12"
+                  fill="#f4f3ee"
+                  stroke="currentColor"
+                />
+                <path d="M1 2L9 8L17 2" fill="none" stroke="#050507" />
+              </svg>
             </a>
             <a
               className="network"
               href="https://linkedin.com/in/karthik-uppari-4005a7373"
               aria-label="LinkedIn"
             >
-              in
+              <b>in</b>
             </a>
             <a className="gitcell" href="https://github.com/karthik1122-code">
               GitHub ↗
@@ -403,6 +419,12 @@ export default function Home() {
                 Laboratory<em>.</em>
               </b>
             </h2>
+            <div className="collection">
+              <span>
+                AI <i>Labs</i>
+              </span>
+              Run a model or replay a retrieval experiment.
+            </div>
             <div className="comparison">
               <h3>Does retrieval help?</h3>
               <Replay active={index >= 1} />
@@ -419,7 +441,9 @@ export default function Home() {
           </small>
           <h2 className="mask">
             <b>
-              Let’s <i>talk</i>
+              Let’s work
+              <br />
+              <i>together</i>
               <em>.</em>
             </b>
           </h2>
@@ -438,6 +462,7 @@ export default function Home() {
             ))}
           </div>
           <div className="links footerlinks">
+            <Clock />
             <a href="https://github.com/karthik1122-code">GitHub ↗</a>
             <a href="https://linkedin.com/in/karthik-uppari-4005a7373">
               LinkedIn ↗

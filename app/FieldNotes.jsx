@@ -1,3 +1,4 @@
+import { About, Services } from "./Atlas";
 import { useEffect, useState } from "react";
 
 const history = [
@@ -63,6 +64,7 @@ export function Experience() {
   return (
     <>
       <section className="chapter history" aria-labelledby="experience-title">
+        <About />
         <div className="sheet">
           <div className="sheet-head">
             <h2 className="mask" id="experience-title">
@@ -88,6 +90,7 @@ export function Experience() {
         </div>
       </section>
       <section className="chapter skills" aria-labelledby="skills-title">
+        <Services />
         <div className="sheet">
           <div className="sheet-head">
             <h2 className="mask" id="skills-title">
