@@ -17,70 +17,146 @@ export function Dial() {
   );
 }
 
-function Plate({ id }) {
-  const film = useRef(null);
-  const slug = projects[id].walk;
-  useEffect(() => {
-    const video = film.current;
-    if (!video) return;
-    const button = video.closest("button");
-    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
-    function stop() {
-      video.pause();
-      video.currentTime = 0;
-      video.classList.remove("playing");
-    }
-    function start() {
-      if (!motion.matches) return;
-      if (!video.src) video.src = "/assets/loop-" + slug + ".mp4";
-      video.play().catch(stop);
-    }
-    const touch = matchMedia("(hover:none), (max-width:759px)");
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!touch.matches) return;
-        if (entry.intersectionRatio > 0.65) start();
-        else stop();
-      },
-      { threshold: [0, 0.65, 1] },
-    );
-    observer.observe(button);
-    button.addEventListener("pointerenter", start);
-    button.addEventListener("pointerleave", stop);
-    button.addEventListener("focus", start);
-    button.addEventListener("blur", stop);
-    motion.addEventListener("change", stop);
-    return () => {
-      stop();
-      observer.disconnect();
-      button.removeEventListener("pointerenter", start);
-      button.removeEventListener("pointerleave", stop);
-      button.removeEventListener("focus", start);
-      button.removeEventListener("blur", stop);
-      motion.removeEventListener("change", stop);
-    };
-  }, [slug]);
+const captions = {
+  documind: "85.7% recall@3",
+  agentgate: "0 of 44 attacks ran",
+  recoverflow: "200 deliveries. One record.",
+  cognispace: "Every save, versioned.",
+  spendlog: "Track every expense.",
+  tinygpt: "Two layers. One poem.",
+  evalkit: "+34.6 exact-match points",
+};
+
+function LabFilm({ lab }) {
   return (
-    <div className="plate">
-      <img
-        loading="lazy"
-        decoding="async"
-        alt=""
-        width="1100"
-        height="688"
-        src={`/assets/${details[id].img}.webp`}
-      />
-      {slug && (
-        <video
-          ref={film}
-          muted
-          playsInline
-          preload="none"
-          aria-hidden="true"
-          onPlaying={(e) => e.currentTarget.classList.add("playing")}
-          loop
-        />
+    <div className="lab-film">
+      <div>
+        {lab === "tinygpt" ? "TinyGPT / Seed text" : "evalkit / Exact match"}
+      </div>
+      {lab === "tinygpt" ? (
+        <div className="weather">
+          the signal
+          {[" fades", " into", " the", " rain"].map((word, i) => (
+            <b key={word} style={{ animationDelay: 0.6 + i * 0.48 + "s" }}>
+              {word}
+            </b>
+          ))}
+        </div>
+      ) : (
+        <div className="results">
+          26 answerable questions
+          <div>Baseline　3.8%</div>
+          <b style={{ width: "10%" }} />
+          <div>Retrieval　38.5%</div>
+          <b />
+        </div>
       )}
+    </div>
+  );
+}
+
+function Plate({ id = undefined, lab = undefined }) {
+  const frame = useRef(null);
+  const slug = lab || projects[id].slug;
+  const walk = projects[id]?.walk;
+  useEffect(() => {
+    const el = frame.current,
+      button = el.parentElement,
+      video = el.querySelector("video");
+    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+    const touch = matchMedia("(hover:none), (max-width:759px)");
+    let visible = false,
+      hover = false,
+      active = false,
+      timer;
+    function update() {
+      const next =
+        !document.hidden &&
+        (button.matches(":focus-visible") ||
+          (touch.matches ? visible && motion.matches : hover));
+      clearTimeout(timer);
+      if (next && !active && touch.matches)
+        timer = setTimeout(() => show(true), 550);
+      else show(next);
+    }
+    function show(next) {
+      active = next;
+      el.classList.toggle("screening", active);
+      if (!video) return;
+      if (!active || !motion.matches) {
+        video.pause();
+        video.classList.remove("playing");
+        if (video.readyState) video.currentTime = 0;
+      } else if (video.paused) {
+        if (!video.src) video.src = "/assets/loop-" + walk + ".mp4";
+        video.play().catch(() => {});
+      }
+    }
+    // Limit touch playback to the project crossing the middle of the viewport.
+    let observer;
+    function observeCenter() {
+      observer?.disconnect();
+      const margin = Math.floor(window.innerHeight * 0.47);
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          visible = entry.isIntersecting && entry.intersectionRect.height > 0;
+          update();
+        },
+        { rootMargin: `-${margin}px 0px` },
+      );
+      observer.observe(el);
+    }
+    observeCenter();
+    const controller = new AbortController();
+    const listen = (target, type, fn = update) =>
+      target.addEventListener(type, fn, { signal: controller.signal });
+    listen(window, "resize", observeCenter);
+    listen(button, "pointerenter", () => {
+      hover = true;
+      update();
+    });
+    listen(button, "pointerleave", () => {
+      hover = false;
+      update();
+    });
+    listen(button, "focus");
+    listen(button, "blur");
+    listen(document, "visibilitychange");
+    listen(motion, "change");
+    listen(touch, "change");
+    if (video)
+      listen(video, "playing", () => video.classList.toggle("playing", active));
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+      observer.disconnect();
+      show(false);
+    };
+  }, [walk]);
+  return (
+    <div ref={frame} className="cover" aria-hidden="true">
+      <div className="scene">
+        <div
+          className="artwork"
+          style={{ backgroundImage: "url(/art/" + slug + ".webp)" }}
+        />
+        <div className="project-reel">
+          {lab ? (
+            <LabFilm lab={lab} />
+          ) : (
+            <img
+              loading="lazy"
+              decoding="async"
+              alt=""
+              width="1100"
+              height="688"
+              src={`/assets/${details[id].img}.webp`}
+            />
+          )}
+          {walk && <video muted playsInline preload="none" loop />}
+          <div className="endcard">{captions[slug]}</div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -92,6 +168,7 @@ export function Gallery({ open }) {
         <button
           type="button"
           className="print"
+          aria-label={projects[id].name + " — " + details[id].kind}
           key={id}
           data-slug={projects[id].slug}
           onClick={() => open(id)}
@@ -113,17 +190,11 @@ export function Gallery({ open }) {
           <span>SpendLog</span>
         </button>
         <a href="/labs/tinygpt/">
-          <div className="sample" aria-hidden="true">
-            The sky is <i>clear</i> ▊
-          </div>
+          <Plate lab="tinygpt" />
           <span>TinyGPT</span>
         </a>
         <a href="/labs/evalkit/">
-          <div className="sample bars" aria-hidden="true">
-            {Array.from({ length: 36 }, (_, i) => (
-              <i key={i} />
-            ))}
-          </div>
+          <Plate lab="evalkit" />
           <span>evalkit</span>
         </a>
       </div>

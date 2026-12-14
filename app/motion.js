@@ -66,7 +66,7 @@ export function choreograph(root, active, go, reduced) {
         .to(".strip", { xPercent: -75, ease: "none" }, 0)
         .to(".strip>b", { x: "365vw", rotation: 720, ease: "none" }, 0);
     });
-    for (const plate of root.querySelectorAll(".print .plate")) {
+    for (const plate of root.querySelectorAll(".print .cover")) {
       gsap.from(plate, {
         clipPath: "inset(85% 0 0)",
         duration: 0.9,

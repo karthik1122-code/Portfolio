@@ -2007,3 +2007,209 @@ dialog:not(.trail) :is(p, li) {
     font-size: 22px;
   }
 }
+
+/* The archive crops the outer box. Keep its artwork at a constant ratio. */
+.folio .cover {
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  align-self: start;
+  grid-column: 1/-1;
+  aspect-ratio: 3/2;
+  background: #eeeae4;
+}
+.print .cover {
+  margin-bottom: clamp(18px, 2vw, 32px);
+}
+.scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3/2;
+  container-type: inline-size;
+}
+.artwork,
+.project-reel,
+.project-reel video,
+.endcard {
+  position: absolute;
+  inset: 0;
+}
+.artwork {
+  background: center/cover;
+}
+.project-reel {
+  inset: 10%;
+  opacity: 0;
+  overflow: hidden;
+  background: #fffdf8;
+  box-shadow: 0 2cqw 5cqw #10101440;
+}
+.folio .project-reel :is(img, video) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  scale: 1;
+}
+.project-reel video {
+  opacity: 0;
+}
+.project-reel video.playing,
+.screening .project-reel {
+  opacity: 1;
+}
+.screening .artwork {
+  filter: brightness(0.68);
+}
+.lab-film,
+.endcard {
+  font: 400 7cqw/1 var(--serif);
+  color: #161613;
+  letter-spacing: -0.025em;
+  text-align: left;
+  padding: 5cqw;
+}
+.lab-film > div:first-child {
+  font: 2cqw monospace;
+  letter-spacing: 0;
+  border-bottom: 1px solid #bbb;
+  padding-bottom: 2cqw;
+}
+.weather {
+  margin-top: 6cqw;
+}
+.weather b {
+  font-weight: 400;
+  color: var(--signal);
+}
+.results {
+  font: 2.6cqw/1.75 Arial;
+  letter-spacing: 0;
+  margin-top: 2cqw;
+}
+.results b {
+  display: block;
+  height: 3cqw;
+  background: var(--signal);
+  transform-origin: left;
+}
+.endcard {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: #faf9f4;
+  color: var(--signal);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .artwork {
+    transition:
+      transform 0.9s cubic-bezier(0.2, 0.65, 0.2, 1),
+      filter 0.42s;
+  }
+  .screening .artwork {
+    transform: scale(1.045);
+  }
+  .project-reel {
+    transform: scale(0.76);
+    transition:
+      opacity 0.28s,
+      transform 0.52s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+  .screening .project-reel {
+    transform: none;
+  }
+  .project-reel video {
+    transition: opacity 0.2s;
+  }
+  .screening .project-reel :is(video, img) {
+    animation: detail-cut 7s infinite;
+  }
+  .screening .endcard {
+    animation: result-cut 7s infinite;
+  }
+  .screening .weather b {
+    animation: prediction 7s both infinite;
+  }
+  .screening .results b {
+    animation: measure-run 7s both infinite;
+  }
+  .print:has(.screening) > span {
+    animation: type-set 0.35s steps(2);
+  }
+  @keyframes type-set {
+    30% {
+      transform: translate(1px, -2px) skewX(-4deg);
+    }
+    65% {
+      transform: translate(-1px, 1px);
+    }
+  }
+  @keyframes detail-cut {
+    0%,
+    24%,
+    95%,
+    100% {
+      transform: none;
+    }
+    48%,
+    72% {
+      transform: scale(1.08);
+    }
+  }
+  @keyframes result-cut {
+    0%,
+    70%,
+    100% {
+      opacity: 0;
+      clip-path: inset(100% 0 0);
+    }
+    76%,
+    94% {
+      opacity: 1;
+      clip-path: inset(0);
+    }
+  }
+  @keyframes prediction {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    3%,
+    68% {
+      opacity: 1;
+    }
+    72% {
+      opacity: 0;
+    }
+  }
+  @keyframes measure-run {
+    0%,
+    6% {
+      transform: scaleX(0);
+    }
+    28%,
+    96% {
+      transform: none;
+    }
+  }
+}
+@media (max-width: 759px) {
+  .world .artifacts .folio {
+    gap: clamp(68px, 24vw, 130px);
+    padding: 12vw 2vw 0;
+  }
+  .world .folio .print:nth-child(odd) {
+    width: 74%;
+  }
+  .world .folio .print:nth-child(even) {
+    width: 94%;
+    align-self: flex-end;
+  }
+  .world .print small .metric {
+    display: block;
+  }
+  .folio .project-reel :is(img, video) {
+    animation: none;
+  }
+}
