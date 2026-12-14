@@ -24,6 +24,8 @@ function page(storage = new Map()) {
     },
   };
   const control = {
+    textContent: "Projects",
+    getAttribute: () => null,
     closest() {
       return control;
     },
@@ -34,6 +36,7 @@ function page(storage = new Map()) {
       return false;
     },
   };
+  const lengths = [];
   const param = {
     setValueAtTime() {},
     linearRampToValueAtTime() {},
@@ -52,6 +55,7 @@ function page(storage = new Map()) {
           events.push("start");
         },
         stop(t) {
+          lengths.push(t);
           assert(t > 0 && t < 0.25);
         },
       };
@@ -72,7 +76,7 @@ function page(storage = new Map()) {
       setItem: (k, v) => storage.set(k, v),
     },
   });
-  return { toggle, control, attrs, events, handlers };
+  return { toggle, control, attrs, events, handlers, lengths };
 }
 
 test("sound waits for interaction, throttles hover and persists mute across documents", () => {
@@ -96,4 +100,17 @@ test("sound waits for interaction, throttles hover and persists mute across docu
   lab.handlers.click({ target: lab.toggle });
   assert.equal(lab.attrs["aria-pressed"], "true");
   assert.equal(lab.events.length, 1);
+});
+
+test("icon buttons and Escape play the same close cue", () => {
+  const { handlers, control, lengths } = page();
+  control.textContent = "×";
+  control.getAttribute = () => "Close projects";
+  handlers.click({ target: control });
+  handlers.keydown({ key: "Escape" });
+  assert.equal(lengths.length, 2);
+  assert.equal(lengths[0], lengths[1]);
+  control.getAttribute = () => "Browse all projects";
+  handlers.click({ target: control });
+  assert.ok(lengths[2] > lengths[0]);
 });
