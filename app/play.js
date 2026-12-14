@@ -74,22 +74,22 @@ export function mount(root) {
   root.innerHTML = `<style>
     .lab{color:var(--paper);border-block:1px solid var(--line);padding:30px 0;font-family:inherit;text-align:left}
     .lab *{box-sizing:border-box}
-    .lab label,.lab small{font:500 12px/1.45 var(--mono);letter-spacing:.025em;color:#F4F3EE}
+    .lab label,.lab small{font:500 12px/1.45 var(--mono);letter-spacing:.025em;color:var(--paper)}
     .lab form{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
     .lab input,.lab button{font:inherit;border-radius:0}
-    .lab input{min-width:0;flex:1 1 180px;background:#0D1117;border:1px solid #777;color:#F4F3EE;padding:10px 12px}
+    .lab input{min-width:0;flex:1 1 180px;background:#fff;border:1px solid #777;color:var(--paper);padding:10px 12px}
     .lab button{min-height:40px;cursor:pointer}
-    .lab form button{color:#050507;background:var(--hot);border:0;padding:8px 18px;font-weight:650}
+    .lab form button{color:white;background:var(--paper);border:0;padding:8px 18px;font-weight:650}
     .lab .choices{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px}
-    .lab .choices button{background:transparent;color:#F4F3EE;border:0;padding:3px 0;font-size:13px;text-decoration:underline;text-underline-offset:4px}
+    .lab .choices button{background:transparent;color:var(--paper);border:0;padding:3px 0;font-size:13px;text-decoration:underline;text-underline-offset:4px}
     .lab :focus-visible{outline:2px solid var(--hot);outline-offset:3px}
     .lab .matches{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
     .lab .result{padding:12px 0;border-bottom:1px solid var(--line)}
     .lab .result .passage-head{position:static;display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:none;padding:0}
-    .lab a{font:600 15px/1.4 var(--mono);color:#F4F3EE;text-decoration:underline;text-underline-offset:4px}
-    .lab p{margin:7px 0 0;color:#F4F3EE;font-family:inherit;font-size:15px;line-height:1.6}
+    .lab a{font:600 15px/1.4 var(--mono);color:var(--paper);text-decoration:underline;text-underline-offset:4px}
+    .lab p{margin:7px 0 0;color:var(--paper);font-family:inherit;font-size:15px;line-height:1.6}
     .lab mark{background:transparent;color:var(--hot);font-weight:650}
-    .lab details{padding-top:12px;color:#8B949E;font-size:13px}.lab summary{cursor:pointer}
+    .lab details{padding-top:12px;color:#62625e;font-size:13px}.lab summary{cursor:pointer}
   </style>
   <label>Search six Express 5 API notes</label>
   <form><input type="search" aria-label="Search six Express 5 API notes" maxlength="240" autocomplete="off"><button>Search</button></form>

@@ -7,16 +7,16 @@ button[data-sound] {
   height: 34px;
   min-height: 34px;
   padding: 0;
-  color: #f4f3ee;
-  background: #050507;
-  border: 1px solid #ffffff30;
+  color: #171715;
+  background: transparent;
+  border: 1px solid #14141423;
   cursor: pointer;
 }
 button[data-sound][hidden] {
   display: none;
 }
 button[data-sound]:is(:hover, :focus-visible) {
-  background: #2536f6;
+  color: #2536f6; background: #eeeef8;
 }
 button[data-sound] svg {
   width: 16px;

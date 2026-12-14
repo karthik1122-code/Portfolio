@@ -1,7 +1,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 // Scroll position is native. GSAP only animates content inside the document.
-export function choreograph(root, signals, active, go, reduced) {
+export function choreograph(root, active, go, reduced) {
   gsap.registerPlugin(ScrollTrigger);
   const panels = Array.from(root.querySelectorAll(".chapter"));
   let previous = -1;
@@ -151,18 +151,6 @@ export function choreograph(root, signals, active, go, reduced) {
       },
     });
     orbit
-      .to(signals.current, {
-        angle: 0.48,
-        depth: 0.4,
-        distance: 4.45,
-        duration: 0.44,
-      })
-      .to(signals.current, {
-        angle: 1.38,
-        depth: 0.88,
-        distance: 6.1,
-        duration: 0.56,
-      })
       .to(".signal h1 .mask:first-child", { xPercent: -12, duration: 0.8 }, 0)
       .to(".signal h1 .mask:last-child", { xPercent: 9, duration: 0.8 }, 0)
       .to(".signal h1", { yPercent: -12, opacity: 0, duration: 0.48 }, 0.22);
@@ -229,7 +217,7 @@ export function choreograph(root, signals, active, go, reduced) {
       pipeline.fromTo(
         node,
         { y: 6 },
-        { y: 0, color: "#8398ff", duration: 0.07 },
+        { y: 0, color: "#2536f6", duration: 0.07 },
         i * 0.105,
       );
     });
@@ -240,39 +228,5 @@ export function choreograph(root, signals, active, go, reduced) {
     go.current = null;
     window.removeEventListener("scroll", current);
     window.removeEventListener("resize", current);
-  };
-}
-export function cursorMotion(input, quiet) {
-  if (quiet) return;
-  const s = input.current;
-  let prev;
-  function move(e) {
-    const { clientX: px, clientY: py, timeStamp: t } = e;
-    const k = 3.9 / Math.min(innerWidth, innerHeight);
-    s.position.set((px - innerWidth * 0.5) * k, (innerHeight * 0.5 - py) * k);
-    if (prev)
-      s.speed = Math.max(
-        s.speed,
-        Math.min(
-          1,
-          (0.7 * Math.hypot(px - prev.x, py - prev.y)) /
-            Math.max(5, t - prev.t),
-        ),
-      );
-    prev = { x: px, y: py, t };
-  }
-  function reset() {
-    prev = null;
-    s.position.set(0, 0);
-    s.speed = 0;
-  }
-  window.addEventListener("pointermove", move, { passive: true });
-  document.documentElement.addEventListener("pointerleave", reset);
-
-  return () => {
-    window.removeEventListener("pointermove", move);
-    document.documentElement.removeEventListener("pointerleave", reset);
-
-    reset();
   };
 }

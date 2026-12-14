@@ -1,16 +1,16 @@
 :root {
   --signal: #2536f6;
-  --muted: #8b949e;
-  --surface: #161b22;
-  --base: #0d1117;
+  --muted: #646460;
+  --surface: #f0efe9;
+  --base: #fdfcf8;
   --online: #3fb950;
-  --hot: #ffffff;
-  --paper: #f4f3ee;
-  --line: rgba(244, 243, 238, 0.08);
+  --hot: #2536f6;
+  --paper: #10100f;
+  --line: rgba(0,0,0,.12);
   --mono: "JetBrains Mono Variable", monospace;
   --edge: 3.3vw;
-  color-scheme: dark;
-  background: #050507;
+  color-scheme: light;
+  background: #fdfcf8;
   color: var(--paper);
   font:
     400 16px/1.45 "Archivo Variable",
@@ -70,7 +70,7 @@ em,
   opacity: 0.15;
 }
 .loader {
-  background: #050507;
+  background: #fdfcf8;
   z-index: 99;
   display: flex;
   align-items: flex-end;
@@ -114,7 +114,7 @@ small,
   align-items: center;
   justify-content: space-between;
   font-size: 10px;
-  color: #f4f3ee;
+  color: #10100f;
   pointer-events: none;
 }
 .edge button {
@@ -263,7 +263,7 @@ small i {
 }
 .manifesto p {
   margin-top: 3svh;
-  color: #f4f3ee;
+  color: #10100f;
   max-width: 54ch;
   font-size: clamp(14px, 1.15vw, 2.4svh);
 }
@@ -321,18 +321,18 @@ dialog {
   height: 93dvh;
   overscroll-behavior: contain;
   border: 1px solid var(--line);
-  background: #0d1117;
+  background: #fdfcf8;
   padding: 32px 5vw 70px;
   color: inherit;
 }
 dialog::backdrop {
-  background: #050507de;
+  background: #fdfcf8c9;
 }
 .close {
   position: sticky;
   top: 0;
   display: block;
-  background: #0d1117;
+  background: #fdfcf8;
   padding: 12px;
   margin: 0 0 22px auto;
 }
@@ -501,35 +501,6 @@ summary {
   }
 }
 
-@media (min-width: 760px) {
-  .signal {
-    background:
-      linear-gradient(90deg, #050507bb 24%, #05050794 47%, transparent 61%),
-      linear-gradient(0deg, #050507db 10%, transparent 34%);
-  }
-  .architecture {
-    background: linear-gradient(
-      90deg,
-      transparent 19%,
-      #050507c9 49%,
-      #050507e8
-    );
-  }
-  .artifacts {
-    background: linear-gradient(90deg, #050507df 42%, transparent 56%);
-  }
-}
-@media (max-width: 759px) {
-  .signal {
-    background: linear-gradient(
-      0deg,
-      #050507e0 15%,
-      transparent 39%,
-      transparent 54%,
-      #050507a8 68%
-    );
-  }
-}
 @media (max-width: 950px) {
   .artifact small:nth-of-type(2) {
     display: none;
@@ -582,7 +553,7 @@ h2 em {
 .intro small,
 .manifesto small,
 .research > small {
-  color: #f4f3ee;
+  color: #10100f;
 }
 .cursor {
   border: none;
@@ -603,7 +574,7 @@ h2 em {
   top: 100%;
   left: 100%;
   font: 500 8px var(--mono);
-  color: #f4f3ee;
+  color: #10100f;
   text-transform: uppercase;
 }
 .orbit {
@@ -677,14 +648,14 @@ h2 em {
   font-size: clamp(14px, 1.18vw, 20px);
   line-height: 1.35;
   margin: 1svh 0;
-  color: #f4f3ee;
+  color: #10100f;
   max-width: 46ch;
 }
 .experiment .links {
   margin: 0;
 }
 .directory {
-  background: #050507;
+  background: #fdfcf8;
   width: 100%;
   max-width: 100%;
   height: 100dvh;
@@ -695,7 +666,7 @@ h2 em {
 }
 .dirhead {
   justify-content: space-between;
-  color: #f4f3ee;
+  color: #10100f;
 }
 .dirhead button {
   padding: 10px;
@@ -730,11 +701,6 @@ h2 em {
 .loader,
 .entry {
   font-variant-numeric: tabular-nums;
-}
-@media (min-width: 760px) {
-  .experiments {
-    background: linear-gradient(90deg, transparent 18%, #050507de 51%);
-  }
 }
 @media (max-width: 1000px) {
   .coords {
@@ -1444,7 +1410,7 @@ html:has(.space[data-static="true"]) * {
   letter-spacing: -0.045em;
 }
 .record p {
-  color: #bbc2ca;
+  color: #52524f;
   max-width: 52ch;
   line-height: 1.5;
 }
@@ -1467,7 +1433,7 @@ html:has(.space[data-static="true"]) * {
   letter-spacing: -0.04em;
 }
 .finding p {
-  color: #c3cad3;
+  color: #52524f;
   font-size: 15px;
 }
 .replay {
@@ -1763,7 +1729,7 @@ html:has(.space[data-static="true"]) * {
   background: var(--base);
 }
 .skills {
-  background: #050507;
+  background: #fdfcf8;
 }
 .sheet {
   width: 100%;
@@ -1817,7 +1783,7 @@ html:has(.space[data-static="true"]) * {
   line-height: 1.1;
 }
 .skill-line span {
-  color: #bbc2ca;
+  color: #52524f;
   font-size: clamp(13px, 1.25vw, 22px);
 }
 .skill-line small {
@@ -1967,7 +1933,7 @@ body {
 }
 .world .history,
 .world .skills {
-  background: #0d1117;
+  background: #fdfcf8;
 }
 .world .sheet,
 .world .research {
@@ -2000,7 +1966,7 @@ body {
 .world .manifesto .answer {
   grid-area: 2/2;
   margin: 20px 0;
-  color: #bbc2ca;
+  color: #52524f;
   font-size: clamp(16px, 1.28vw, 24px);
 }
 .world .manifesto .links {
@@ -2025,7 +1991,7 @@ body {
   font-size: clamp(27px, 2.6vw, 58px);
 }
 .world .experiment p {
-  color: #bbc2ca;
+  color: #52524f;
   max-width: 42ch;
 }
 .world .sheet-head {
@@ -2155,7 +2121,7 @@ body {
   margin-bottom: 1.7vw;
 }
 .world .sheet-head p {
-  color: #bbc2ca;
+  color: #52524f;
 }
 .world .artifact span {
   font-weight: 450;
@@ -2210,16 +2176,16 @@ body {
 
 /* Ink on paper for the reading sequence, cobalt at the close. */
 .world :is(.architecture, .experiments, .history, .skills) {
-  --paper: #f4f3ee;
-  --muted: #aeb8c5;
-  --base: #050507;
+  --paper: #10100f;
+  --muted: #646460;
+  --base: #fdfcf8;
   --hot: #2536f6;
-  --line: #ffffff26;
+  --line: #10100f21;
   color: var(--paper);
   background: #f4f3ee;
   border-block-start: 1px solid var(--line);
   border-bottom: none;
-  color-scheme: dark;
+  color-scheme: light;
 }
 .world :is(.history, .skills) {
   background: #dce6ec;
@@ -2236,7 +2202,7 @@ body {
     .experiment p,
     .experiment .links a
   ) {
-  color: #b5bfcc;
+  color: #52524f;
   opacity: 1;
 }
 .world
@@ -2248,21 +2214,21 @@ body {
     .manifesto .links button,
     .research .links a:first-child
   ) {
-  color: #f4f3ee;
+  color: #10100f;
 }
 .world .experiment em {
-  color: #91a1ff;
+  color: #2536f6;
 }
 .world .trace svg {
   filter: none;
 }
 .world .research .links a {
-  color: #91a1ff;
+  color: #2536f6;
   text-underline-offset: 4px;
 }
 .world .replay select {
-  background: #161b22;
-  color: #f4f3ee;
+  background: #f3f2ee;
+  color: #10100f;
   padding: 11px;
 }
 .world .replay button {
@@ -2289,7 +2255,7 @@ body {
 }
 .meter {
   height: 9px;
-  background: #ffffff24;
+  background: #10100f18;
 }
 .meter i {
   display: block;
@@ -2298,7 +2264,7 @@ body {
   transform-origin: left;
 }
 .scores li + li i {
-  background: #b5bfcc;
+  background: #52524f;
 }
 @media (prefers-reduced-motion: no-preference) {
   .meter i {
@@ -2319,13 +2285,13 @@ body {
 
 .signal h1 .mask { perspective: 900px }
 .reel { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 16px; font: 15px/1.45 system-ui; overflow-wrap: anywhere }
-.reel label, .reel strong { font: 12px/1.45 monospace; color: #b5bfcc }
+.reel label, .reel strong { font: 12px/1.45 monospace; color: #52524f }
 .tracks { position: relative; padding: 9px 0; }
 .tracks div { display:flex; gap: 2px; margin: 3px 0 }
-.tracks i { flex:1; background:#ffffff30; height: 12px }
+.tracks i { flex:1; background:#10100f24; height: 12px }
 .tracks i[data-hit=true] { background:#2536f6 }
-.tracks div+div i[data-hit=true] { background:#b5bfcc }
-.tracks i[data-current=true] { outline: 2px solid #f4f3ee; outline-offset: 1px }
+.tracks div+div i[data-hit=true] { background:#52524f }
+.tracks i[data-current=true] { outline: 2px solid #10100f; outline-offset: 1px }
 .tracks input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize }
 .tracks:focus-within { outline:2px solid #2536f6 }
 .reel h4 { font: 500 clamp(20px,1.65vw,32px)/1.12 system-ui; letter-spacing:-.035em; margin:20px 0 10px }

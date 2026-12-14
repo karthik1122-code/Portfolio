@@ -83,7 +83,7 @@ export default function Trail() {
               y={Math.floor(game.food / 16)}
               width="1"
               height="1"
-              fill="white"
+              fill="#141412"
             />
           )}
         </svg>

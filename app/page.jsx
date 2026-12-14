@@ -1,10 +1,8 @@
 "use client";
-import { Component, useEffect, useLayoutEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
-import { Vector2 } from "three";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
-import { choreograph, cursorMotion } from "./motion";
+import { choreograph } from "./motion";
 import { projects } from "./projects";
 import Trail from "./Trail";
 import { Navigation, Clock } from "./Atlas";
@@ -14,7 +12,6 @@ import { Experience, Replay } from "./FieldNotes";
 import { Directory, LabLinks } from "./Console";
 import { mount } from "./play";
 
-const Engine = dynamic(() => import("./stage/Engine"), { ssr: false });
 const sections = [
   "origin",
   "work",
@@ -25,21 +22,6 @@ const sections = [
   "contact",
 ];
 const email = "upparikarthik505@gmail.com";
-
-class Boundary extends Component {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-
-  render() {
-    return this.state.failed ? (
-      <div className="fallback" />
-    ) : (
-      this.props.children
-    );
-  }
-}
 
 function Playground({ close }) {
   const modal = useRef(null),
@@ -71,15 +53,6 @@ function Playground({ close }) {
 }
 
 export default function Home() {
-  const input = useRef({
-    position: new Vector2(),
-    speed: 0,
-    trace: 0,
-    depth: 0,
-    angle: 0,
-    distance: 5.3,
-    shift: 0,
-  });
   const world = useRef(null),
     go = useRef(null);
   const [index, setIndex] = useState(0),
@@ -87,20 +60,15 @@ export default function Home() {
   const [reduced, setReduced] = useState(null);
   const quiet = reduced !== false;
   const loaded = reduced !== null;
-  const [copied, setCopied] = useState("Copy email"),
-    [hidden, setHidden] = useState(false);
+  const [copied, setCopied] = useState("Copy email");
 
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const change = () => setReduced(media.matches);
-    const visibility = () => setHidden(document.hidden);
     change();
-    visibility();
     media.addEventListener("change", change);
-    document.addEventListener("visibilitychange", visibility);
     return () => {
       media.removeEventListener("change", change);
-      document.removeEventListener("visibilitychange", visibility);
     };
   }, []);
   useEffect(() => {
@@ -112,7 +80,7 @@ export default function Home() {
     if (quiet) return;
     const ctx = gsap.context(() => {
       gsap
-        .timeline({ delay: 2.05, defaults: { ease: "power3.out" } })
+        .timeline({ delay: 1.22, defaults: { ease: "power3.out" } })
         .from(".matrix h1 b", { yPercent: 110, duration: 0.8, stagger: 0.1 })
         .from(".matrix .lead p", { yPercent: 105, duration: 0.8 }, 0.32)
         .from(
@@ -130,28 +98,14 @@ export default function Home() {
           ".stamp .reel-number",
           { yPercent: -90, stagger: 0.16, duration: 1.25 },
           0.2,
-        )
-        .from(
-          ".space",
-          {
-            clipPath: "inset(48% 0 48% 0)",
-            scale: 1.12,
-            duration: 1.26,
-            clearProps: "clipPath,transform",
-          },
-          0,
         );
     });
     return () => ctx.revert();
   }, [quiet]);
   useLayoutEffect(() => {
     if (reduced === null) return;
-    return choreograph(world.current, input, setIndex, go, quiet);
+    return choreograph(world.current, setIndex, go, quiet);
   }, [reduced]);
-  useEffect(
-    () => cursorMotion(input, quiet || opened !== null),
-    [quiet, opened],
-  );
   useEffect(() => {
     if (!loaded) return;
     const hash = () => {
@@ -248,13 +202,13 @@ export default function Home() {
   }
   return (
     <>
-      <Navigation index={index} go={go} directory={() => setOpened("index")} />
+      <Navigation index={index} go={go} />
       <div aria-hidden="true" className="curtain">
         <small>Hold tight</small>
         <small>Hi there!</small>
         <span>
           K<i>ar</i>thik
-          <br />U<i>pp</i>ari ✳ 〈/〉
+          <br />U<i>pp</i>ar<i>i</i> ✳ 〈/〉
         </span>
       </div>
       <main ref={world} className="world">
@@ -277,12 +231,13 @@ export default function Home() {
             <h1 aria-label="Karthik Uppari">
               <span className="mask">
                 <b>
-                  K<i>ar</i>th<i>i</i>k
+                  K<i>ar</i>th<i>ik</i>
                 </b>
               </span>{" "}
               <span className="mask">
                 <b>
-                  U<i>pp</i>ari<em>.</em>
+                  U<i>pp</i>ar<i>i</i>
+                  <em>.</em>
                 </b>
               </span>
             </h1>
@@ -371,20 +326,6 @@ export default function Home() {
             >
               <Dial />
             </button>
-            <div
-              className="space"
-              data-static={!!quiet}
-              data-view={0}
-              aria-hidden="true"
-            >
-              <Boundary>
-                <Engine
-                  particles
-                  input={input}
-                  still={quiet || hidden || opened !== null || index !== 0}
-                />
-              </Boundary>
-            </div>
           </div>
         </div>
         <div className="chapter artifacts">
@@ -483,12 +424,13 @@ export default function Home() {
           <div className="signature" aria-hidden="true">
             {["outline", "ink"].map((layer) => (
               <span className={layer} key={layer}>
-                K<i>ar</i>th<i>i</i>k U<i>pp</i>ari.
+                K<i>ar</i>th<i>ik</i> U<i>pp</i>ar<i>i</i>.
               </span>
             ))}
           </div>
           <div className="links footerlinks">
             <Clock />
+            <button onClick={() => setOpened("index")}>Project index ↗</button>
             <a href="https://github.com/karthik1122-code">GitHub ↗</a>
             <a href="https://linkedin.com/in/karthik-uppari-4005a7373">
               LinkedIn ↗

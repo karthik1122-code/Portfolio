@@ -27,7 +27,7 @@
   max-width: none;
   grid-template: repeat(5, minmax(108px, 1fr)) / repeat(8, minmax(0, 1fr));
   min-height: calc(100svh - 86px - 5.6vw);
-  background-color: #050507;
+  background-color: #fdfcf8;
   background-image:
     linear-gradient(to right, #f4f3ee1a 1px, transparent 1px),
     linear-gradient(to bottom, #f4f3ee1a 1px, transparent 1px);
@@ -43,7 +43,7 @@
   font:
     500 13vw/0.98 "Archivo Variable",
     sans-serif;
-  color: #f4f3ee;
+  color: var(--paper);
   letter-spacing: -0.085em;
   gap: 0.18em;
   padding-left: 1.3vw;
@@ -73,7 +73,7 @@
   align-self: center;
   padding-left: 1.5vw;
   margin: 0;
-  color: #f4f3ee;
+  color: var(--paper);
 }
 .world .matrix .space {
   position: relative;
@@ -118,7 +118,7 @@
 }
 .matrix .labcell {
   grid-area: 1/8;
-  background: #f4f3ee;
+  background: var(--base);
   color: #2536f6;
 }
 .dial {
@@ -132,7 +132,7 @@
 }
 .matrix .jump:is(:hover, :focus-visible) {
   color: #2536f6;
-  background: #f4f3ee;
+  background: var(--base);
 }
 .folio {
   display: grid;
@@ -161,7 +161,7 @@
 .print .plate {
   display: block;
   grid-column: 1/-1;
-  background: #0d1117;
+  background: #f1f0ea;
   margin-bottom: 1vw;
   overflow: hidden;
 }
@@ -549,14 +549,14 @@
 }
 .signature .outline {
   color: transparent;
-  -webkit-text-stroke: 1px #f4f3ee80;
+  -webkit-text-stroke: 1px #17171529;
 }
 
 /* Six square columns shared by the cover, lab and colophon. */
 :root {
   --serif: "Instrument Serif", Georgia, serif;
   --gutter: clamp(16px, 2.5vw, 52px);
-  --rule: #f4f3ee24;
+  --rule: #15151412;
   --mesh:
     linear-gradient(90deg, var(--rule) 1px, transparent 1px),
     linear-gradient(var(--rule) 1px, transparent 1px);
@@ -569,7 +569,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(#050507 8%, #050507ee 48%, transparent);
+  background: linear-gradient(var(--base) 15%, #fdfcf8e8 55%, transparent);
 }
 .mast div {
   display: flex;
@@ -577,21 +577,21 @@
 }
 .mast button {
   min-height: 44px;
-  color: #bebfc8;
+  color: #555550;
   white-space: pre;
   display: flex;
   align-items: baseline;
   padding-block: 6px;
 }
 .mast button:is(:hover, [aria-current]) {
-  color: white;
+  color: var(--paper);
 }
 .mast sup {
   font: 10px var(--mono);
   margin-right: 4px;
 }
 .mast [aria-current] sup {
-  color: #849aff;
+  color: #171715;
 }
 .mast span {
   display: flex;
@@ -608,20 +608,9 @@
   position: absolute;
   left: 0;
   top: 100%;
-  color: #8c9fff;
+  color: #2536f6;
 }
-.mast .lookupKey {
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  min-height: 38px;
-  border: 1px solid var(--rule);
-  font: 19px Anton;
-  background: #050507;
-}
-.mast .lookupKey:hover {
-  background: var(--signal);
-}
+
 .curtain {
   display: none;
 }
@@ -721,7 +710,7 @@
   align-self: stretch;
   background: var(--mesh);
   background-size: 50% 50%;
-  color: #9fa8ba;
+  color: #aaa9a4;
   font: 3vw var(--mono);
 }
 .matrix .stamp {
@@ -729,7 +718,7 @@
 }
 .cross {
   font: 2vw var(--mono);
-  color: #7e8ccd;
+  color: #afaea9;
 }
 .c1 {
   grid-area: 1/4;
@@ -743,7 +732,7 @@
 .matrix .jump {
   grid-area: 3/6;
   background: transparent;
-  color: #526aff;
+  color: #10100f;
 }
 .matrix .gitcell {
   grid-area: 1/2;
@@ -752,7 +741,7 @@
 .matrix .labcell {
   grid-area: 1/1;
   background: none;
-  color: #536cff;
+  color: var(--signal);
 }
 .matrix .dial {
   width: 40%;
@@ -770,7 +759,7 @@
   grid-area: 4/3;
 }
 .world .chapter:is(.artifacts, .architecture, .experiments, .history, .skills) {
-  background: #050507;
+  background: #fdfcf8;
   color: var(--paper);
   --line: var(--rule);
   border-color: var(--rule);
@@ -806,10 +795,10 @@
 }
 .print small,
 .more small {
-  color: #aab2c0;
+  color: #646460;
 }
 .print em {
-  color: #758aff;
+  color: #2536f6;
 }
 .print:is(:hover, :focus-visible) span {
   font-style: italic;
@@ -841,7 +830,7 @@
   width: 100%;
 }
 .sample {
-  background: var(--signal);
+  background: #efeee9;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -849,7 +838,7 @@
   font-size: 0.55em;
 }
 .bars {
-  background: #0d1117;
+  background: #f1f0ea;
   padding-inline: 10%;
   gap: 2px;
 }
@@ -877,7 +866,7 @@
 }
 .bio i,
 .phrase i {
-  color: #8596ff;
+  color: #191917;
 }
 .world
   :is(.record strong, .skill-line strong, .experiment > a, .comparison h3) {
@@ -885,7 +874,7 @@
   letter-spacing: -0.02em;
 }
 .world .skill-line:hover {
-  background: #2536f63b;
+  background: #16161408;
 }
 .collection,
 .world .signature,
@@ -909,7 +898,7 @@
 }
 .journey {
   margin: 0 calc(-1 * var(--gutter)) 8vw;
-  background: #0d1117;
+  background: #f1f0ea;
 }
 .discipline {
   display: grid;
@@ -933,7 +922,7 @@
 .tiles span {
   display: grid;
   place-items: center;
-  background: #2536f6;
+  background: #fff;
   text-transform: uppercase;
   font: clamp(10px, 1.25vw, 24px) var(--mono);
 }
@@ -988,12 +977,13 @@
     left: 10vw;
     width: 7vw;
     height: 7vw;
-    background: var(--signal);
+    background: #fff;
+    color: var(--signal);
     font: 6vw/1 var(--serif);
   }
 }
 .world .terminal {
-  background: #050507;
+  background: #fdfcf8;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2vw;
@@ -1020,7 +1010,7 @@
   font: italic clamp(22px, 3vw, 62px) var(--serif);
 }
 .world .terminal .address button {
-  color: #050507;
+  color: #fdfcf8;
 }
 .world .terminal :is(.signature, .footerlinks) {
   grid-column: 1/-1;
@@ -1041,7 +1031,7 @@
   .mast {
     inset: auto var(--gutter) max(10px, env(safe-area-inset-bottom));
     height: 56px;
-    background: #050507f5;
+    background: #fdfcf8f5;
     border: 1px solid var(--rule);
   }
   .mast div {
@@ -1057,12 +1047,10 @@
   .mast sup {
     display: none;
   }
-  .mast .lookupKey {
-    margin: 6px;
-  }
+
   .mast [aria-current] {
     text-decoration: underline;
-    text-decoration-color: #8596ff;
+    text-decoration-color: #191917;
     text-underline-offset: 5px;
   }
   .world .signal {
@@ -1193,7 +1181,7 @@
   display: block;
 }
 .mast button[aria-current] span {
-  border-bottom: 2px solid #536cff;
+  border-bottom: 2px solid #74746e;
 }
 .mast button[aria-current] {
   text-decoration: none;
@@ -1208,7 +1196,7 @@
   padding-top: clamp(88px, 10vw, 180px);
 }
 .world .chapter .print:hover {
-  color: #95a5ff;
+  color: #2536f6;
 }
 @media (min-width: 760px) {
   .world .chapter.artifacts {
@@ -1232,7 +1220,7 @@
   grid-area: 1/1;
   font: clamp(12px, 1.6vw, 24px) var(--mono);
   text-transform: uppercase;
-  color: #bbc5d5;
+  color: #767671;
 }
 .matrix .snake:hover {
   background: var(--signal);
@@ -1250,11 +1238,11 @@
   border: 1px solid var(--rule);
   padding: 16px;
   color: white;
-  background: #050507;
+  background: #fdfcf8;
   font: 14px var(--mono);
 }
 .trail::backdrop {
-  background: #050507dd;
+  background: #fdfcf8dd;
 }
 .trail div {
   display: flex;
@@ -1267,7 +1255,7 @@
 }
 .trail svg {
   width: 100%;
-  background: var(--mesh) #0d1117;
+  background: var(--mesh) #f1f0ea;
   background-size: 6.25% 6.25%;
 }
 .trail > button {
@@ -1287,9 +1275,7 @@
 .mast {
   gap: 16px;
 }
-.mast .lookupKey {
-  margin-left: auto;
-}
+
 .mast [aria-current] span {
   border-bottom: 0 !important;
 }
@@ -1304,7 +1290,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #7486ff;
+  background: #171715;
 }
 .mast button[data-sound] {
   display: grid;
@@ -1320,7 +1306,7 @@
   min-width: 0;
 }
 .world .matrix .gitcell {
-  color: #7187ff;
+  color: #181816;
 }
 .matrix .dial {
   width: 45%;
@@ -1336,8 +1322,8 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .curtain {
-    background: #050507;
-    animation: lift 0.72s 2.04s cubic-bezier(0.77, 0, 0.18, 1) forwards;
+    background: #fdfcf8;
+    animation: lift 0.72s 1.2s cubic-bezier(0.77, 0, 0.18, 1) forwards;
   }
   .curtain::after {
     content: "";
@@ -1345,23 +1331,23 @@
     bottom: 0;
     left: 0;
     height: 3px;
-    background: #f4f3ee;
+    background: var(--signal);
     width: 100%;
     transform-origin: left;
-    animation: progressLine 2.04s cubic-bezier(0.33, 0.08, 0.1, 1) both;
+    animation: progressLine 1.2s cubic-bezier(0.33, 0.08, 0.1, 1) both;
   }
   .curtain span {
     font-size: clamp(45px, 4.5vw, 74px);
-    animation: introType 1.95s 0.14s both;
+    animation: introType 1.13s 0.07s both;
     letter-spacing: -0.025em;
   }
   .curtain small {
     position: absolute;
     bottom: 10%;
-    animation: salute 0.95s both;
+    animation: salute 0.6s both;
   }
   .curtain small + small {
-    animation-delay: 0.96s;
+    animation-delay: 0.6s;
   }
   @keyframes progressLine {
     from {
@@ -1464,9 +1450,7 @@
     gap: 0;
     padding-right: 8px;
   }
-  .mast .lookupKey {
-    display: none;
-  }
+
   .mast div {
     gap: 25px;
     padding-inline: 20px;
@@ -1504,7 +1488,7 @@
   position: fixed;
   inset: 0;
   z-index: 5;
-  background: var(--signal);
+  background: #eeede7;
   pointer-events: none;
   clip-path: inset(0 0 100% 0);
 }
@@ -1518,16 +1502,16 @@
   max-height: calc(100dvh - 90px);
   background: none;
   border: 0;
-  color: #f4f3ee;
+  color: var(--paper);
   text-align: center;
 }
 .projectPicker::backdrop {
-  background: #05050799;
+  background: #fdfcf899;
   backdrop-filter: blur(14px);
 }
 .projectPicker section {
   border: 1px solid var(--rule);
-  background: #050507ef;
+  background: #fdfcf8ef;
   padding: 8px 0;
 }
 .projectPicker section > * {
@@ -1548,7 +1532,7 @@
   width: 34px;
   height: 34px;
   font: 24px/1 var(--mono);
-  background: #050507;
+  background: #fdfcf8;
   border: 1px solid var(--rule);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1652,12 +1636,374 @@
     font-weight: 400;
   }
 }
-@media(max-width:759px) {
-  .world .artifacts {padding-top:74px}
-  .print {row-gap:10px}
-  .print .plate {margin-bottom:9px}
-  .projectPicker::backdrop {clip-path:inset(0 0 calc(66px + env(safe-area-inset-bottom)) 0)}
+@media (max-width: 759px) {
+  .world .artifacts {
+    padding-top: 74px;
+  }
+  .print {
+    row-gap: 10px;
+  }
+  .print .plate {
+    margin-bottom: 9px;
+  }
+  .projectPicker::backdrop {
+    clip-path: inset(0 0 calc(66px + env(safe-area-inset-bottom)) 0);
+  }
 }
-@media(min-width:760px) {
-  .world .matrix .lead p {text-wrap:balance}
+@media (min-width: 760px) {
+  .world .matrix .lead p {
+    text-wrap: balance;
+  }
+}
+
+/* Light editorial layout. The cobalt accent marks interactive details. */
+:root {
+  --gutter: clamp(16px, 2.5vw, 48px);
+  font-weight: 400;
+}
+body,
+.world {
+  background: var(--base);
+  color: var(--paper);
+}
+.world .chapter:is(.artifacts, .architecture, .experiments, .history, .skills) {
+  background: var(--base);
+  color: var(--paper);
+  border: none;
+  --line: #1818161c;
+}
+.mast {
+  font-weight: 400;
+}
+.mast button {
+  font-weight: 400;
+}
+.mast span,
+.mast span i {
+  font-weight: 400;
+  -webkit-text-stroke: 0;
+}
+.mast div {
+  gap: clamp(22px, 2.9vw, 52px);
+}
+.mast button[data-sound] {
+  color: var(--paper);
+}
+.world .matrix h1,
+.world .signature {
+  color: #090908;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+.world .matrix h1 .mask b,
+.world .matrix h1 .mask b i,
+.world .signature i {
+  font-weight: 400;
+  -webkit-text-stroke: 0;
+}
+.world .matrix .lead p {
+  color: var(--paper);
+  font-weight: 400;
+  font-size: clamp(15px, 1.25vw, 21px);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+.world .matrix small {
+  font-weight: 400;
+  color: #42423f;
+}
+.world
+  .matrix
+  :is(.gitcell, .mailcell, .jump, .labcell, .network, .snake):is(
+    :hover,
+    :focus-visible
+  ) {
+  color: var(--signal);
+  background: #efeee8;
+}
+.matrix .network b {
+  color: white;
+  background: var(--signal);
+  border: 2px solid #181816;
+  font-weight: 500;
+}
+.world .matrix .snake {
+  font-size: clamp(13px, 1.35vw, 22px);
+}
+.world .matrix .stamp {
+  font-weight: 400;
+}
+.world .matrix .cross {
+  font-weight: 300;
+}
+.world .chapter.artifacts {
+  padding-block: clamp(42px, 5vw, 96px) 0;
+}
+.world .print {
+  grid-template-columns: 1fr;
+  gap: 0;
+  color: var(--paper);
+}
+.print .ordinal {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.print .plate {
+  margin-bottom: clamp(17px, 2vw, 30px);
+}
+.print span {
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  font-size: clamp(36px, 3.65vw, 68px);
+}
+.print small:last-child {
+  margin-top: clamp(14px, 1.6vw, 26px);
+  padding-top: 14px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.world .print:is(:hover, :focus-visible) span {
+  color: var(--signal);
+  font-style: normal;
+}
+.more .sample {
+  color: var(--paper);
+  background: #edece7;
+}
+.bars i {
+  background: #33332f;
+}
+.bars i:nth-child(5n) {
+  background: var(--signal);
+}
+.world .chapter .journey {
+  color: #30383f;
+  background: #f1f0ea;
+}
+.tiles span {
+  background: #fffefa;
+  color: #343734;
+  font-weight: 400;
+}
+.tiles {
+  background-color: #f7f6f2;
+}
+.world .chapter .collection {
+  background-color: #f8f7f3;
+  color: var(--paper);
+}
+.world .bio p {
+  font-size: clamp(35px, 4.9vw, 95px);
+  line-height: 1.07;
+}
+.world .record strong,
+.world .skill-line strong {
+  font-family: var(--serif);
+  font-weight: 400;
+}
+.world .terminal .address button {
+  color: var(--paper);
+  background: none;
+  border: 1px solid var(--line);
+  padding: 12px;
+}
+.world .terminal .footerlinks {
+  border-color: var(--line);
+}
+.world .terminal .footerlinks > *:hover {
+  background: none;
+  color: var(--signal);
+}
+.world .terminal h2.mask {
+  color: var(--paper);
+}
+.world .terminal h2.mask em {
+  color: var(--signal);
+}
+.world .terminal .signature .ink {
+  color: var(--paper);
+}
+dialog:not(.trail) {
+  color: var(--paper);
+}
+dialog:not(.trail)::backdrop {
+  background: #fdfcf8b8;
+  backdrop-filter: blur(10px);
+}
+dialog:not(.trail) :is(p, li) {
+  color: #484845;
+}
+.trail {
+  color: var(--paper);
+  height: auto;
+}
+.trail svg {
+  background-color: #e8e6df;
+}
+.trail > button {
+  background: var(--paper);
+  color: var(--base);
+}
+.projectPicker section,
+.projectPicker > button {
+  background: #fdfcf8f7;
+  color: var(--paper);
+}
+.projectPicker section > *:is(:hover, :focus-visible) {
+  background: #f0efe9;
+  color: var(--signal);
+}
+@media (min-width: 760px) {
+  .mast button[aria-current]::after {
+    display: none;
+  }
+  .mast span {
+    font-size: clamp(25px, 2.6vw, 40px);
+  }
+  .world .matrix .lead {
+    max-width: 15em;
+  }
+  .world .matrix .lead p {
+    text-wrap: pretty;
+  }
+}
+@media (max-width: 759px) {
+  .mast {
+    background: #fdfcf8f7;
+  }
+  .mast div {
+    gap: 25px;
+  }
+  .world .matrix .lead p {
+    font-size: 14px;
+    max-width: 21em;
+    line-height: 1.35;
+  }
+  .world .matrix .lead {
+    padding-bottom: 7vw;
+  }
+  .world .print span {
+    font-size: 36px;
+  }
+  .world .print small:last-child {
+    font-size: 10px;
+  }
+  .world .chapter.artifacts {
+    padding-top: 60px;
+  }
+}
+.world .signal {
+  background: var(--base);
+}
+.world .matrix h1 .mask b,
+.world .matrix h1 .mask b i,
+.world .signature .ink,
+.world .terminal h2.mask b {
+  -webkit-text-stroke: 0.006em var(--base);
+}
+.world .matrix h1 em {
+  color: var(--signal);
+}
+.world .matrix .gitcell svg path:nth-child(2) {
+  fill: var(--base);
+}
+.world .matrix .jump:is(:hover, :focus-visible) {
+  color: var(--signal);
+}
+.mast button[aria-current]::after {
+  background: var(--signal);
+}
+.mast button[aria-current] sup {
+  color: var(--signal);
+}
+.world .print small .metric {
+  display: inline-block;
+  white-space: nowrap;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+.world .print small:last-child {
+  font-size: clamp(11px, 1.05vw, 15px);
+  line-height: 1.45;
+}
+.world .print .plate {
+  margin-bottom: clamp(18px, 2vw, 32px);
+}
+.world .print .plate img {
+  object-fit: cover;
+  object-position: top center;
+}
+.world .terminal .education {
+  margin: 0;
+  text-align: left;
+}
+.world .terminal .address button:hover {
+  color: var(--signal);
+  border-color: var(--signal);
+}
+@media (min-width: 760px) {
+  .world .chapter.artifacts {
+    padding-top: calc(100px - 2vw);
+  }
+  .world .signal {
+    padding-bottom: 0;
+  }
+  .world .print small:last-child {
+    min-height: calc(2.9em + 16px);
+  }
+  .mast span {
+    font-size: clamp(26px, 2.5vw, 40px);
+  }
+  .world .matrix .lead p {
+    font-size: clamp(16px, 1.32vw, 22px);
+  }
+  .world .matrix .lead {
+    width: 100%;
+    max-width: calc(13.5em + 32px);
+  }
+}
+@media (max-width: 759px) {
+  .world .signal {
+    padding-bottom: 0;
+  }
+  .world .matrix h1 {
+    font-size: 22vw;
+  }
+  .world .matrix .lead p {
+    max-width: 20em;
+    letter-spacing: 0;
+  }
+  .world .print small:last-child {
+    font-size: 10px;
+  }
+}
+@media (max-width: 759px) {
+  .mast div {
+    scrollbar-width: none;
+    padding-right: 36px;
+  }
+  .mast div::-webkit-scrollbar {
+    display: none;
+  }
+  .world .matrix .lead p {
+    font-weight: 400;
+  }
+}
+@media (max-width: 355px) {
+  .world .matrix .lead {
+    padding-bottom: 5vw;
+  }
+  .world .matrix .lead p {
+    font-size: 13px;
+  }
+  .world .matrix small {
+    font-size: 9px;
+  }
+  .world .history .record strong {
+    font-size: 22px;
+  }
 }

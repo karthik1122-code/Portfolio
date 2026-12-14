@@ -1,11 +1,11 @@
 :root {
-  --bg: #050507;
-  --paper: #F4F3EE;
+  --bg: #fdfcf8;
+  --paper: #141412;
   --indigo: #2536F6;
-  --lilac: #FFFFFF;
-  --mint: #FFFFFF;
-  --line: rgba(244,243,238,.08);
-  color-scheme: dark;
+  --lilac: #161613;
+  --mint: #161613;
+  --line: rgba(20,20,18,.15);
+  color-scheme: light;
   background: var(--bg);
   color: var(--paper);
   font:
@@ -84,7 +84,7 @@ h2 {
   line-height: 1;
 }
 p {
-  color: #F4F3EE;
+  color: #141412;
   max-width: 48ch;
 }
 .lead p {
@@ -103,7 +103,7 @@ small,
 .axis,
 .legend,
 .key {
-  color: #8B949E;
+  color: #5d5e5b;
 }
 button,
 select {
@@ -117,7 +117,7 @@ select {
 }
 select {
   display: block;
-  border-bottom: 1px solid #8B949E;
+  border-bottom: 1px solid #5d5e5b;
   color: var(--paper);
   width: 100%;
   max-width: 100%;
@@ -163,7 +163,7 @@ strong span {
 }
 .summary p {
   font-size: 15px;
-  color: #8B949E;
+  color: #5d5e5b;
   margin: 4px 0 14px;
 }
 .legend {
@@ -181,7 +181,7 @@ strong span {
   height: 170px;
   position: relative;
   gap: 2px;
-  border-bottom: 1px solid #8B949E;
+  border-bottom: 1px solid #5d5e5b;
 }
 .hist i {
   background: var(--indigo);
@@ -198,14 +198,14 @@ strong span {
   position: absolute;
   inset: 0 auto 0 50%;
   content: "";
-  border-left: 1px dashed #F4F3EE85;
+  border-left: 1px dashed #14141285;
 }
 .axis {
   margin: 8px 0;
 }
 .chart p {
   font-size: 13px;
-  color: #8B949E;
+  color: #5d5e5b;
 }
 .sectionHead {
   margin: 8vh 0 20px;
@@ -246,7 +246,7 @@ summary:hover {
   color: var(--lilac);
 }
 .score {
-  color: #8B949E;
+  color: #5d5e5b;
 }
 .evidence {
   display: grid;
@@ -264,7 +264,7 @@ summary:hover {
 }
 .evidence code {
   font-size: 12px;
-  color: #8B949E;
+  color: #5d5e5b;
 }
 footer {
   border-top: 1px solid var(--line);
@@ -342,6 +342,6 @@ footer a {
   font-display: swap;
 }
 body h1 { font:400 clamp(72px,12vw,170px)/1.1 "Instrument Serif",serif; letter-spacing:-.03em; text-transform:none }
-body h1 span { color:#586eff }
-header { border-bottom:1px solid #2536f6 }
+body h1 span { color:#2536f6 }
+header { border-bottom:1px solid var(--line) }
 body h2 {font-family:"Instrument Serif",serif; font-weight:400; font-size:clamp(32px,4vw,54px); letter-spacing:-.02em }

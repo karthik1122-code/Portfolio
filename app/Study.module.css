@@ -1,9 +1,9 @@
 .drawer {
-  --rule: 1px solid rgba(244, 243, 238, 0.08);
+  --rule: 1px solid rgba(20,20,18,.14);
   --inset: clamp(18px, 4vw, 70px);
-  --accent: #ffffff;
-  --mint: #ffffff;
-  --paper: #f4f3ee;
+  --accent: #151514;
+  --mint: #151514;
+  --paper: #151514;
   --hot: var(--accent);
   position: fixed;
   inset: 0 0 0 auto;
@@ -16,14 +16,14 @@
   overflow-y: auto;
   scroll-padding-top: 84px;
   overscroll-behavior: contain;
-  background: #050507;
+  background: #fffefa;
   color: var(--paper);
   border: 0;
   border-left: var(--rule);
   font-variant-numeric: tabular-nums;
 }
 .drawer::backdrop {
-  background: #050507d9;
+  background: #faf9f5b8;
 }
 .drawer article {
   padding: 0 var(--inset) max(56px, env(safe-area-inset-bottom));
@@ -67,7 +67,7 @@
   justify-content: space-between;
   position: sticky;
   top: 0;
-  background: #050507;
+  background: #fffefa;
   z-index: 2;
   border-bottom: var(--rule);
 }
@@ -81,7 +81,7 @@
   line-height: 0.94;
 }
 .drawer :is(p, li) {
-  color: #f4f3ee;
+  color: #151514;
   line-height: 1.5;
 }
 .drawer .intro {
@@ -110,7 +110,7 @@
 }
 .tabs button {
   text-transform: inherit;
-  color: #8b949e;
+  color: #565653;
   min-height: 52px;
   position: relative;
 }
@@ -155,7 +155,7 @@
   text-align: center;
   padding: 6px 0;
   color: var(--mint);
-  background: #050507;
+  background: #fffefa;
   border: 1px solid #2536f6;
   z-index: 1;
 }
@@ -195,7 +195,7 @@
   width: 100%;
   align-items: center;
   text-align: left;
-  color: #f4f3ee;
+  color: #151514;
   border-top: var(--rule);
 }
 .row strong {
@@ -207,7 +207,7 @@
 }
 .track {
   height: 5px;
-  background: #161b22;
+  background: #e8e8e3;
 }
 .track span {
   display: block;
@@ -239,7 +239,7 @@
 }
 .drawer .limit {
   font-size: 15px;
-  color: #8b949e;
+  color: #565653;
   margin-top: 12px;
 }
 .tally {
@@ -348,10 +348,10 @@
   }
 }
 .drawer {
-  background: #0d1117;
+  background: #fffefa;
 }
 .drawer .top {
-  background: #0d1117;
+  background: #fffefa;
 }
 .drawer .actions a:first-child {
   background: #2536f6;
@@ -359,7 +359,7 @@
   padding: 10px 14px;
 }
 .drawer .tabs [aria-selected="true"] {
-  color: #fff;
+  color: #131313;
   border-bottom: 2px solid #2536f6;
 }
 .drawer .tabs [aria-selected="true"]::after {
@@ -376,10 +376,10 @@
   grid-template-columns: var(--left) 1fr var(--right);
   padding: 0;
   gap: 0;
-  color: #8b949e;
+  color: #565653;
 }
 .plotArea .row[aria-pressed="true"] {
-  color: white;
+  color: #151514;
 }
 .plotArea .row strong {
   font-variant-numeric: tabular-nums;
@@ -396,8 +396,8 @@
   visibility: hidden;
 }
 .drawer .flow span {
-  color: white;
-  background: #161b22;
+  color: #151514;
+  background: #e8e8e3;
 }
 .drawer .flow li:not(:last-child)::before {
   background: #2536f6;

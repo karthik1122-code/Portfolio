@@ -2,7 +2,7 @@ import { projects } from "./projects";
 import { order } from "./Console";
 import { useEffect, useRef, useState } from "react";
 
-export function Navigation({ index, go, directory }) {
+export function Navigation({ index, go }) {
   const menu = useRef(null);
   const trigger = useRef(null);
   const bar = useRef(null);
@@ -34,6 +34,22 @@ export function Navigation({ index, go, directory }) {
       narrow.removeEventListener("change", reset);
     };
   }, []);
+  // Keep the active link visible without scrolling the page itself.
+  useEffect(() => {
+    const row = bar.current.firstElementChild;
+    const active = row.querySelector("[aria-current]");
+    if (!active || row.scrollWidth <= row.clientWidth) return;
+    const link = active.getBoundingClientRect();
+    const bounds = row.getBoundingClientRect();
+    if (link.left < bounds.left + 12 || link.right > bounds.right - 26) {
+      row.scrollBy({
+        left: link.left + link.width / 2 - bounds.left - bounds.width / 2,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    }
+  }, [index]);
   function navigate(i) {
     if (i === 1 && matchMedia("(max-width:759px)").matches) {
       const rect = trigger.current.getBoundingClientRect();
@@ -46,15 +62,8 @@ export function Navigation({ index, go, directory }) {
       setExpanded(true);
     } else go.current?.(targets[i]);
   }
-  const links = [
-    "Home",
-    "Projects",
-    "About me",
-    "AI Labs",
-    "Skills",
-    "Contact me",
-  ];
-  const targets = [0, 1, 4, 3, 5, 6];
+  const links = ["Home", "Projects", "About me", "AI Labs", "Contact me"];
+  const targets = [0, 1, 4, 3, 6];
   return (
     <>
       <nav ref={bar} className="mast" aria-label="Main navigation">
@@ -66,7 +75,11 @@ export function Navigation({ index, go, directory }) {
               aria-haspopup={i === 1 ? "dialog" : undefined}
               aria-expanded={i === 1 ? expanded : undefined}
               aria-label={label}
-              aria-current={targets[i] === index ? "location" : undefined}
+              aria-current={
+                targets[i] === (index === 5 ? 4 : index === 2 ? 3 : index)
+                  ? "location"
+                  : undefined
+              }
               onClick={() => navigate(i)}
             >
               <sup>0{i + 1}.</sup>
@@ -84,14 +97,6 @@ export function Navigation({ index, go, directory }) {
             </button>
           ))}
         </div>
-        <button
-          className="lookupKey"
-          onClick={directory}
-          aria-label="Open project index"
-          title="Project index (⌘K or Ctrl+K)"
-        >
-          KU
-        </button>
         <button type="button" hidden data-sound="" aria-label="Enable sound">
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M2 8h3l5-5v14l-5-5H2z" />

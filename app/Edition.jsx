@@ -97,11 +97,12 @@ export function Gallery({ open }) {
           onClick={() => open(id)}
         >
           <Plate id={id} />
-          <small>0{i + 1}.</small>
+          <small className="ordinal">0{i + 1}.</small>
           <span>{projects[id].name}</span>
-          <em aria-hidden="true">↗</em>
+
           <small>
-            {details[id].kind} · {projects[id].result}
+            {details[id].kind}{" "}
+            <span className="metric"> / {projects[id].result}</span>
           </small>
         </button>
       ))}
