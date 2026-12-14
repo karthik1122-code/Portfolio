@@ -2200,6 +2200,7 @@ dialog:not(.trail) :is(p, li) {
     padding: 12vw 2vw 0;
   }
   .world .folio .print:nth-child(odd) {
+    align-self: flex-start;
     width: 74%;
   }
   .world .folio .print:nth-child(even) {

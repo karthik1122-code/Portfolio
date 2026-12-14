@@ -102,7 +102,7 @@ function Plate({ id = undefined, lab = undefined }) {
           visible = entry.isIntersecting && entry.intersectionRect.height > 0;
           update();
         },
-        { rootMargin: `-${margin}px 0px` },
+        { root: document, rootMargin: `-${margin}px 0px` },
       );
       observer.observe(el);
     }
