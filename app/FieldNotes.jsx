@@ -128,6 +128,7 @@ const labels = ["Base + BM25", "Base only", "Small + BM25", "Extractive"];
 const normal = (s) => s.trim().toLowerCase().replace(/\s+/g, " ");
 export function Replay({ active }) {
   const [data, setData] = useState(null),
+    [frame, seek] = useState(0),
     [a, A] = useState(0),
     [b, B] = useState(1);
   useEffect(() => {
@@ -154,12 +155,10 @@ export function Replay({ active }) {
         )}
       </p>
     );
-  const hits = (i) =>
-    data.filter((q) =>
-      q.references.some(
-        (r) => normal(r) === normal(q.runs[runs[i]].answer ?? ""),
-      ),
-    ).length;
+  const answer = (q, id) => q.runs[runs[id]].answer ?? "";
+  const matched = (q, id) => q.references.some(r => normal(r) === normal(answer(q, id)));
+  const hits = (id) => data.filter(q => matched(q, id)).length;
+  const question = data[frame];
   const x = hits(a),
     y = hits(b),
     delta = (100 * (x - y)) / data.length;
@@ -217,6 +216,29 @@ export function Replay({ active }) {
         </b>{" "}
         {x} vs {y} correct <a href="/labs/evalkit/">Inspect answers ↗</a>
       </output>
+      <section className="reel" aria-label="Saved answers">
+        <label htmlFor="seek-answer">Question {frame + 1} / {data.length}</label>
+        <div className="tracks">
+          {[a,b].map((id, lane) => (
+            <div key={lane} aria-hidden="true">
+              {data.map((q,i) => <i key={q.id} data-hit={matched(q,id)} data-current={i === frame} />)}
+            </div>
+          ))}
+          <input type="range" id="seek-answer" min="1" max={data.length} value={frame + 1}
+            onChange={event => seek(Number(event.target.value) - 1)} />
+        </div>
+        <small>Filled marks show exact matches. Drag to inspect.</small>
+        <article aria-live="polite" aria-atomic="true">
+          <h4>{question.question}</h4>
+          <div>Accepted: {question.references.join(" / ")}</div>
+          {[a,b].map((id,lane) => (
+            <div key={lane} className="prediction">
+              <strong>{labels[id]} · {matched(question,id) ? "Match" : "Miss"}</strong>
+              <span key={frame + "-" + id}>{answer(question,id) || "No answer"}</span>
+            </div>
+          ))}
+        </article>
+      </section>
     </div>
   );
 }

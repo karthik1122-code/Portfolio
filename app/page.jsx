@@ -3,6 +3,7 @@ import { Component, useEffect, useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Vector2 } from "three";
 import gsap from "gsap";
+import { SplitText } from "gsap/SplitText";
 import { choreograph, cursorMotion } from "./motion";
 import { projects, details } from "./projects";
 import WorkMark from "./WorkMark";
@@ -103,11 +104,15 @@ export default function Home() {
   useEffect(() => {
     if (quiet || location.hash || window.scrollY) return;
     const ctx = gsap.context(() => {
+      gsap.registerPlugin(SplitText);
+      const title = SplitText.create(".signal h1 b", {
+        type: "chars", aria: "none", charsClass: "letter",
+      });
       gsap
         .timeline({ defaults: { ease: "power4.out" } })
-        .from(".signal .mask b", {
-          yPercent: 104,
-          stagger: 0.09,
+        .from(title.chars, {
+          yPercent: 115, rotateX: -66, rotation: 5, transformOrigin: "50% 100%",
+          stagger: 0.032,
           duration: 0.95,
         })
         .from(
@@ -115,7 +120,8 @@ export default function Home() {
           { opacity: 0, y: 14, duration: 0.58, stagger: 0.08 },
           0.22,
         )
-        .from(".space", { opacity: 0, scale: 1.06, duration: 1.15 }, 0);
+        .from(".space", { clipPath: "inset(48% 0 48% 0)", scale: 1.12, duration: 1.26, clearProps: "clipPath,transform" }, 0);
+      return () => title.revert();
     });
     return () => ctx.revert();
   }, [quiet]);
@@ -359,10 +365,10 @@ export default function Home() {
             </h2>
             <div className="comparison">
               <h3>Does retrieval help?</h3>
-              <Replay active={index >= 2} />
+              <Replay active={index >= 1} />
             </div>
             <div className="tools">
-              <LabLinks active={index >= 2} quiet={quiet} />
+              <LabLinks active={index >= 1} quiet={quiet} />
             </div>
           </div>
         </div>
