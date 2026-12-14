@@ -4,7 +4,7 @@ import gsap from "gsap";
 
 import { choreograph } from "./motion";
 import { projects } from "./projects";
-import Trail from "./Trail";
+
 import { Navigation, Clock } from "./Atlas";
 import { Gallery, Dial } from "./Edition";
 import Study from "./Study";
@@ -121,23 +121,12 @@ export default function Home() {
         );
       gsap
         .timeline({ delay: 1.38, defaults: { ease: "power3.out" } })
-        .from(".matrix h1 b", { yPercent: 110, duration: 0.8, stagger: 0.1 })
-        .from(".matrix .lead p", { yPercent: 105, duration: 0.8 }, 0.32)
+        .from(".engineer h1 b", { yPercent: 110, duration: 0.8, stagger: 0.1 })
+        .from(".pitch p", { yPercent: 105, duration: 0.8 }, 0.32)
         .from(
-          ".matrix small,.matrix .work-stack,.matrix .jump,.matrix .labcell,.matrix .gitcell,.matrix .mailcell,.matrix .network",
-          {
-            scale: 0.42,
-            opacity: 0,
-            duration: 1,
-            stagger: { amount: 0.45, from: "center" },
-            ease: "elastic.out(1,0.75)",
-          },
-          0.55,
-        )
-        .from(
-          ".stamp .reel-number",
-          { yPercent: -90, stagger: 0.16, duration: 1.25 },
-          0.2,
+          ".engineer .role,.engineer .quick,.engineer aside",
+          { opacity: 0, y: 22, stagger: 0.1, duration: 0.65 },
+          0.25,
         );
     });
     return () => ctx.revert();
@@ -285,142 +274,33 @@ export default function Home() {
           </div>
         </div>
         <div className="chapter signal" aria-label="Introduction">
-          <div className="intro matrix">
-            <Trail />
-            <small>
-              AI &amp; systems
-              <br />
-              engineer
-            </small>
-            <div className="home-city">
-              <svg
-                viewBox="0 0 64 64"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-              >
-                <circle cx="32" cy="32" r="29" />
-                <path d="M3 32h58M9 15Q32 24 55 15M9 49Q32 40 55 49" />
-                <ellipse cx="32" cy="32" rx="14" ry="29" />
-                <path d="M32 3v58" />
-              </svg>
-              Hyderabad, IN
+          <div className="engineer">
+            <div>
+              <div className="role"><Dial /> Software engineer · AI &amp; systems</div>
+              <h1 aria-label="Karthik Uppari">
+                <span><b>Karthik</b></span>{" "}
+                <span><b>Uppari<em>.</em></b></span>
+              </h1>
+              <div className="pitch"><p>I build AI products and test them until the numbers hold up.</p></div>
+              <div className="quick">
+                <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
+                <a href="https://github.com/karthik1122-code">GitHub ↗</a>
+                <button onClick={() => go.current?.(1)}>Live demos ↓</button>
+              </div>
             </div>
-            <button
-              className="work-stack"
-              aria-label="Browse all projects"
-              aria-haspopup="dialog"
-              onClick={() => setOpened("index")}
-            >
-              {["recoverflow", "agentgate", "documind"].map((slug) => (
-                <img
-                  key={slug}
-                  alt=""
-                  width="1200"
-                  height="800"
-                  src={`/art/${slug}.webp`}
-                />
-              ))}
-            </button>
-            <h1 aria-label="Karthik Uppari">
-              <span className="mask">
-                <b>
-                  K<i>ar</i>th<i>ik</i>
-                </b>
-              </span>{" "}
-              <span className="mask">
-                <b>
-                  U<i>pp</i>ar<i>i</i>
-                  <em>.</em>
-                </b>
-              </span>
-            </h1>
-            <div className="lead">
-              <p>
-                I build AI products and test them until the numbers hold up.
-              </p>
-            </div>
-            <div className="stamp" aria-label="Portfolio 2026">
-              {"2026".split("").map((digit, i) => (
-                <span key={i} aria-hidden="true">
-                  <i className="reel-number">
-                    {Array.from({ length: 10 }, (_, n) => (
-                      <b key={n}>{(Number(digit) + n) % 10}</b>
-                    ))}
-                  </i>
-                </span>
-              ))}
-            </div>
-            <button
-              className="jump"
-              onClick={() => go.current?.(1)}
-              aria-label="Explore work"
-            >
-              <svg
-                viewBox="0 0 12 12"
-                width="47%"
-                fill="currentColor"
-                shapeRendering="crispEdges"
-              >
-                <path d="M1 3h1v7h7v1H1z" />
-                {Array.from({ length: 9 }, (_, i) => (
-                  <rect key={i} x={2 + i} y={9 - i} width="1" height="1" />
+            <aside aria-label="Featured engineering work">
+              <button className="work-stack" aria-label="Browse all projects" aria-haspopup="dialog" onClick={() => setOpened("index")}>
+                {["cognispace","documind","recoverflow"].map(slug => (
+                  <img key={slug} alt="" width="1200" height="800" src={`/art/${slug}.webp`} />
                 ))}
-              </svg>
-            </button>
-            <a
-              className="mailcell"
-              href={"mailto:" + email}
-              aria-label="Email Karthik"
-            >
-              <svg viewBox="0 0 18 14" width="34" shapeRendering="crispEdges">
-                <rect
-                  x="1"
-                  y="1"
-                  width="16"
-                  height="12"
-                  fill="#f4f3ee"
-                  stroke="currentColor"
-                />
-                <path d="M1 2L9 8L17 2" fill="none" stroke="#050507" />
-              </svg>
-            </a>
-            <a
-              className="network"
-              href="https://linkedin.com/in/karthik-uppari-4005a7373"
-              aria-label="LinkedIn"
-            >
-              <b>in</b>
-            </a>
-            <a
-              className="gitcell"
-              aria-label="GitHub"
-              href="https://github.com/karthik1122-code"
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 16 16"
-                width="34"
-                shapeRendering="crispEdges"
-              >
-                <path
-                  fill="currentColor"
-                  d="M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z"
-                />
-                <path
-                  fill="#050507"
-                  d="M3 3l3 1h4l3-1v3h1v4h-2v1h-2v4H6v-2H4v-1H3v-1H2v-1h2v1h2v-1H4V9H2V6h1z"
-                />
-              </svg>
-            </a>
-            <button
-              className="labcell"
-              onClick={() => go.current?.(3)}
-              aria-label="Explore the laboratory"
-            >
-              <Dial />
-            </button>
+              </button>
+              <div className="proof">
+                <strong>200 deliveries → 1 record</strong>
+                <p>In a concurrency test, RecoverFlow handled duplicate webhooks by saving the idempotency key, event and audit entry in one Postgres transaction.</p>
+                <button onClick={() => open(1)}>Read case study ↗</button>
+                <a href={projects[1].live}>Live demo ↗</a>
+              </div>
+            </aside>
           </div>
         </div>
         <div className="chapter artifacts">
@@ -450,6 +330,9 @@ export default function Home() {
                 </svg>
                 Project index
               </button>
+            </div>
+            <div className="demo-links">
+              {projects.map(project => <a key={project.slug} href={project.live}>{project.name} demo ↗</a>)}
             </div>
             <Gallery open={open} />
           </div>

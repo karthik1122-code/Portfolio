@@ -330,18 +330,8 @@ export function choreograph(root, active, go, reduced) {
         ease: "power4.out",
       });
     }
-    gsap.to(".home-city svg", {
-      rotation: 150,
-      ease: "none",
-      scrollTrigger: {
-        trigger: panels[0],
-        start: "top top",
-        end: "bottom top",
-        scrub: 0.4,
-      },
-    });
     const stopFooter = footerMotion(root, media);
-    gsap.to(".matrix .dial", {
+    gsap.to(".engineer .dial", {
       rotation: 225,
       ease: "none",
       scrollTrigger: {

@@ -2781,3 +2781,39 @@ dialog:not(.trail) :is(p, li) {
     margin-top: 0;
   }
 }
+
+.world .engineer {
+  display:grid; grid-template-columns: 1.25fr 1fr; gap:6vw; align-items:center;
+  min-height:calc(100svh - 120px); padding:4vw 3vw;
+  font: 500 16px/1.45 "Archivo Variable",sans-serif;
+}
+.engineer .role {display:flex;align-items:center;gap:12px;font: 500 clamp(11px,1vw,16px)/1.4 "JetBrains Mono Variable",monospace;text-transform:uppercase}
+.engineer .role .dial {width:32px;height:32px;color:var(--signal);position:static}
+.world .engineer h1 {font:600 min(12vw,19svh)/.92 "Archivo Variable",sans-serif;letter-spacing:-.085em;margin:3vw 0 2vw}
+.engineer h1 span {display:block;overflow:hidden;padding-bottom:.21em;margin-bottom:-.21em}
+.engineer h1 b {display:block;font:inherit}
+.engineer h1 span:last-child b {font:italic 400 1.14em/.94 "Instrument Serif",serif;letter-spacing:-.045em;padding-left:.24em}
+.engineer em,.proof strong {color:var(--signal)}
+.engineer .pitch {overflow:hidden;max-width:32ch;font-size:clamp(18px,1.7vw,28px);letter-spacing:-.025em}
+.engineer p {margin:0}
+.quick,.demo-links {display:flex;flex-wrap:wrap;align-items:center;gap:clamp(14px,2vw,32px)}
+.quick {margin-top:26px}
+.quick a:first-child {background:var(--signal);color:white;border-radius:30px;padding:12px 20px}
+.engineer :is(a,button),.demo-links a {font:550 15px/1.4 "Archivo Variable",sans-serif;min-height:44px;display:inline-flex;align-items:center}
+.engineer :is(a,button):hover,.demo-links a:hover {color:var(--signal);text-decoration:underline}
+.engineer .quick a:first-child:hover {background:#111;color:white}
+.engineer .work-stack {display:grid;width:100%;padding:14% 0 7%}
+.engineer .work-stack img {width:66%;max-width:44vh}
+.proof {border-top:1px solid currentColor;padding-top:18px}
+.proof strong {font-size:clamp(20px,2vw,36px);letter-spacing:-.045em}
+.proof p {margin:8px 0;max-width:48ch}
+.proof button {margin-right:22px}
+.demo-links {border-block:1px solid var(--rule);margin:16px 0 32px;gap:2px 24px}
+@media(max-width:759px){
+ .world .engineer {grid-template-columns:100%;padding:34px 2vw 24px;gap:24px}
+ .world .engineer h1 {font-size:23vw;margin:28px 0}
+ .engineer .quick {gap:14px;margin-top:18px}
+ .engineer .quick a:first-child {padding:10px 14px}
+ .engineer :is(a,button),.demo-links a {font-size:14px}
+ .engineer .work-stack img {width:58%}
+}
