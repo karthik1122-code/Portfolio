@@ -9,7 +9,7 @@ import { Navigation, Clock } from "./Atlas";
 import { Gallery, Dial } from "./Edition";
 import Study from "./Study";
 import { Experience, Replay } from "./FieldNotes";
-import { Directory, LabLinks } from "./Console";
+import { Directory, LabLinks, experiments } from "./Console";
 import { mount } from "./play";
 
 const sections = [
@@ -434,11 +434,32 @@ export default function Home() {
                 Laboratory<em>.</em>
               </b>
             </h2>
-            <div className="collection">
-              <span>
+            <div className="lab-stage">
+              <div className="lab-title">
                 AI <i>Labs</i>
-              </span>
-              Run a model or replay a retrieval experiment.
+                <em>.</em>
+              </div>
+              <div className="lab-pair">
+                {experiments.map(({ id, name }, i) => (
+                  <a className="lab-print" key={id} href={`/labs/${id}/`}>
+                    <div>
+                      <img
+                        src={`/art/${id}.webp`}
+                        width="1200"
+                        height="800"
+                        alt=""
+                        loading="lazy"
+                      />
+                    </div>
+                    <span>
+                      {name} <i>↗</i>
+                    </span>
+                    <small>
+                      {i ? "Compare saved runs" : "Generate a poem"}
+                    </small>
+                  </a>
+                ))}
+              </div>
             </div>
             <div className="comparison">
               <h3>Does retrieval help?</h3>

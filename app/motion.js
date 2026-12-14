@@ -54,6 +54,7 @@ export function choreograph(root, active, go, reduced) {
   const ctx = gsap.context(() => {
     if (reduced) return;
     const media = gsap.matchMedia();
+    galleryMotion(root, media);
     media.add("(min-width: 760px)", () => {
       // One timeline unit per viewport travelled. Keep all tile reveals
       // inside that range so they never extend the horizontal scroll.
@@ -240,7 +241,7 @@ export function choreograph(root, active, go, reduced) {
       },
     });
     for (const block of root.querySelectorAll(
-      ".collection, .comparison, .terminal .education",
+      ".comparison, .terminal .education",
     )) {
       gsap.from(block, {
         y: 25,
@@ -366,4 +367,136 @@ export function choreograph(root, active, go, reduced) {
     window.removeEventListener("scroll", current);
     window.removeEventListener("resize", current);
   };
+}
+
+// The lab prints open from one stack. At the reading position both links
+// are level, with the full cover and its action visible at the same time.
+function galleryMotion(root, media) {
+  const lab = root.querySelector(".lab-stage");
+  const prints = lab.querySelectorAll(".lab-print");
+  const fan = gsap.timeline({
+    scrollTrigger: {
+      trigger: lab,
+      start: "top 94%",
+      end: "center 48%",
+      scrub: 0.45,
+    },
+  });
+  fan.from(
+    lab.querySelector(".lab-title"),
+    { yPercent: 36, scale: 0.75, duration: 0.85, ease: "power2.out" },
+    0,
+  );
+  prints.forEach((print, i) => {
+    const side = i === 0 ? -1 : 1;
+    fan
+      .from(
+        print,
+        {
+          xPercent: -side * 48,
+          yPercent: 18,
+          rotation: side * 14,
+          scale: 0.86,
+          duration: 1,
+          ease: "power2.inOut",
+        },
+        0,
+      )
+      .from(
+        print.querySelectorAll("span,small"),
+        { opacity: 0, y: 12, duration: 0.28, stagger: 0.05 },
+        0.62,
+      );
+  });
+  gsap.to(".history-band > div", {
+    xPercent: -42,
+    ease: "none",
+    scrollTrigger: {
+      trigger: ".history-band",
+      start: "top bottom",
+      end: "bottom top",
+      scrub: 0.5,
+    },
+  });
+  media.add("(hover:hover) and (pointer:fine) and (min-width:760px)", () => {
+    const sheet = root.querySelector(".skills .sheet");
+    const preview = sheet.querySelector(".skill-preview");
+    const reel = preview.firstElementChild;
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    const moveX = gsap.quickTo(preview, "x", {
+      duration: 0.42,
+      ease: "power3.out",
+    });
+    const moveY = gsap.quickTo(preview, "y", {
+      duration: 0.42,
+      ease: "power3.out",
+    });
+    const tilt = gsap.quickTo(preview, "rotation", {
+      duration: 0.36,
+      ease: "power3.out",
+    });
+    const reveal = gsap.fromTo(
+      preview,
+      { scale: 0.38, autoAlpha: 0 },
+      {
+        scale: 1,
+        autoAlpha: 1,
+        paused: true,
+        duration: 0.32,
+        ease: "power3.out",
+      },
+    );
+    let current = -1;
+    const hide = () => {
+      current = -1;
+      reveal.reverse();
+    };
+    sheet.querySelectorAll(".skill-line").forEach((row, i) => {
+      function track(event) {
+        const bounds = sheet.getBoundingClientRect();
+        const x = gsap.utils.clamp(
+          0,
+          bounds.width - preview.offsetWidth,
+          event.clientX - bounds.left - preview.offsetWidth / 2,
+        );
+        const line = row.getBoundingClientRect();
+        const y =
+          (line.top > preview.offsetHeight + 18
+            ? line.top - preview.offsetHeight - 14
+            : line.bottom + 14) - bounds.top;
+        if (current === -1) {
+          gsap.set(preview, { x, y });
+          gsap.set(reel, { yPercent: -100 * i });
+        }
+        if (i !== current) {
+          gsap.to(reel, {
+            yPercent: -100 * i,
+            duration: 0.48,
+            ease: "power3.inOut",
+            overwrite: true,
+          });
+          reveal.play();
+          current = i;
+        }
+        moveX(x);
+        moveY(y);
+        tilt(gsap.utils.clamp(-8, 8, event.movementX * 0.5));
+      }
+      row.addEventListener("pointermove", track, options);
+      row.addEventListener(
+        "pointerleave",
+        (event) => {
+          if (!event.relatedTarget?.closest?.(".skill-line")) hide();
+        },
+        options,
+      );
+      row.addEventListener("click", hide, options);
+    });
+    window.addEventListener("scroll", hide, options);
+    return () => {
+      controller.abort();
+      gsap.killTweensOf(reel);
+    };
+  });
 }

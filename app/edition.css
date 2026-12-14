@@ -2283,3 +2283,134 @@ dialog:not(.trail) :is(p, li) {
     rotate: 180deg;
   }
 }
+
+.lab-stage {
+  grid-column: 1/-1;
+  margin: 0 auto clamp(64px, 9vw, 150px);
+  width: min(100%, 1150px);
+  text-align: center;
+}
+.lab-title {
+  font: 400 clamp(88px, 14vw, 196px)/1.1 var(--serif);
+  letter-spacing: -0.06em;
+  margin-bottom: clamp(24px, 3vw, 60px);
+}
+.lab-title em,
+.history-band i {
+  color: var(--signal);
+  font-style: normal;
+}
+.lab-pair {
+  display: flex;
+  justify-content: center;
+  gap: 3vw;
+}
+.lab-print {
+  width: 42%;
+  text-decoration: none;
+  text-align: left;
+  transform-origin: center 80%;
+}
+.lab-print div {
+  overflow: hidden;
+}
+.lab-print img,
+.skill-preview img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.lab-print span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 400 clamp(30px, 4vw, 64px)/1.3 var(--serif);
+  letter-spacing: -0.035em;
+  margin-top: 0.2em;
+}
+.lab-print span i {
+  font: 400 0.6em Arial;
+  color: var(--signal);
+}
+.lab-print small {
+  font: clamp(10px, 1vw, 14px) var(--mono);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.history-band {
+  overflow: hidden;
+  margin: 0 calc(-1 * var(--gutter)) 7vw;
+}
+.history-band > div {
+  width: max-content;
+  white-space: nowrap;
+  font: 400 clamp(68px, 10vw, 172px)/1.28 var(--serif);
+  letter-spacing: -0.05em;
+}
+.history-band i {
+  font: 400 0.55em Arial;
+  vertical-align: middle;
+  margin-inline: 0.2em;
+}
+.skills .sheet {
+  position: relative;
+}
+.skill-preview {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lab-print img,
+  .lab-print span i {
+    transition: transform 0.75s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+  .lab-print:is(:hover, :focus-visible) img {
+    transform: scale(1.08);
+  }
+  .lab-print:is(:hover, :focus-visible) span i {
+    transform: rotate(45deg);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .skill-preview {
+    display: block;
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 4;
+    width: clamp(180px, 20vw, 340px);
+    aspect-ratio: 1.5;
+    overflow: hidden;
+    visibility: hidden;
+  }
+  .skill-preview > div {
+    height: 100%;
+  }
+}
+@media (max-width: 759px) {
+  .lab-print {
+    width: 48%;
+  }
+  .lab-print small {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  .history-band {
+    margin-bottom: 54px;
+  }
+  .world .skill-line small .skill-still {
+    display: block;
+    width: 64px;
+    aspect-ratio: 1.5;
+    margin: 0 0 6px auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .history-band {
+    display: none;
+  }
+}
+.skill-still {
+  display: none;
+  height: auto;
+}

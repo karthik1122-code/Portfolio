@@ -65,6 +65,15 @@ export function Experience() {
     <>
       <section className="chapter history" aria-labelledby="experience-title">
         <About />
+        <div className="history-band" aria-hidden="true">
+          <div>
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i}>
+                Experience <i>✳</i> <em>Education</em> <i>✳</i>{" "}
+              </span>
+            ))}
+          </div>
+        </div>
         <div className="sheet">
           <div className="sheet-head">
             <h2 className="mask" id="experience-title">
@@ -100,6 +109,20 @@ export function Experience() {
             </h2>
             <p>Where I used them ↓</p>
           </div>
+          <div className="skill-preview" aria-hidden="true">
+            <div>
+              {skills.map(([, , slug]) => (
+                <img
+                  key={slug}
+                  src={`/art/${slug}.webp`}
+                  alt=""
+                  width="1200"
+                  height="800"
+                  loading="lazy"
+                />
+              ))}
+            </div>
+          </div>
           {skills.map(([label, stack, slug, name]) => (
             <a
               key={slug}
@@ -112,7 +135,17 @@ export function Experience() {
             >
               <strong>{label}</strong>
               <span>{stack}</span>
-              <small>{name} ↗</small>
+              <small>
+                <img
+                  className="skill-still"
+                  src={`/art/${slug}.webp`}
+                  width="1200"
+                  height="800"
+                  loading="lazy"
+                  alt=""
+                />
+                {name} ↗
+              </small>
             </a>
           ))}
         </div>
@@ -159,8 +192,9 @@ export function Replay({ active }) {
       </p>
     );
   const answer = (q, id) => q.runs[runs[id]].answer ?? "";
-  const matched = (q, id) => q.references.some(r => normal(r) === normal(answer(q, id)));
-  const hits = (id) => data.filter(q => matched(q, id)).length;
+  const matched = (q, id) =>
+    q.references.some((r) => normal(r) === normal(answer(q, id)));
+  const hits = (id) => data.filter((q) => matched(q, id)).length;
   const question = data[frame];
   const x = hits(a),
     y = hits(b),
@@ -220,24 +254,42 @@ export function Replay({ active }) {
         {x} vs {y} correct <a href="/labs/evalkit/">Inspect answers ↗</a>
       </output>
       <section className="reel" aria-label="Saved answers">
-        <label htmlFor="seek-answer">Question {frame + 1} / {data.length}</label>
+        <label htmlFor="seek-answer">
+          Question {frame + 1} / {data.length}
+        </label>
         <div className="tracks">
-          {[a,b].map((id, lane) => (
+          {[a, b].map((id, lane) => (
             <div key={lane} aria-hidden="true">
-              {data.map((q,i) => <i key={q.id} data-hit={matched(q,id)} data-current={i === frame} />)}
+              {data.map((q, i) => (
+                <i
+                  key={q.id}
+                  data-hit={matched(q, id)}
+                  data-current={i === frame}
+                />
+              ))}
             </div>
           ))}
-          <input type="range" id="seek-answer" min="1" max={data.length} value={frame + 1}
-            onChange={event => seek(Number(event.target.value) - 1)} />
+          <input
+            type="range"
+            id="seek-answer"
+            min="1"
+            max={data.length}
+            value={frame + 1}
+            onChange={(event) => seek(Number(event.target.value) - 1)}
+          />
         </div>
         <small>Filled marks show exact matches. Drag to inspect.</small>
         <article aria-live="polite" aria-atomic="true">
           <h4>{question.question}</h4>
           <div>Accepted: {question.references.join(" / ")}</div>
-          {[a,b].map((id,lane) => (
+          {[a, b].map((id, lane) => (
             <div key={lane} className="prediction">
-              <strong>{labels[id]} · {matched(question,id) ? "Match" : "Miss"}</strong>
-              <span key={frame + "-" + id}>{answer(question,id) || "No answer"}</span>
+              <strong>
+                {labels[id]} · {matched(question, id) ? "Match" : "Miss"}
+              </strong>
+              <span key={frame + "-" + id}>
+                {answer(question, id) || "No answer"}
+              </span>
             </div>
           ))}
         </article>
