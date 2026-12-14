@@ -415,3 +415,10 @@
     letter-spacing: 0;
   }
 }
+.drawer h2 {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  text-transform: none;
+  border-bottom: 2px solid #2536f6;
+  padding-bottom: 0.22em;
+}

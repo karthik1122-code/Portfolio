@@ -26,18 +26,35 @@ export function choreograph(root, signals, active, go, reduced) {
     const orbit = gsap.timeline({
       defaults: { ease: "sine.inOut" },
       scrollTrigger: {
-        trigger: panels[0], start: "top top", end: "bottom top", scrub: 0.25,
+        trigger: panels[0],
+        start: "top top",
+        end: "bottom top",
+        scrub: 0.25,
       },
     });
     orbit
-      .to(signals.current, { angle: 0.48, depth: 0.4, distance: 4.45, duration: 0.44 })
-      .to(signals.current, { angle: 1.38, depth: 0.88, distance: 6.1, duration: 0.56 })
+      .to(signals.current, {
+        angle: 0.48,
+        depth: 0.4,
+        distance: 4.45,
+        duration: 0.44,
+      })
+      .to(signals.current, {
+        angle: 1.38,
+        depth: 0.88,
+        distance: 6.1,
+        duration: 0.56,
+      })
       .to(".signal h1 .mask:first-child", { xPercent: -12, duration: 0.8 }, 0)
       .to(".signal h1 .mask:last-child", { xPercent: 9, duration: 0.8 }, 0)
-      .to(".signal .intro", { yPercent: -12, opacity: 0, duration: 0.48 }, 0.22);
+      .to(".signal h1", { yPercent: -12, opacity: 0, duration: 0.48 }, 0.22);
     gsap.from(".terminal .address, .terminal .footerlinks", {
       scrollTrigger: { trigger: ".terminal", start: "top 80%", once: true },
-      y: 24, opacity: 0, duration: 0.65, stagger: 0.09, ease: "power3.out",
+      y: 24,
+      opacity: 0,
+      duration: 0.65,
+      stagger: 0.09,
+      ease: "power3.out",
     });
     for (const section of panels.slice(1)) {
       const tl = gsap.timeline({
@@ -49,7 +66,7 @@ export function choreograph(root, signals, active, go, reduced) {
         ease: "power4.out",
       });
       const rows = section.querySelectorAll(
-        ".artifact span,.skill-line strong,.record strong,.experiment > a",
+        ".skill-line strong,.record strong,.experiment > a",
       );
       if (rows.length)
         tl.from(
@@ -64,6 +81,26 @@ export function choreograph(root, signals, active, go, reduced) {
           0.12,
         );
     }
+    gsap.from(".signature", {
+      clipPath: "inset(0 100% 0 0)",
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".signature",
+        start: "top 98%",
+        end: "bottom 92%",
+        scrub: true,
+      },
+    });
+    gsap.to(".matrix .dial", {
+      rotation: 135,
+      ease: "none",
+      scrollTrigger: {
+        trigger: panels[0],
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
+      },
+    });
     const pipeline = gsap
       .timeline({
         scrollTrigger: {
@@ -86,7 +123,12 @@ export function choreograph(root, signals, active, go, reduced) {
         0,
       );
     root.querySelectorAll(".trace span").forEach((node, i) => {
-      pipeline.fromTo(node, { y: 6 }, { y: 0, color: "#2536F6", duration: 0.07 }, i * 0.105);
+      pipeline.fromTo(
+        node,
+        { y: 6 },
+        { y: 0, color: "#2536F6", duration: 0.07 },
+        i * 0.105,
+      );
     });
   }, root);
   return () => {

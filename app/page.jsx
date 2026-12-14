@@ -5,11 +5,11 @@ import { Vector2 } from "three";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { choreograph, cursorMotion } from "./motion";
-import { projects, details } from "./projects";
-import WorkMark from "./WorkMark";
+import { projects } from "./projects";
+import { Gallery, Dial } from "./Edition";
 import Study from "./Study";
 import { Experience, Replay } from "./FieldNotes";
-import { Directory, LabLinks, order } from "./Console";
+import { Directory, LabLinks } from "./Console";
 import { mount } from "./play";
 
 const Engine = dynamic(() => import("./stage/Engine"), { ssr: false });
@@ -76,7 +76,7 @@ export default function Home() {
     depth: 0,
     angle: 0,
     distance: 5.3,
-    shift: -0.18,
+    shift: 0,
   });
   const world = useRef(null),
     go = useRef(null);
@@ -106,21 +106,40 @@ export default function Home() {
     const ctx = gsap.context(() => {
       gsap.registerPlugin(SplitText);
       const title = SplitText.create(".signal h1 b", {
-        type: "chars", aria: "none", charsClass: "letter",
+        type: "chars",
+        aria: "none",
+        charsClass: "letter",
       });
       gsap
         .timeline({ defaults: { ease: "power4.out" } })
         .from(title.chars, {
-          yPercent: 115, rotateX: -66, rotation: 5, transformOrigin: "50% 100%",
+          yPercent: 115,
+          rotateX: -66,
+          rotation: 5,
+          transformOrigin: "50% 100%",
           stagger: 0.032,
           duration: 0.95,
         })
         .from(
-          ".intro small,.lead",
+          ".intro small,.lead,.labcell,.jump,.gitcell",
           { opacity: 0, y: 14, duration: 0.58, stagger: 0.08 },
           0.22,
         )
-        .from(".space", { clipPath: "inset(48% 0 48% 0)", scale: 1.12, duration: 1.26, clearProps: "clipPath,transform" }, 0);
+        .from(
+          ".stamp span",
+          { yPercent: 110, stagger: 0.065, duration: 0.62 },
+          0.32,
+        )
+        .from(
+          ".space",
+          {
+            clipPath: "inset(48% 0 48% 0)",
+            scale: 1.12,
+            duration: 1.26,
+            clearProps: "clipPath,transform",
+          },
+          0,
+        );
       return () => title.revert();
     });
     return () => ctx.revert();
@@ -181,6 +200,7 @@ export default function Home() {
       }
       if (
         e.target instanceof HTMLSelectElement ||
+        e.target instanceof HTMLInputElement ||
         opened !== null ||
         e.metaKey ||
         e.altKey ||
@@ -227,20 +247,6 @@ export default function Home() {
   }
   return (
     <>
-      <div
-        className="space"
-        data-static={!!quiet}
-        data-view={0}
-        aria-hidden="true"
-      >
-        <Boundary>
-          <Engine
-            particles
-            input={input}
-            still={quiet || hidden || opened !== null || index !== 0}
-          />
-        </Boundary>
-      </div>
       <div className="edge north">
         <button
           className="symbol"
@@ -259,6 +265,9 @@ export default function Home() {
             Index <kbd>⌘ K</kbd>
           </button>
           <button onClick={() => go.current?.(1)}>Work</button>
+          <button className="navlab" onClick={() => go.current?.(3)}>
+            Lab
+          </button>
           <button onClick={() => go.current?.(4)}>Experience</button>
           <button onClick={() => go.current?.(5)}>Skills</button>
           <button onClick={() => go.current?.(6)}>Contact ↗</button>
@@ -266,12 +275,12 @@ export default function Home() {
       </div>
       <main ref={world} className="world">
         <div className="chapter signal" aria-label="Introduction">
-          <div className="intro">
+          <div className="intro matrix">
             <small>AI &amp; systems engineer · Hyderabad</small>
             <h1 aria-label="Karthik Uppari">
               <span className="mask">
                 <b>Karthik</b>
-              </span>
+              </span>{" "}
               <span className="mask">
                 <b>
                   Uppari<em>.</em>
@@ -282,9 +291,44 @@ export default function Home() {
               <p>
                 I build AI products and test them until the numbers hold up.
               </p>
-              <button onClick={() => go.current?.(1)}>
-                <span aria-hidden="true">↓</span> Explore work
-              </button>
+            </div>
+            <div className="stamp" aria-label="Portfolio 2026">
+              {"2026".split("").map((digit, i) => (
+                <span key={i} aria-hidden="true">
+                  {digit}
+                </span>
+              ))}
+            </div>
+            <button
+              className="jump"
+              onClick={() => go.current?.(1)}
+              aria-label="Explore work"
+            >
+              ↓
+            </button>
+            <a className="gitcell" href="https://github.com/karthik1122-code">
+              GitHub ↗
+            </a>
+            <button
+              className="labcell"
+              onClick={() => go.current?.(3)}
+              aria-label="Explore the laboratory"
+            >
+              <Dial />
+            </button>
+            <div
+              className="space"
+              data-static={!!quiet}
+              data-view={0}
+              aria-hidden="true"
+            >
+              <Boundary>
+                <Engine
+                  particles
+                  input={input}
+                  still={quiet || hidden || opened !== null || index !== 0}
+                />
+              </Boundary>
             </div>
           </div>
         </div>
@@ -296,24 +340,7 @@ export default function Home() {
                 <em>.</em>
               </b>
             </h2>
-            <div className="list">
-              {order.map((id, i) => (
-                <button
-                  key={id}
-
-                  data-slug={projects[id].slug}
-                  className="artifact"
-                  onClick={() => open(id)}
-                >
-                  <small>0{i + 1}</small>
-                  <span>{projects[id].name}</span>
-                  <WorkMark id={id} />
-                  <small className="kind">{details[id].kind}</small>
-                  <small className="outcome">{projects[id].result}</small>
-                  <em>↗</em>
-                </button>
-              ))}
-            </div>
+            <Gallery open={open} />
           </div>
         </div>
         <div className="chapter architecture">
@@ -389,6 +416,10 @@ export default function Home() {
             <button onClick={copy} aria-live="polite">
               {copied}
             </button>
+          </div>
+          <div className="signature" aria-hidden="true">
+            Karthik <i>Uppari</i>
+            <Dial />
           </div>
           <div className="links footerlinks">
             <a href="https://github.com/karthik1122-code">GitHub ↗</a>
