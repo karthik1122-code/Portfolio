@@ -41,20 +41,13 @@ function Counter({ value, digits = 0, active, quiet }) {
   }, [active, quiet, value, digits]);
   return <span ref={node}>{value.toFixed(digits)}</span>;
 }
-export function LabLinks({ play, active, quiet }) {
+export function LabLinks({ active, quiet }) {
   const timing = { active, quiet };
   return (
     <>
-      <button onClick={play} className="playlink">
-        Retrieval playground ↗{" "}
-        <small>
-          <Counter value={6} {...timing} /> notes
-        </small>
-      </button>
       {experiments.map(({ id, name, description }, i) => (
         <div className="experiment" key={id}>
           <a href={"/labs/" + id + "/"}>
-            <small>0{i + 6}</small>
             {name}
             <em>↗</em>
           </a>
@@ -73,7 +66,6 @@ export function LabLinks({ play, active, quiet }) {
             )}
           </p>
           <div className="links">
-            <a href={"/labs/" + id + "/"}>Live demo ↗</a>
             <a href={"https://github.com/karthik1122-code/" + id}>GitHub ↗</a>
             {i === 1 && <a href="/studies/evalkit-report.html">Report ↗</a>}
           </div>
@@ -107,8 +99,8 @@ export function Directory({ exit, open, jump }) {
       <div className="links">
         {[
           "Introduction",
-          "Inside a request",
           "Selected work",
+          "Inside a request",
           "Laboratory",
           "Experience",
           "Skills",

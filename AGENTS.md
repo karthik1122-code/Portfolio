@@ -8,7 +8,7 @@ Hard cap of 45 lines forever. Merge and prune before adding.
 - Free Stack Only: React Bits (`npx shadcn@latest add @react-bits/...`), EvilCharts, Three.js, GSAP ScrollTrigger, Lenis, Lucide (`1.5px` stroke).
 - Token Hygiene: Read only target files. Output max 6 lines (changed files, gate results, blockers). Run `scripts/audit.sh && npx tsc --noEmit && npm run build` BEFORE opening Playwright MCP.
 - Learned Rules (Max 8 bullets — refine/deduplicate instead of appending endlessly):
-  - Experience, education and skills belong directly in the homepage scroll. Header links are shortcuts.
+  - Use natural page scrolling. Experience, education and skills belong directly in the homepage scroll. Header links are shortcuts.
   - Keep Selected Work full-width and still. Use static diagrams and a title transition. Product previews belong inside studies.
   - Bind every public result to a reproducible source, sample size and limitation. Distinguish replay from live inference.
   - Restore selection, focus and scroll position on close. System reduced motion must expose the same information immediately.

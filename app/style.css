@@ -1899,3 +1899,420 @@ html:has(.space[data-static="true"]) * {
     font-size: 9px;
   }
 }
+
+/* Continuous reading layout. Only the opener owns a viewport. */
+body {
+  overflow-x: clip;
+}
+.space {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+  overflow: hidden;
+}
+.edge.north {
+  position: absolute;
+  top: 2svh;
+  left: 5.6vw;
+  right: 5.6vw;
+}
+.world {
+  height: auto;
+  overflow: clip;
+}
+.world .chapter {
+  position: relative;
+  inset: auto;
+  visibility: visible;
+  min-height: 0;
+  height: auto;
+  padding-block: clamp(64px, 7.4vw, 140px);
+}
+.world .signal {
+  height: 100svh;
+  padding-block: 0;
+}
+.world .chapter:not(.signal) {
+  isolation: isolate;
+}
+.world .chapter:not(.signal, .terminal) h2 {
+  font-size: clamp(50px, 6.8vw, 118px);
+  line-height: 1.08;
+  letter-spacing: -0.033em;
+  margin: 0;
+}
+.world .artifacts {
+  background: #f4f3ee;
+}
+.world .catalog {
+  display: block;
+}
+.world .catalog .list {
+  margin-top: clamp(30px, 4vw, 68px);
+  min-height: 0;
+}
+.world .catalog .artifact {
+  height: clamp(85px, 7.65vw, 145px);
+}
+.world .catalog .artifact span {
+  font-size: clamp(30px, 3.55vw, 72px);
+  letter-spacing: -0.055em;
+}
+.world .architecture,
+.world .experiments,
+.world .history,
+.world .skills {
+  background: #08090b;
+  border-bottom: 1px solid #ffffff21;
+}
+.world .history,
+.world .skills {
+  background: #0d1117;
+}
+.world .sheet,
+.world .research {
+  overflow: visible;
+  max-height: none;
+  width: 100%;
+}
+.world .manifesto,
+.world .research {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 7vw;
+  align-items: start;
+}
+.world .manifesto h2 {
+  grid-area: 1/1;
+}
+.world .manifesto .trace {
+  grid-area: 2/1;
+  margin: 22px 0;
+}
+.world .manifesto .statement {
+  grid-area: 1/2;
+  margin: 0;
+  font-size: clamp(23px, 2.6vw, 52px);
+  line-height: 1.13;
+  align-self: center;
+}
+.world .manifesto .answer {
+  grid-area: 2/2;
+  margin: 20px 0;
+  color: #bbc2ca;
+  font-size: clamp(16px, 1.28vw, 24px);
+}
+.world .manifesto .links {
+  grid-area: 3/2;
+  margin: 0;
+}
+.world .research h2 {
+  grid-column: 1/-1;
+  margin-bottom: 3vw !important;
+}
+.comparison h3 {
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  font-size: clamp(26px, 2.65vw, 60px);
+  margin: 0 0 22px;
+}
+.world .experiment:first-child {
+  padding-top: 0;
+  border: 0;
+}
+.world .experiment > a {
+  font-size: clamp(27px, 2.6vw, 58px);
+}
+.world .experiment p {
+  color: #bbc2ca;
+  max-width: 42ch;
+}
+.world .sheet-head {
+  margin-bottom: 3vw;
+}
+.world .record {
+  padding: 26px 0;
+}
+.world .skill-line {
+  min-height: clamp(65px, 6vw, 116px);
+}
+.world .terminal {
+  padding-block: clamp(85px, 9vw, 160px);
+}
+.world .terminal h2 {
+  font-size: clamp(70px, 19vw, 400px);
+  line-height: 1.04;
+}
+@media (max-width: 759px) {
+  .north .instruments {
+    gap: clamp(9px, 3vw, 20px);
+  }
+  .north .instruments button {
+    font-size: clamp(10px, 3.1vw, 14px);
+    min-width: 0;
+  }
+  .world .chapter:not(.signal, .terminal) h2 {
+    font-size: min(13vw, 86px);
+  }
+  .world .catalog .artifact {
+    height: 79px;
+  }
+  .world .catalog .artifact span {
+    font-size: clamp(22px, 7vw, 40px);
+  }
+  .world .catalog .artifact .outcome {
+    font-size: 13px;
+  }
+  .world .manifesto,
+  .world .research {
+    display: block;
+  }
+  .world .manifesto .trace {
+    display: flex;
+    margin: 26px 0;
+  }
+  .world .manifesto .answer {
+    margin: 16px 0;
+  }
+  .world .research h2 {
+    margin-bottom: 32px !important;
+  }
+  .world .tools {
+    margin-top: 36px;
+  }
+  .world .record {
+    padding: 21px 0;
+    gap: 8px;
+  }
+  .world .record p,
+  .world .skill-line span {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .world .history .record strong,
+  .world .skill-line strong {
+    font-size: 24px;
+  }
+  .world .skill-line {
+    padding: 20px 0;
+  }
+  .world .sheet-head {
+    margin-bottom: 26px;
+  }
+  .world .sheet-head :is(a, p) {
+    font-size: 10px;
+  }
+  .world .history h3 {
+    margin: 32px 0 12px;
+  }
+  .world .terminal h2 {
+    font-size: 19vw;
+  }
+  .world .experiment p {
+    font-size: 15px;
+  }
+}
+
+.world :is(h1, h2) {
+  font-family: "Instrument Serif", Georgia, serif;
+  text-transform: none;
+  font-weight: 400;
+}
+.world .intro h1 {
+  font-size: min(16.3vw, 22svh);
+  line-height: 0.94;
+  letter-spacing: -0.052em;
+}
+.world .intro h1 .mask {
+  padding: 0.06em 0.12em 0.24em 0;
+  margin: -0.06em 0 -0.24em;
+}
+.world .intro h1 .mask:last-child b {
+  font-style: italic;
+}
+.world .intro small {
+  margin-bottom: 2.3svh;
+}
+.world .lead {
+  margin-top: 5svh;
+}
+.world h2.mask {
+  padding-block: 0.09em 0.22em;
+  margin-block: -0.09em -0.22em;
+}
+.world .chapter:not(.signal, .terminal) h2 {
+  font-size: clamp(54px, 7.3vw, 140px);
+  line-height: 1.04;
+  letter-spacing: -0.046em;
+}
+.world .terminal h2 {
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+.world .sheet-head {
+  align-items: baseline;
+  margin-bottom: 1.7vw;
+}
+.world .sheet-head p {
+  color: #bbc2ca;
+}
+.world .artifact span {
+  font-weight: 450;
+}
+.world .sheet .record strong,
+.world .skill-line strong {
+  font-weight: 450;
+}
+.world .manifesto h2 {
+  font-size: min(6.5vw, 125px) !important;
+}
+.world .comparison h3 {
+  line-height: 1.15;
+}
+@media (max-width: 759px) {
+  .world .signal {
+    padding-top: 13.5svh;
+  }
+  .world .intro h1 {
+    font-size: min(28vw, 14.8svh);
+  }
+  .world .chapter:not(.signal, .terminal) h2,
+  .world .manifesto h2 {
+    font-size: min(15vw, 86px) !important;
+  }
+  .world .sheet-head {
+    margin-bottom: 18px;
+  }
+  .world .signal .lead {
+    bottom: 7svh;
+    left: 5.6vw;
+  }
+  .world .intro small {
+    font-size: 10px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .world .signal {
+    align-items: center;
+    padding-top: 6svh;
+  }
+  .world .intro h1 {
+    font-size: 21svh;
+  }
+  .world .signal .lead {
+    left: auto;
+    right: 5vw;
+    bottom: 16svh;
+    width: 34vw;
+  }
+}
+
+/* Ink on paper for the reading sequence, cobalt at the close. */
+.world :is(.architecture, .experiments, .history, .skills) {
+  --paper: #101721;
+  --muted: #405364;
+  --base: #f4f3ee;
+  --hot: #2536f6;
+  --line: #10172130;
+  color: var(--paper);
+  background: #f4f3ee;
+  border-block-start: 1px solid var(--line);
+  border-bottom: none;
+  color-scheme: light;
+}
+.world :is(.history, .skills) {
+  background: #dce6ec;
+}
+.world
+  :is(
+    .record p,
+    .history h3,
+    .skill-line span,
+    .sheet-head p,
+    .manifesto p,
+    .manifesto p.answer,
+    .trace span,
+    .experiment p,
+    .experiment .links a
+  ) {
+  color: #364756;
+  opacity: 1;
+}
+.world
+  :is(
+    .statement,
+    .record div p,
+    .experiment > a,
+    .experiment em,
+    .manifesto .links button,
+    .research .links a:first-child
+  ) {
+  color: #101721;
+}
+.world .experiment em {
+  color: var(--signal);
+}
+.world .trace svg {
+  filter: none;
+}
+.world .research .links a {
+  color: var(--signal);
+  text-underline-offset: 4px;
+}
+.world .replay select {
+  background: #fff;
+  color: #101721;
+  padding: 11px;
+}
+.world .replay button {
+  color: white;
+}
+.world .comparison {
+  min-height: 248px;
+}
+.scores {
+  margin: 20px 0;
+  list-style: none;
+  padding: 0;
+}
+.scores li {
+  display: grid;
+  grid-template-columns: 110px 1fr 53px;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 2;
+}
+.scores li span:last-child {
+  text-align: right;
+}
+.meter {
+  height: 9px;
+  background: #10172118;
+}
+.meter i {
+  display: block;
+  background: var(--signal);
+  height: 100%;
+  transform-origin: left;
+}
+.scores li + li i {
+  background: #364756;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .meter i {
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@media (max-width: 759px) {
+  .world .replay select {
+    padding: 9px 4px;
+  }
+  .scores li {
+    font-size: 13px;
+  }
+  .world .comparison {
+    min-height: 225px;
+  }
+}
