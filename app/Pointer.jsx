@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { CONDITIONS, media, prefersReducedMotion } from "./motion";
 import gsap from "gsap";
 
 // Three pointer behaviours that belong to the same hand.
@@ -15,9 +16,7 @@ export default function Pointer({ projects }) {
   const tag = useRef(null);
 
   useEffect(() => {
-    const fine = matchMedia("(hover: hover) and (pointer: fine)");
-    const still = matchMedia("(prefers-reduced-motion: reduce)");
-    if (!fine.matches || still.matches) return;
+    if (!media(CONDITIONS.fine) || prefersReducedMotion()) return;
 
     const card = peek.current;
     const label = tag.current;

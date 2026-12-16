@@ -9,23 +9,63 @@ import { useGSAP } from "@gsap/react";
 // Registered once for the module, not once per call of choreograph().
 gsap.registerPlugin(ScrollTrigger, SplitText, Flip, CustomEase, useGSAP);
 
-// Two eases for the whole site. "out" for anything arriving or settling,
-// "inOut" for anything already on screen changing state. A third curve is a
-// fork, not a refinement.
-CustomEase.create("out", "0.16, 1, 0.3, 1");
-CustomEase.create("inOut", "0.77, 0, 0.175, 1");
+// Two eases for the whole site, from .claude/motion-reference.md: "enter"
+// for anything arriving, opening or settling, "leave" for anything departing
+// or collapsing. The same control points are mirrored as CSS custom
+// properties in app/edition.css, so a curve cannot drift between a tween and
+// a transition. A third curve is a fork, not a refinement.
+export const EASE = { enter: "0.22, 1, 0.36, 1", leave: "0.55, 0, 1, 0.45" };
+CustomEase.create("enter", EASE.enter);
+CustomEase.create("leave", EASE.leave);
 
 // One duration scale. Reach for the name, never the number.
+// One duration scale: fast, base, slow, and hero for the page-load sequence
+// only. Durations inside a scrubbed timeline are shares of scroll distance,
+// not time, and are deliberately left off this scale.
 export const T = { hover: 0.15, state: 0.3, reveal: 0.6, hero: 0.9 };
 
 // The media conditions, written once. Everything scroll-linked or
 // pointer-driven is desktop-and-fine only; a phone gets the end state.
+// One matchMedia per query for the whole app. Components ask through these
+// instead of opening their own listener, so a preference change reaches
+// everything from one place and there is a single listener to remove.
+const LISTENERS = new Map();
+function track(query) {
+  let entry = LISTENERS.get(query);
+  if (!entry) {
+    const mql = matchMedia(query);
+    entry = { mql, subscribers: new Set() };
+    mql.addEventListener("change", () =>
+      entry.subscribers.forEach((fn) => fn(mql.matches)),
+    );
+    LISTENERS.set(query, entry);
+  }
+  return entry;
+}
+
+/** Current value of a media query. Call only in the browser. */
+export function media(query) {
+  return track(query).mql.matches;
+}
+
+/** Subscribe to a media query. Returns an unsubscribe function. */
+export function onMedia(query, fn) {
+  const entry = track(query);
+  entry.subscribers.add(fn);
+  return () => entry.subscribers.delete(fn);
+}
+
+export const prefersReducedMotion = () => media(CONDITIONS.reduce);
+export const onReducedMotion = (fn) => onMedia(CONDITIONS.reduce, fn);
+
 export const CONDITIONS = {
   desktop: "(min-width: 760px)",
   phone: "(max-width: 759px)",
   fine: "(hover: hover) and (pointer: fine)",
   reduce: "(prefers-reduced-motion: reduce)",
   pointerDesktop: "(hover: hover) and (pointer: fine) and (min-width: 760px)",
+  touch: "(hover: none), (max-width: 759px)",
+  noPreference: "(prefers-reduced-motion: no-preference)",
 };
 
 // Scroll and resize can fire several times per frame. Measure once per frame,
@@ -82,7 +122,7 @@ export function choreograph(root, active, go, reduced) {
       const title = veil.querySelector("span");
       title.textContent = destinations[i];
       transition = gsap
-        .timeline({ defaults: { ease: "inOut" } })
+        .timeline({ defaults: { ease: "enter" } })
         .fromTo(
           veil,
           { yPercent: 110, visibility: "visible" },
@@ -105,7 +145,7 @@ export function choreograph(root, active, go, reduced) {
           [],
           0.48,
         )
-        .to(veil, { yPercent: -110, duration: T.reveal }, 0.56)
+        .to(veil, { yPercent: -110, duration: T.reveal, ease: "leave" }, 0.56)
         .set(veil, { visibility: "hidden" });
       return;
     }
@@ -158,7 +198,7 @@ export function choreograph(root, active, go, reduced) {
               scale: 0.68,
               opacity: 0,
               duration: T.state,
-              ease: "out",
+              ease: "enter",
             },
             start + 0.42,
           )
@@ -170,7 +210,7 @@ export function choreograph(root, active, go, reduced) {
               opacity: 0,
               duration: T.state,
               stagger: { amount: 0.28, from: "center" },
-              ease: "out",
+              ease: "enter",
             },
             start + 0.41,
           );
@@ -178,7 +218,7 @@ export function choreograph(root, active, go, reduced) {
     });
     const enter = (trigger) =>
       gsap.timeline({
-        defaults: { duration: T.reveal, ease: "out" },
+        defaults: { duration: T.reveal, ease: "enter" },
         scrollTrigger: {
           trigger,
           start: "top 94%",
@@ -196,7 +236,7 @@ export function choreograph(root, active, go, reduced) {
         .from(project.querySelector(".cover"), {
           clipPath: "inset(96% 0 0 0)",
           duration: T.hero,
-          ease: "inOut",
+          ease: "enter",
         })
         .from(
           project.querySelector(".scene"),
@@ -294,7 +334,7 @@ export function choreograph(root, active, go, reduced) {
     archiveBox.dataset.archive = "live";
     measure();
     const archive = gsap.timeline({
-      defaults: { duration: 1, ease: "inOut" },
+      defaults: { duration: 1, ease: "enter" },
       onUpdate: paint,
       scrollTrigger: {
         trigger: ".more",
@@ -349,7 +389,7 @@ export function choreograph(root, active, go, reduced) {
         y: 25,
         opacity: 0.12,
         duration: T.reveal,
-        ease: "out",
+        ease: "enter",
         scrollTrigger: {
           trigger: block,
           start: "top 98%",
@@ -364,7 +404,7 @@ export function choreograph(root, active, go, reduced) {
           opacity: 0,
           stagger: 0.055,
           duration: T.reveal,
-          ease: "out",
+          ease: "enter",
           scrollTrigger: {
             trigger: tile,
             start: "top 87%",
@@ -374,7 +414,7 @@ export function choreograph(root, active, go, reduced) {
       }
     });
     const orbit = gsap.timeline({
-      defaults: { ease: "inOut" },
+      defaults: { ease: "enter" },
       scrollTrigger: {
         trigger: panels[0],
         start: "top top",
@@ -396,7 +436,7 @@ export function choreograph(root, active, go, reduced) {
       opacity: 0,
       duration: T.reveal,
       stagger: 0.09,
-      ease: "out",
+      ease: "enter",
     });
     // Headlines rise line by line out of their own mask. autoSplit re-splits
     // after a font swap or a width change and onSplit returns the tween, so
@@ -435,7 +475,7 @@ export function choreograph(root, active, go, reduced) {
             return gsap.from(self.lines, {
               yPercent: 103,
               duration: T.reveal,
-              ease: "out",
+              ease: "enter",
               stagger: 0.07,
               scrollTrigger: {
                 trigger: heading,
@@ -543,7 +583,7 @@ function galleryMotion(root, media) {
   });
   fan.from(
     lab.querySelector(".lab-title"),
-    { yPercent: 36, scale: 0.75, duration: 0.85, ease: "out" },
+    { yPercent: 36, scale: 0.75, duration: 0.85, ease: "enter" },
     0,
   );
   prints.forEach((print, i) => {
@@ -557,7 +597,7 @@ function galleryMotion(root, media) {
           rotation: side * 14,
           scale: 0.86,
           duration: 1,
-          ease: "inOut",
+          ease: "enter",
         },
         0,
       )
@@ -585,15 +625,15 @@ function galleryMotion(root, media) {
     const options = { signal: controller.signal };
     const moveX = gsap.quickTo(preview, "x", {
       duration: T.state,
-      ease: "out",
+      ease: "enter",
     });
     const moveY = gsap.quickTo(preview, "y", {
       duration: T.state,
-      ease: "out",
+      ease: "enter",
     });
     const tilt = gsap.quickTo(preview, "rotation", {
       duration: T.state,
-      ease: "out",
+      ease: "enter",
     });
     const reveal = gsap.fromTo(
       preview,
@@ -603,7 +643,7 @@ function galleryMotion(root, media) {
         autoAlpha: 1,
         paused: true,
         duration: T.state,
-        ease: "out",
+        ease: "enter",
       },
     );
     let current = -1;
@@ -642,7 +682,7 @@ function galleryMotion(root, media) {
         gsap.to(reel, {
           yPercent: -100 * wanted,
           duration: T.state,
-          ease: "inOut",
+          ease: "enter",
           overwrite: true,
         });
         reveal.play();
@@ -720,11 +760,11 @@ function footerMotion(root, media) {
       .forEach((link) => {
         const x = gsap.quickTo(link, "x", {
           duration: T.state,
-          ease: "out",
+          ease: "enter",
         });
         const y = gsap.quickTo(link, "y", {
           duration: T.state,
-          ease: "out",
+          ease: "enter",
         });
         const reset = () => {
           x(0);

@@ -1,6 +1,12 @@
 import { projects } from "./projects";
 import { order } from "./Console";
 import { useEffect, useRef, useState } from "react";
+import {
+  CONDITIONS,
+  media,
+  onMedia,
+  prefersReducedMotion,
+} from "./motion";
 
 export function Navigation({ index, go }) {
   const menu = useRef(null);
@@ -8,14 +14,14 @@ export function Navigation({ index, go }) {
   const bar = useRef(null);
   const [expanded, setExpanded] = useState(false);
   useEffect(() => {
-    const narrow = matchMedia("(max-width:759px)");
+
     let previous = window.scrollY;
     const dock = bar.current;
     function track() {
       const y = Math.max(window.scrollY, 0);
       if (Math.abs(y - previous) < 10) return;
       dock.dataset.away = String(
-        narrow.matches &&
+        media(CONDITIONS.phone) &&
           y > 100 &&
           y > previous &&
           y + innerHeight < document.documentElement.scrollHeight - 40 &&
@@ -28,10 +34,10 @@ export function Navigation({ index, go }) {
       dock.dataset.away = "false";
     }
     window.addEventListener("scroll", track, { passive: true });
-    narrow.addEventListener("change", reset);
+    const stopNarrow = onMedia(CONDITIONS.phone, reset);
     return () => {
       window.removeEventListener("scroll", track);
-      narrow.removeEventListener("change", reset);
+      stopNarrow();
     };
   }, []);
   // Keep the active link visible without scrolling the page itself.
@@ -44,14 +50,12 @@ export function Navigation({ index, go }) {
     if (link.left < bounds.left + 12 || link.right > bounds.right - 26) {
       row.scrollBy({
         left: link.left + link.width / 2 - bounds.left - bounds.width / 2,
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth",
+        behavior: prefersReducedMotion() ? "instant" : "smooth",
       });
     }
   }, [index]);
   function navigate(i) {
-    if (i === 1 && matchMedia("(max-width:759px)").matches) {
+    if (i === 1 && media(CONDITIONS.phone)) {
       const rect = trigger.current.getBoundingClientRect();
       menu.current.style.left =
         Math.max(

@@ -3,7 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 
-import { choreograph, T } from "./motion";
+import {
+  choreograph,
+  onReducedMotion,
+  prefersReducedMotion,
+  T,
+} from "./motion";
 import { projects } from "./projects";
 
 import { Navigation, Clock } from "./Atlas";
@@ -65,13 +70,8 @@ export default function Home() {
   const [copied, setCopied] = useState("Copy email");
 
   useEffect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => setReduced(media.matches);
-    change();
-    media.addEventListener("change", change);
-    return () => {
-      media.removeEventListener("change", change);
-    };
+    setReduced(prefersReducedMotion());
+    return onReducedMotion(setReduced);
   }, []);
   // The page-load sequence: one orchestrated moment, scoped to the page so
   // useGSAP reverts it on unmount and re-runs it only when the reduced-motion
@@ -91,16 +91,16 @@ export default function Home() {
       const letters = curtain.querySelectorAll(".opening-name b");
       const caption = curtain.querySelector("small");
       gsap
-        .timeline({ defaults: { ease: "out" } })
+        .timeline({ defaults: { ease: "enter" } })
         .fromTo(
           dial,
           { rotation: -180, scale: 0 },
-          { rotation: 90, scale: 1, duration: T.hero, ease: "out" },
+          { rotation: 90, scale: 1, duration: T.hero, ease: "enter" },
         )
         .fromTo(
           letters,
           { y: 0, yPercent: 112 },
-          { yPercent: 0, duration: T.reveal, stagger: 0.09, ease: "out" },
+          { yPercent: 0, duration: T.reveal, stagger: 0.09, ease: "enter" },
           0.18,
         )
         .fromTo(
@@ -112,12 +112,12 @@ export default function Home() {
         .to(caption, { opacity: 0, duration: T.hover }, 1)
         .to(
           letters,
-          { yPercent: -110, stagger: 0.05, duration: T.state, ease: "inOut" },
+          { yPercent: -110, stagger: 0.05, duration: T.state, ease: "leave" },
           0.97,
         )
         .to(
           dial,
-          { rotation: 270, scale: 0, duration: T.reveal, ease: "inOut" },
+          { rotation: 270, scale: 0, duration: T.reveal, ease: "leave" },
           1,
         )
         .to(
@@ -125,13 +125,13 @@ export default function Home() {
           {
             yPercent: -101,
             duration: T.reveal,
-            ease: "inOut",
+            ease: "leave",
             onComplete: () => curtain?.setAttribute("hidden", ""),
           },
           1.18,
         );
       gsap
-        .timeline({ delay: 1.38, defaults: { ease: "out" } })
+        .timeline({ delay: 1.38, defaults: { ease: "enter" } })
         .from(".engineer h1 b", { yPercent: 110, duration: T.hero, stagger: 0.1 })
         .from(".pitch p", { yPercent: 105, duration: T.hero }, 0.32)
         .from(

@@ -976,7 +976,7 @@ h2 {
   color: white;
   width: 32px;
   height: 32px;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.32s var(--ease-enter);
 }
 .lead button:hover span {
   transform: translateY(4px);
@@ -1065,7 +1065,7 @@ h2 {
   background: var(--signal);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.38s var(--ease-enter);
 }
 .research h2 {
   margin: 2svh 0;
@@ -1165,7 +1165,7 @@ h2 {
   color: white;
   font-size: 11px;
   letter-spacing: 0.04em;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.3s var(--ease-enter);
 }
 .address button:hover {
   transform: translateY(-3px);
@@ -2268,7 +2268,7 @@ body {
 }
 @media (prefers-reduced-motion: no-preference) {
   .meter i {
-    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.42s var(--ease-enter);
   }
 }
 @media (max-width: 759px) {
@@ -2298,7 +2298,7 @@ body {
 .prediction { margin-top:12px; display:grid; gap:3px; border-top:1px solid var(--line); padding-top:10px }
 @media (prefers-reduced-motion:no-preference) {
   .tracks i { transition: background-color .28s }
-  .scores .meter { animation: sweep-in .65s cubic-bezier(.22,1,.36,1) }
+  .scores .meter { animation: sweep-in .65s var(--ease-enter) }
   .prediction span { animation: answer-in .32s ease-out }
 }
 @keyframes sweep-in { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }

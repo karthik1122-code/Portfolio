@@ -524,7 +524,7 @@
   .plate video {
     transform: translateY(25%) scale(0.95);
     transition:
-      transform 0.5s cubic-bezier(0.2, 1, 0.36, 1),
+      transform 0.5s var(--ease-enter),
       opacity 0.2s;
   }
   .plate video.playing {
@@ -616,7 +616,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .mast i {
-    transition: transform 0.36s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: transform 0.36s var(--ease-enter);
   }
   .mast button:is(:hover, :focus-visible) i {
     transform: translateY(-100%);
@@ -1332,7 +1332,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .mast {
-    transition: transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition: transform 0.42s var(--ease-enter);
   }
   .mast button[aria-current]::after {
     animation: dotIn 0.35s both;
@@ -1343,7 +1343,7 @@
     }
   }
   .matrix :is(.network b, .mailcell svg, .gitcell svg, .jump svg) {
-    transition: transform 0.5s cubic-bezier(0.2, 1.5, 0.3, 1);
+    transition: transform 0.5s var(--ease-enter);
   }
   .matrix :is(.network, .mailcell, .gitcell):is(:hover, :focus-visible) > * {
     transform: rotate(-12deg) scale(1.2);
@@ -1361,7 +1361,7 @@
   }
   .plate img {
     transition:
-      scale 0.8s cubic-bezier(0.22, 0.61, 0.36, 1),
+      scale 0.8s var(--ease-enter),
       opacity 0.5s;
   }
   .print:hover img {
@@ -1370,7 +1370,7 @@
   .plate video {
     transition:
       opacity 0.35s,
-      clip-path 0.63s cubic-bezier(0.19, 1, 0.22, 1),
+      clip-path 0.63s var(--ease-enter),
       transform 0.5s;
     clip-path: inset(100% 0 0);
   }
@@ -1505,7 +1505,7 @@
     animation: fog 0.32s both;
   }
   .projectPicker[open] section > * {
-    animation: rise 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    animation: rise 0.45s var(--ease-enter) both;
   }
   .projectPicker section > :nth-child(2) {
     animation-delay: 0.035s;
@@ -2069,7 +2069,7 @@ dialog:not(.trail) :is(p, li) {
 @media (prefers-reduced-motion: no-preference) {
   .artwork {
     transition:
-      transform 0.9s cubic-bezier(0.2, 0.65, 0.2, 1),
+      transform 0.9s var(--ease-enter),
       filter 0.42s;
   }
   .screening .artwork {
@@ -2079,7 +2079,7 @@ dialog:not(.trail) :is(p, li) {
     transform: scale(0.76);
     transition:
       opacity 0.28s,
-      transform 0.52s cubic-bezier(0.19, 1, 0.22, 1);
+      transform 0.52s var(--ease-enter);
   }
   .screening .project-reel {
     transform: none;
@@ -2266,7 +2266,7 @@ dialog:not(.trail) :is(p, li) {
     background: linear-gradient(var(--signal), var(--signal)) left bottom / 0
       1px no-repeat;
     transition:
-      background-size 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+      background-size 0.44s var(--ease-enter),
       color 0.22s,
       translate 0.32s;
   }
@@ -2292,7 +2292,7 @@ dialog:not(.trail) :is(p, li) {
     z-index: 1;
   }
   .world .replay button[aria-label="Swap runs"] {
-    transition: rotate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: rotate 0.4s var(--ease-enter);
   }
   .world .replay button[aria-label="Swap runs"]:is(:hover, :focus-visible) {
     rotate: 180deg;
@@ -2376,7 +2376,7 @@ dialog:not(.trail) :is(p, li) {
 @media (prefers-reduced-motion: no-preference) {
   .lab-print img,
   .lab-print span i {
-    transition: transform 0.75s cubic-bezier(0.19, 1, 0.22, 1);
+    transition: transform 0.75s var(--ease-enter);
   }
   .lab-print:is(:hover, :focus-visible) img {
     transform: scale(1.08);
@@ -2567,7 +2567,7 @@ dialog:not(.trail) :is(p, li) {
   .directory .entry img,
   .directory .entry > :nth-child(2),
   .browse-work button svg {
-    transition: transform 0.48s cubic-bezier(0.2, 0.85, 0.25, 1);
+    transition: transform 0.48s var(--ease-enter);
   }
   .directory .entry:is(:hover, :focus-within) img {
     transform: translateX(-12%) rotate(-5deg) scale(1.18);
@@ -2650,7 +2650,7 @@ dialog:not(.trail) :is(p, li) {
 }
 @media (prefers-reduced-motion: no-preference) {
   .work-stack img {
-    transition: transform 0.55s cubic-bezier(0.18, 0.84, 0.26, 1.15);
+    transition: transform 0.55s var(--ease-enter);
   }
   .work-stack:is(:hover, :focus-visible) img:first-child {
     transform: translate(-35%, -22%) rotate(-25deg);
@@ -2901,7 +2901,7 @@ dialog:not(.trail) :is(p, li) {
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.4s cubic-bezier(0.22, 0.9, 0.24, 1);
+  transition: transform 0.4s var(--ease-enter);
 }
 .mast > div button:is(:hover, :focus-visible, [aria-current])::after {
   transform: scaleX(1);
@@ -2975,7 +2975,7 @@ dialog:not(.trail) :is(p, li) {
   transform: translate3d(-50%, -50%, 0) scale(0.82);
   transition:
     opacity 0.35s ease,
-    transform 0.55s cubic-bezier(0.22, 0.9, 0.24, 1);
+    transform 0.55s var(--ease-enter);
   box-shadow: 0 18px 50px -24px rgba(16, 16, 15, 0.5);
   background: var(--base);
 }
@@ -3124,7 +3124,7 @@ dialog:not(.trail) :is(p, li) {
   transform: translate3d(-50%, -140%, 0) scale(0.8);
   transition:
     opacity 0.25s ease,
-    transform 0.45s cubic-bezier(0.22, 0.9, 0.24, 1);
+    transform 0.45s var(--ease-enter);
 }
 .cursor-tag[data-shown="true"] {
   opacity: 1;
@@ -3384,8 +3384,8 @@ html {
    change on hover so a height or layout change can never animate. */
 .world .rail i {
   transition:
-    background-color 0.15s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    background-color 0.15s var(--ease-enter),
+    transform 0.15s var(--ease-enter);
 }
 
 /* Hover feedback is colour and opacity at one speed. Beats the per-rule
@@ -3396,7 +3396,7 @@ html {
 .engineer .evidence > div > :is(a, button),
 .world .trace span {
   transition-duration: 0.15s;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-timing-function: var(--ease-enter);
 }
 
 /* SplitText builds one wrapper per line and the mask clips it. The heading
@@ -3409,4 +3409,16 @@ html {
 }
 .mask:has(.reveal-line) b {
   white-space: normal;
+}
+
+/* ---------------------------------------------------------------
+   Motion unify pass. The two curves from .claude/motion-reference.md,
+   mirrored from the CustomEase control points registered in
+   app/motion.js, so a transition and a tween cannot drift apart.
+   Every easing curve that used to be written out in these stylesheets
+   now points at one of these two.
+   --------------------------------------------------------------- */
+:root {
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-leave: cubic-bezier(0.55, 0, 1, 0.45);
 }

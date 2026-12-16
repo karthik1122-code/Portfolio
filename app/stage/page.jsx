@@ -1,5 +1,6 @@
 "use client";
 import { Component, useEffect, useRef, useState } from "react";
+import { onReducedMotion, prefersReducedMotion } from "../motion";
 import dynamic from "next/dynamic";
 import { Vector2 } from "three";
 import gsap from "gsap";
@@ -32,19 +33,18 @@ export default function Stage() {
   const [hidden, setHidden] = useState(false);
   const [reduced, setReduced] = useState(true);
   useEffect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
     function motion() {
-      setReduced(media.matches);
+      setReduced(prefersReducedMotion());
     }
     function visibility() {
       setHidden(document.hidden);
     }
     motion();
     visibility();
-    media.addEventListener("change", motion);
+    const stopMotion = onReducedMotion(motion);
     document.addEventListener("visibilitychange", visibility);
     return () => {
-      media.removeEventListener("change", motion);
+      stopMotion();
       document.removeEventListener("visibilitychange", visibility);
     };
   }, []);

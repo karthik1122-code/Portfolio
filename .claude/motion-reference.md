@@ -8,13 +8,16 @@ apple.com and gsap.com/showcase at 1440x900 and 390x844 on 16 Dec 2026.
 
 | Name | GSAP | CSS mirror | Use |
 |---|---|---|---|
-| enter | `power3.out` | `cubic-bezier(0.22, 1, 0.36, 1)` | anything arriving, opening, settling |
-| leave | `power2.in` | `cubic-bezier(0.55, 0, 1, 0.45)` | anything departing or collapsing |
+| enter | `CustomEase "enter"` | `var(--ease-enter)` | anything arriving, opening, settling |
+| leave | `CustomEase "leave"` | `var(--ease-leave)` | anything departing or collapsing |
 
-Both already exist in this repo; `power3.out` and `cubic-bezier(0.22, 1, 0.36, 1)`
-are the most used values in `app/motion.js` and `app/edition.css`. Everything
-else is a fork and should be migrated, not extended. Never `ease-in` on
-something the user is waiting for: it delays the moment they are watching.
+Both are registered once in `app/motion.js` from the same two control points,
+`0.22, 1, 0.36, 1` and `0.55, 0, 1, 0.45`, and mirrored as CSS custom
+properties, so a curve cannot drift between a tween and a transition.
+
+Every other curve is a fork and should be migrated, not extended. Never
+`ease-in` on something the user is waiting for: it delays the moment they
+are watching.
 
 ## Durations — one scale
 
@@ -22,11 +25,13 @@ something the user is waiting for: it delays the moment they are watching.
 |---|---|---|
 | fast | 0.15 | hover, press, colour, focus ring |
 | base | 0.3 | entrances, state changes, almost everything |
-| slow | 0.6 | once-per-page hero reveal, scroll-linked only |
+| slow | 0.6 | section reveals, scroll-linked only |
+| hero | 0.9 | page-load sequence only, once per page |
 
 All six references cluster between 0.1s and 0.35s. Long values (0.7s–1.4s)
-appear only on marketing hero reveals that play once. Anything above `base`
-needs a reason in the diff.
+appear only on hero reveals that play once, which is what `hero` is for and
+the only place it may be used. Anything above `base` needs a reason in the
+diff.
 
 ## Rules
 

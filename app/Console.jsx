@@ -1,4 +1,5 @@
 import gsap from "gsap";
+import { prefersReducedMotion } from "./motion";
 import { useEffect, useRef, useState } from "react";
 import { projects } from "./projects";
 export const order = [2, 3, 1, 0, 4];
@@ -102,7 +103,7 @@ export function Directory({ exit, open, jump }) {
       matches(Object.values(entry.item).join(" ")),
   );
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
       const rows = modal.current.querySelectorAll(".entry");
       if (rows.length)

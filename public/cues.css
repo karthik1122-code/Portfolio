@@ -47,7 +47,7 @@ button[data-sound] svg {
     animation: exit-page 0.42s both;
   }
   ::view-transition-new(root) {
-    animation: enter-page 0.63s cubic-bezier(0.76, 0, 0.24, 1) both;
+    animation: enter-page 0.63s var(--ease-enter) both;
   }
   @keyframes exit-page {
     to {
@@ -64,7 +64,7 @@ button[data-sound] svg {
     }
   }
   body > main :is(h1, h2) {
-    animation: lab-title 0.7s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+    animation: lab-title 0.7s var(--ease-enter) both;
   }
   @keyframes lab-title {
     from {
