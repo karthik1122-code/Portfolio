@@ -1,77 +1,50 @@
 const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
 require('fs').mkdirSync('captures',{recursive:true})
-async function scan(browser,name,url,width) {
- const height=width===390?844:820
- const page=await browser.newPage({viewport:{width,height},isMobile:width===390,hasTouch:width===390})
- const id=name+width
- const wait=ms=>page.waitForTimeout(ms)
- const shot=async label=>page.screenshot({path:'captures/'+id+'-'+label+'.jpg',quality:78,timeout:8000})
- const go=async y=>page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),y)
- page.on('pageerror',e=>console.log(id,'error',e.message.slice(0,130)))
- page.on('response',r=>{if(r.status()>=400)console.log(id,r.status(),r.url().split('?')[0].slice(0,110))})
- try {
- page.setDefaultTimeout(6500)
- const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:35000})
- for(let n=0;n<22 && !await page.locator('.circuit').count();n++){await wait(4000);await page.reload({waitUntil:'domcontentloaded',timeout:30000})}
- await page.locator('.circuit').waitFor({state:'attached'})
- await wait(900);await shot('intro')
- await wait(4700);await shot('hero')
- console.log(id,await page.evaluate(()=>[document.title,innerWidth,document.body.scrollWidth,document.documentElement.scrollHeight]))
- await page.mouse.move(230,400)
- for(let i=0;i<12;i++){await page.mouse.wheel(0,115);await wait(45)};await wait(1900);await shot('work')
- if(name==='ku'){
- for(const selector of ['.print','.lab-stage','.bio','.record','.skill-line']){
- const el=page.locator(selector).first()
- await el.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
- await wait(1050)
- if(width>390)await el.hover({timeout:3000}).catch(()=>{})
- await wait(700);await shot(selector.slice(1));if(selector==='.print')console.log(id,'video',await el.evaluate(e=>Array.from(e.querySelectorAll('video'),v=>[v.paused,v.currentTime])))
- }
- }
- if(name==='ds')for(let i=0;i<50;i++){await page.mouse.wheel(0,240);await wait(30)}
- await page.mouse.wheel(0,60000);await go(99999);await wait(2600)
- for(const [i,offset] of [0,170,415,580,780,580,415,170,0].entries()){
- await go(await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight)-offset)
- await wait(420)
- if([0,2,4].includes(i))await shot('bottom'+i)
- if(name==='ku')console.log(id,offset,await page.evaluate(()=>[scrollY,...['.terminal','.signature','.footerlinks'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().top)),getComputedStyle(document.querySelector('.signature .ink')).clipPath]))
- }
- if(name==='ku'){
- await page.getByRole('button',{name:/Back to top/}).click({timeout:3000})
- await wait(580);await shot('transition');await wait(1300)
- console.log(id,'top',await page.evaluate(()=>scrollY))
- await page.locator('.work-stack').click({timeout:3500});await wait(950)
- if(await page.locator('#study-name').innerText()!=='RecoverFlow')throw Error('featured project mismatch')
- await page.keyboard.press('Escape');await wait(950)
- await page.locator('.browse-work button').click()
- await page.locator('.index-types button').last().waitFor()
- await wait(600);await shot('index')
- await page.locator('.index-types button').last().click();await wait(550);console.log(id,'labs',await page.locator('.entry').count())
- await page.keyboard.press('Escape'); await wait(300)
- for(const el of await page.locator('.print,.more button').all()){
- await el.click({timeout:4000});await wait(1050);const study=await page.locator('#study-name').textContent({timeout:2000})
- console.log(id,'study',study,await page.evaluate(()=>{const d=document.querySelector('dialog[open]');return d.scrollWidth-d.clientWidth}))
- if(study==='DocuMind')await shot('study')
- await page.getByRole('tab',{name:'Architecture'}).click()
- await wait(600)
- const route=page.getByRole('list',{name:'Request path'})
- if(await route.locator('li').count()!==4)throw Error('missing architecture')
- if(study==='DocuMind'){await route.evaluate(e=>e.scrollIntoView({block:'center'}));await wait(600);await shot('route')}
- await page.getByRole('tab',{name:'Product UI'}).click()
- await page.keyboard.press('Escape');await wait(850)
- }
- for(const lab of ['tinygpt','evalkit']){
- await page.goto(url+'labs/'+lab+'/');await wait(1200)
- await page.locator(lab==='tinygpt'?'#step':'#swap').click({timeout:3500});await wait(600);await shot(lab)
- console.log(id,lab,await page.evaluate(()=>[document.documentElement.scrollWidth,document.querySelector('#count,.summary strong')?.textContent]))
- }
- for(const path of ['projects','about','labs/','contact','projects/documind','skills','stage']){
- const res=await page.goto(url+path);await wait(1400);console.log(id,path,res.status(),page.url(),await page.title())
- }
- }
- }catch(e){process.exitCode=1;console.log(id,e.stack.slice(0,680))}finally{await page.close()}
+async function scan(b,width){
+const mobile=width<760
+const p=await b.newPage({viewport:{width,height:mobile?844:820},isMobile:mobile,hasTouch:mobile})
+p.setDefaultTimeout(7500)
+const wait=ms=>p.waitForTimeout(ms),shot=k=>p.screenshot({path:'captures/'+width+'-'+k+'.jpg',quality:88})
+const act=async el=>mobile?el.tap():el.click()
+const loc=s=>p.locator(s)
+p.on('pageerror',e=>{console.log(width,e.message);process.exitCode=1})
+try{
+for(let i=0;i<32;i++){
+await p.goto('https://karthikuppari.vercel.app/',{waitUntil:'domcontentloaded',timeout:30000})
+if(await loc('.mobile-menu').count()&&await loc('.markword img').evaluate(e=>e.complete&&e.naturalWidth>0))break
+await wait(3500)
 }
-;(async()=>{
-const browser=await chromium.launch({channel:'chrome',headless:true})
-try{await Promise.all([1280,390].map(width=>Promise.all(Object.entries({ku:'https://karthikuppari.vercel.app/'}).map(([name,url])=>scan(browser,name,url,width)))))}finally{await browser.close()}
-})()
+await wait(4400);await shot('hero')
+assert.equal(await loc('.mobile-menu').isVisible(),mobile)
+assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
+if(mobile){
+await act(loc('.mobile-menu'));await wait(550);await shot('menu')
+assert.equal(await loc('.directory .links button').count(),7)
+await act(loc('.directory .dirhead button'));await wait(450)
+await act(loc('.mast [aria-label="Projects"]'));await wait(500);await shot('picker')
+await act(loc('.projectPicker section button'));await wait(1700)
+}
+await loc('.print').first().evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+await wait(1350);await shot('gallery')
+const items=await loc('.print,.more button').all();assert.equal(items.length,5)
+for(const el of items){
+await act(el);await wait(900)
+const name=await loc('#study-name').innerText()
+await act(p.getByRole('button',{name:/View full screenshot/}))
+const v=loc('dialog[open] dialog[open]')
+await v.locator('img').evaluate(e=>e.decode())
+await act(v.getByRole('button',{name:'Zoom in'}))
+await wait(250)
+assert(await v.locator('img').evaluate(e=>e.clientWidth>e.parentElement.clientWidth))
+if(name==='DocuMind')await shot('zoom')
+await act(v.getByRole('button',{name:'Zoom out'}))
+if(mobile)await act(v.getByRole('button',{name:/Close/}));else await p.keyboard.press('Escape')
+assert.equal(await loc('dialog[open]').count(),1)
+await act(loc('dialog[open] header button').first());await wait(900)
+console.log(width,name,'ok')
+}
+}catch(e){console.log(width,e.stack.slice(0,800));await shot('failure');process.exitCode=1}
+finally{await p.close()}
+}
+;(async()=>{const b=await chromium.launch({channel:'chrome'});try{await Promise.all([360,390,1280].map(w=>scan(b,w)))}finally{await b.close()}})()
