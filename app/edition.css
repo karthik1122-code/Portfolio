@@ -3211,6 +3211,7 @@ dialog:not(.trail) :is(p, li) {
     align-content: center;
   }
   .engineer .work-stack {
+    grid-area: auto;
     background: #eff1fc;
     padding: 9% 0 6%;
     overflow: hidden;
@@ -3241,3 +3242,4 @@ dialog:not(.trail) :is(p, li) {
   .world .engineer { row-gap: 12px; }
   .engineer .work-stack { padding: 10% 0 5%; }
 }
+@media (max-width: 759px) { .world .engineer h1 { font-size: 21vw; } }
