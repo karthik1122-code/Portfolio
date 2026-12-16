@@ -12,7 +12,7 @@ p.on('pageerror',e=>{console.log(width,e.message);process.exitCode=1})
 try{
 for(let i=0;i<32;i++){
 await p.goto('https://karthikuppari.vercel.app/',{waitUntil:'domcontentloaded',timeout:30000})
-if(await loc('.mobile-menu').count()&&await loc('.markword img').evaluate(e=>e.complete&&e.naturalWidth>0))break
+if(await loc('.mobile-menu').count() && (!mobile || await p.evaluate(()=>Array.from(document.styleSheets).some(s=>{try{return Array.from(s.cssRules).some(r=>r.cssText.includes('dirhead + .links')||r.cssText.includes('dirhead+.links'))}catch{return false}})))&&await loc('.markword img').evaluate(e=>e.complete&&e.naturalWidth>0))break
 await wait(3500)
 }
 await wait(4400);await shot('hero')
@@ -20,7 +20,7 @@ assert.equal(await loc('.mobile-menu').isVisible(),mobile)
 assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
 if(mobile){
 await act(loc('.mobile-menu'));await wait(550);await shot('menu')
-assert.equal(await loc('.directory .links button').count(),7)
+assert.equal(await loc('.directory .dirhead + .links button').count(),7)
 await act(loc('.directory .dirhead button'));await wait(450)
 await act(loc('.mast [aria-label="Projects"]'));await wait(500);await shot('picker')
 await act(loc('.projectPicker section button'));await wait(1700)
