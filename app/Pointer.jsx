@@ -142,6 +142,8 @@ export default function Pointer({ projects }) {
           <img
             key={project.slug}
             src={`/art/${project.slug}.webp`}
+                srcSet={`/art/${project.slug}-480.webp 480w, /art/${project.slug}-800.webp 800w, /art/${project.slug}.webp 1200w`}
+                sizes="280px"
             alt=""
             width="1200"
             height="800"

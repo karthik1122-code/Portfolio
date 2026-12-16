@@ -184,6 +184,8 @@ export function Directory({ exit, open, jump }) {
             )}
             <img
               src={`/art/${slug}.webp`}
+                srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`}
+                sizes="(max-width: 860px) 28vw, 130px"
               loading="lazy"
               alt=""
               width="1200"

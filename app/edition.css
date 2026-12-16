@@ -3637,3 +3637,14 @@ html {
     font-size: clamp(76px, calc(37px + 10.8vw), 132px);
   }
 }
+
+/* The cover artwork is an <img> now rather than a CSS background, so that it
+   can carry a srcset. It still fills the frame the same way center/cover did,
+   and the brightness filter on .screening .artwork still applies, because it
+   is inherited by the child. */
+.artwork img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

@@ -451,6 +451,8 @@ export default function Study({ id, close, open, quiet = false }) {
           <span className={css.nextArt}>
             <img
               src={`/art/${next.slug}.webp`}
+                srcSet={`/art/${next.slug}-480.webp 480w, /art/${next.slug}-800.webp 800w, /art/${next.slug}.webp 1200w`}
+                sizes="(max-width: 860px) 88vw, 34vw"
               alt=""
               width="1200"
               height="800"

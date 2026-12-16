@@ -145,10 +145,21 @@ function Plate({ id = undefined, lab = undefined }) {
   return (
     <div ref={frame} className="cover" aria-hidden="true">
       <div className="scene">
-        <div
-          className="artwork"
-          style={{ backgroundImage: "url(/art/" + slug + ".webp)" }}
-        />
+        <div className="artwork">
+          {/* A real image rather than a CSS background, so the browser can
+              pick a width. As a background it always fetched the 1200px file,
+              which was 1.37MB across the seven covers on first view. */}
+          <img
+            alt=""
+            loading="lazy"
+            decoding="async"
+            width="1200"
+            height="800"
+            src={`/art/${slug}-800.webp`}
+            srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`}
+            sizes="(max-width: 860px) 100vw, 55vw"
+          />
+        </div>
         <div className="project-reel">
           {lab ? (
             <LabFilm lab={lab} />

@@ -335,7 +335,7 @@ export default function Home() {
             <aside aria-label="Featured engineering work">
               <button className="work-stack" aria-label="Browse all projects" aria-haspopup="dialog" onClick={() => setOpened("index")}>
                 {["cognispace","documind","recoverflow"].map(slug => (
-                  <img key={slug} alt="" width="1200" height="800" src={`/art/${slug}.webp`} />
+                  <img key={slug} alt="" width="1200" height="800" src={`/art/${slug}.webp`} srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`} sizes="(max-width: 860px) 46vw, 36vw" />
                 ))}
               </button>
               <div className="proof">
@@ -461,6 +461,8 @@ export default function Home() {
                     <div>
                       <img
                         src={`/art/${id}.webp`}
+                        srcSet={`/art/${id}-480.webp 480w, /art/${id}-800.webp 800w, /art/${id}.webp 1200w`}
+                        sizes="(max-width: 860px) 88vw, 34vw"
                         width="1200"
                         height="800"
                         alt=""
