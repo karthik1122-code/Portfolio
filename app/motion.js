@@ -113,7 +113,7 @@ export function choreograph(root, active, go, reduced) {
       });
       travel
         .to(".strip", { xPercent: -75 }, 0)
-        .to(".strip>b", { x: () => innerWidth * 3.65, rotation: 720 }, 0);
+        .to(".strip>b", { x: () => innerWidth * 3.42, rotation: 720 }, 0);
       root.querySelectorAll(".discipline").forEach((panel, i) => {
         const start = i * 2;
         travel
@@ -239,28 +239,52 @@ export function choreograph(root, active, go, reduced) {
         delay: 0.16,
       });
     }
-    // Paired tweens transfer one preview's height to the next, keeping
-    // the archive height constant while scrolling in either direction.
-    const items = Array.from(root.querySelectorAll(".more > :is(a,button)"));
+    // The archive keeps one preview open and hands it to the next as you
+    // scroll. Layout stays still: each preview overlaps the row below it by
+    // its own height (--more-h), and only transforms and clip-path move.
+    const archiveBox = root.querySelector(".more");
+    const items = Array.from(archiveBox.querySelectorAll(":scope > :is(a,button)"));
+    const previews = items.map((item) => item.firstElementChild);
+    const titles = items.map((item) => item.lastElementChild);
+    const open = Object.fromEntries(items.map((_, i) => ["p" + i, i ? 0 : 1]));
+    let tall = 0;
+    const measure = () => {
+      tall = items[0].clientWidth / 1.5;
+      archiveBox.style.setProperty("--more-h", tall + "px");
+    };
+    const paint = () => {
+      let above = 0;
+      items.forEach((item, i) => {
+        const shown = open["p" + i];
+        gsap.set(item, { y: above * tall });
+        gsap.set(titles[i], { y: shown * tall });
+        gsap.set(previews[i], {
+          clipPath: `inset(0% 0% ${(1 - shown) * 100}% 0%)`,
+        });
+        above += shown;
+      });
+    };
+    archiveBox.dataset.archive = "live";
+    measure();
     const archive = gsap.timeline({
       defaults: { duration: 1, ease: "power2.inOut" },
+      onUpdate: paint,
       scrollTrigger: {
         trigger: ".more",
         start: "top 34%",
         end: "bottom 70%",
         scrub: 0.28,
-        invalidateOnRefresh: true,
+        onRefreshInit: measure,
+        onRefresh: paint,
       },
     });
-    const height = () => items[0].clientWidth / 1.5;
     items.forEach((item, i) => {
-      const preview = item.firstElementChild;
-      const title = item.lastElementChild;
+      const key = "p" + i;
       if (i) {
         archive
-          .fromTo(preview, { height: 0 }, { height }, i - 1)
+          .fromTo(open, { [key]: 0 }, { [key]: 1 }, i - 1)
           .fromTo(
-            title,
+            titles[i],
             { opacity: 0.46, scale: 0.64 },
             { opacity: 1, scale: 1 },
             i - 1,
@@ -268,10 +292,18 @@ export function choreograph(root, active, go, reduced) {
       }
       if (i < items.length - 1) {
         archive
-          .to(preview, { height: 0 }, i)
-          .to(title, { opacity: 0.46, scale: 0.64 }, i);
+          .to(open, { [key]: 0 }, i)
+          .to(titles[i], { opacity: 0.46, scale: 0.64 }, i);
       }
     });
+    paint();
+    const stopArchive = () => {
+      delete archiveBox.dataset.archive;
+      archiveBox.style.removeProperty("--more-h");
+      gsap.set([...items, ...titles, ...previews], {
+        clearProps: "transform,clipPath",
+      });
+    };
     gsap.from(".bio .word", {
       opacity: 0.22,
       stagger: 0.055,
@@ -393,7 +425,10 @@ export function choreograph(root, active, go, reduced) {
         i * 0.105,
       );
     });
-    return stopFooter;
+    return () => {
+      stopFooter();
+      stopArchive();
+    };
   }, root);
   return () => {
     transition?.kill();

@@ -3313,3 +3313,50 @@ html {
     align-items: flex-start;
   }
 }
+
+/* Archive: with motion on, each preview overlaps the row below it by its own
+   height and is revealed with clip-path, so scrolling never re-lays out the
+   page. Without the script the previews stay in normal flow. */
+.more[data-archive] > :is(a, button) .cover {
+  height: auto;
+  margin-bottom: calc(-1 * var(--more-h, 0px));
+}
+.more[data-archive] > :last-child {
+  margin-bottom: var(--more-h, 0px);
+}
+
+/* Nav: only the current section gets the full signal underline. Hover and
+   keyboard focus on any other item show a faint rule, so a resting pointer
+   never reads as a second current item. */
+.mast > div button:not([aria-current]):is(:hover, :focus-visible)::after {
+  opacity: 0.32;
+}
+
+/* Lab: the tool links ride beside the longer comparison column instead of
+   leaving an empty column once they end. */
+@media (min-width: 760px) {
+  .world .research .tools {
+    position: sticky;
+    top: 124px;
+  }
+}
+
+/* Phone footer: links read from the left edge, like the rest of the page. */
+@media (max-width: 759px) {
+  .world .terminal .footerlinks > * {
+    place-items: center start;
+    justify-content: start;
+    text-align: left;
+  }
+  .world .terminal .footerlinks > :is(:nth-child(3), :nth-child(5)) {
+    padding-left: 16px;
+  }
+}
+
+/* Skills sticker: start a little further in so its path crosses the empty
+   cells of each tile grid when the grid comes to rest. */
+@media (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .strip > b {
+    left: 26.5vw;
+  }
+}
