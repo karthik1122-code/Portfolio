@@ -3610,3 +3610,15 @@ html {
     align-self: stretch;
   }
 }
+
+/* Inside a request is the strongest engineering proof on the page and it was
+   the quietest thing on it: the question sat at 37px while a decorative
+   marquee ran at 144px. The question steps up one clear step.
+
+   Running the pipeline across the full content width was tried and reverted:
+   the stage labels float apart with nothing between them, and the SVG carries
+   preserveAspectRatio="none", so widening it stretches the travelling dot into
+   an ellipse. The compact pipeline reads better. */
+.world .architecture .manifesto .statement {
+  font-size: clamp(28px, 3vw, 52px);
+}
