@@ -3347,3 +3347,19 @@ dialog:not(.trail) :is(p, li) {
   .mast .markword, .mast button[data-sound] { min-width: 44px; min-height: 44px; }
   .directory .links button { min-height: 44px; }
 }
+@media (max-width: 759px) {
+  .directory .dirhead + .links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 12px;
+  }
+  .directory .dirhead + .links button {
+    text-align: left;
+    text-transform: none;
+    font: 500 15px/1.25 "Archivo Variable", sans-serif;
+    letter-spacing: -.025em;
+    border-bottom: 1px solid #16161622;
+    color: var(--signal);
+  }
+  .directory .dirhead button { min-height: 44px; font-size: 13px; }
+}
