@@ -3648,3 +3648,31 @@ html {
   object-fit: cover;
   display: block;
 }
+
+/* ---------------------------------------------------------------------------
+   Skip link. Nine masthead stops - the wordmark, five section buttons, the
+   sound toggle, the resume and GitHub links - stood between a keyboard user
+   and the first word of the work, on every visit. This is the way past them.
+   Cobalt on paper, the same pair the links in the body use. The target carries
+   tabIndex={-1} because Safari does not move focus to a fragment target by
+   itself; without it the link scrolls and the next Tab returns to the mast.
+--------------------------------------------------------------------------- */
+.skip {
+  position: fixed;
+  left: 12px;
+  top: -64px;
+  z-index: 2000;
+  background: var(--signal);
+  color: #fdfcf8;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font: 500 14px/1 "Archivo Variable", sans-serif;
+  text-decoration: none;
+  transition: top 0.3s var(--ease-enter);
+}
+.skip:focus {
+  top: 12px;
+}
+.world:focus {
+  outline: none;
+}

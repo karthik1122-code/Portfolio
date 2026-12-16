@@ -293,6 +293,9 @@ export default function Home() {
   }
   return (
     <>
+      <a className="skip" href="#work">
+        Skip to the work
+      </a>
       <Navigation index={index} go={go} />
       <div aria-hidden="true" className="curtain">
         <div className="opening-name">
@@ -310,7 +313,7 @@ export default function Home() {
         </div>
         <small>AI &amp; systems engineer</small>
       </div>
-      <main ref={world} className="world">
+      <main ref={world} className="world" id="work" tabIndex={-1}>
         <div className="passage" aria-hidden="true">
           <div>
             <Dial />
