@@ -302,6 +302,27 @@ export default function Home() {
                 <a href={projects[1].live}>Live demo ↗</a>
               </div>
             </aside>
+            <dl className="evidence" aria-label="Measured results">
+              {[
+                ["85.7%", "recall@3 on the DocuMind retrieval set", 2],
+                ["0 of 44", "prompt-injection attacks got past AgentGate", 3],
+                ["+34.6 pts", "exact match when evalkit adds retrieval", null],
+              ].map(([figure, caption, index]) => (
+                <div key={figure}>
+                  <dt>{figure}</dt>
+                  <dd>{caption}</dd>
+                  {index === null ? (
+                    <a href="https://github.com/karthik1122-code/evalkit">
+                      evalkit ↗
+                    </a>
+                  ) : (
+                    <button type="button" onClick={() => open(index)}>
+                      {projects[index].name} ↗
+                    </button>
+                  )}
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
         <div className="chapter artifacts">
@@ -336,7 +357,7 @@ export default function Home() {
               {projects.map(project => <a key={project.slug} href={project.live}>{project.name} demo ↗</a>)}
             </div>
             <Gallery open={open} />
-            <Pointer slugs={projects.map((item) => item.slug)} />
+            <Pointer projects={projects} />
           </div>
         </div>
         <div className="chapter architecture">
