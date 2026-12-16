@@ -53,7 +53,19 @@ function Playground({ close }) {
   );
 }
 
+const featured = [
+  { id: 1, result: "200 deliveries → 1 record", note: "I sent the same webhook 200 times concurrently. One Postgres transaction saved the event, idempotency key and audit entry together in a sandbox test." },
+  { id: 2, result: "85.7% recall@3", note: "BM25 and LSA ranked the right passage in the top three for 30 of 35 questions I wrote. Two paraphrases stumped every local method." },
+  { id: 3, result: "0 of 44 attacks executed", note: "The policy blocked 37 scripted attacks and held seven for approval. I wrote the rules and test cases for this simulation." },
+];
+
 export default function Home() {
+  const [slide, setSlide] = useState(0);
+  const feature = featured[slide];
+  const project = projects[feature.id];
+  function step(delta) {
+    setSlide(i => (i + delta + featured.length) % featured.length);
+  }
   const world = useRef(null),
     go = useRef(null);
   const [index, setIndex] = useState(0),
@@ -290,16 +302,24 @@ export default function Home() {
               </div>
             </div>
             <aside aria-label="Featured engineering work">
-              <button className="work-stack" aria-label="Browse all projects" aria-haspopup="dialog" onClick={() => setOpened("index")}>
-                {["cognispace","documind","recoverflow"].map(slug => (
-                  <img key={slug} alt="" width="1200" height="800" src={`/art/${slug}.webp`} />
-                ))}
+              <button className="work-stack" aria-label={`Open ${project.name} case study`} aria-haspopup="dialog" onClick={() => open(feature.id)}>
+                {[2,1,0].map(offset => {
+                  const { slug } = projects[featured[(slide + offset) % featured.length].id];
+                  return <img key={slug} alt="" width="1200" height="800" src={`/art/${slug}.webp`} />;
+                })}
               </button>
               <div className="proof">
-                <strong>200 deliveries → 1 record</strong>
-                <p>In a concurrency test, RecoverFlow handled duplicate webhooks by saving the idempotency key, event and audit entry in one Postgres transaction.</p>
-                <button onClick={() => open(1)}>Read case study ↗</button>
-                <a href={projects[1].live}>Live demo ↗</a>
+                <div className="feature-controls">
+                  <span aria-live="polite">0{slide + 1} / 03　{project.name}</span>
+                  <button aria-label="Previous project" onClick={() => step(-1)}>←</button>
+                  <button aria-label="Next project" onClick={() => step(1)}>→</button>
+                </div>
+                <div className="feature-copy" key={project.slug}>
+                  <strong>{feature.result}</strong>
+                  <p>{feature.note}</p>
+                </div>
+                <button onClick={() => open(feature.id)}>Read case study ↗</button>
+                <a href={project.live}>Live demo ↗</a>
               </div>
             </aside>
             <dl className="evidence" aria-label="Measured results">

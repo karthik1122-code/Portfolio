@@ -3243,3 +3243,29 @@ dialog:not(.trail) :is(p, li) {
   .engineer .work-stack { padding: 10% 0 5%; }
 }
 @media (max-width: 759px) { .world .engineer h1 { font-size: 21vw; } }
+
+.engineer .proof { padding-top: 4px; }
+.feature-controls {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+  font: 500 13px/1.4 "JetBrains Mono Variable", monospace;
+}
+.engineer .feature-controls button {
+  margin: 0;
+  width: 44px;
+  justify-content: center;
+  font-size: 23px;
+  border-radius: 50%;
+}
+.feature-controls span { margin-right: auto; }
+.engineer .feature-controls button:is(:hover,:focus-visible) {
+  background: var(--signal);
+  color: white;
+  text-decoration: none;
+}
+.engineer .proof .feature-copy p { max-width: 62ch; }
+@media (prefers-reduced-motion: no-preference) {
+  .feature-copy { animation: feature-in .36s ease-out both; }
+  @keyframes feature-in { from { opacity: 0; transform: translateY(7px); } }
+}
