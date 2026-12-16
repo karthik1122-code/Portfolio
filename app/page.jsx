@@ -499,9 +499,9 @@ export default function Home() {
           </small>
           <h2 className="mask">
             <b>
-              Let’s work
+              Build with
               <br />
-              <i>together</i>
+              <i>Karthik</i>
               <em>.</em>
             </b>
           </h2>
@@ -512,13 +512,23 @@ export default function Home() {
               {copied}
             </button>
           </div>
-          <div className="signature" aria-hidden="true">
-            {["outline", "fillEdge", "ink"].map((layer) => (
-              <span className={layer} key={layer}>
-                K<i>ar</i>th<i>ik</i> U<i>pp</i>ar<i>i</i>
-                <em>.</em>
-              </span>
-            ))}
+          <div className="signature circuit" aria-hidden="true">
+            <svg viewBox="0 0 1000 180" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <g id="ku-traces" fill="none" stroke="currentColor" strokeWidth="2">
+                  {Array.from({length: 9}, (_, i) => (
+                    <path key={i} d={`M0 ${18+i*18} H${90+i*19} l${42-i*5} ${42-i*5} H380`} />
+                  ))}
+                  <path strokeWidth="17" d="M407 26v128m88-128-78 67 80 61m24-128v81a40 40 0 0 0 80 0V26"/>
+                  {Array.from({length: 9}, (_, i) => (
+                    <path key={i} d={`M625 ${32+i*13} H${710+i*16} l${34-i*6} ${-34+i*6} H1000`} />
+                  ))}
+                </g>
+              </defs>
+              <use href="#ku-traces" className="outline" />
+              <use href="#ku-traces" className="fillEdge" />
+              <use href="#ku-traces" className="ink" />
+            </svg>
           </div>
           <div className="links footerlinks">
             <Clock />

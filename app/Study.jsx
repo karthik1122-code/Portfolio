@@ -110,12 +110,21 @@ const studies = {
 
 function Diagram({ flow }) {
   return (
-    <ol className={css.flow} aria-label="Request path">
+    <ol className={css.route} aria-label="Request path">
       {flow.map(([node, detail], i) => (
         <li key={node}>
-          <span aria-hidden="true">0{i + 1}</span>
-          <strong>{node}</strong>
-          <p>{detail}</p>
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path d={[
+              "M4 20h21m-8-8 8 8-8 8M24 6h11v28H24",
+              "M20 3 37 20 20 37 3 20ZM14 20h12M20 14v12",
+              "M5 7h30v26H5ZM11 20l6 6 12-13",
+              "M4 20h9l5-12 6 24 5-12h7",
+            ][i]} />
+          </svg>
+          <div>
+            <strong>{node}</strong>
+            <p>{detail}</p>
+          </div>
         </li>
       ))}
     </ol>
@@ -193,7 +202,7 @@ function Evidence({ study, data, quiet }) {
 function Viewer({ project, data, study }) {
   const [active, setActive] = useState(0);
   const tabs = useRef([]);
-  const names = ["Product UI", "System Architecture X-Ray"];
+  const names = ["Product UI", "Architecture"];
   function move(event) {
     const index = {
       ArrowLeft: 1 - active,

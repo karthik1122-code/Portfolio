@@ -3284,3 +3284,38 @@ dialog:not(.trail) :is(p, li) {
   .engineer .proof p { margin: 4px 0; font-size: 15px; }
   .engineer .quick { margin-top: 12px; }
 }
+
+/* Keep real product screens visible before hover and on touch devices. */
+.folio .cover[data-product] .artwork { background: #e7ebfa !important; }
+.folio .cover[data-product="recoverflow"] .artwork { background: #e1ebdc !important; }
+.folio .cover[data-product="agentgate"] .artwork { background: #d8d8d2 !important; }
+.folio .cover[data-product] .project-reel {
+  opacity: 1;
+  inset: 7%;
+  transform: none;
+  box-shadow: none;
+}
+.folio .cover[data-product].screening .project-reel { transform: scale(1.07); }
+.world .terminal .signature.circuit {
+  display: block;
+  height: auto;
+  aspect-ratio: auto;
+  padding: 0;
+  margin: 2vw 0;
+  border: none;
+  background: none;
+}
+.circuit svg { display: block; width: 100%; }
+.world .terminal .circuit .outline { color: #d8dcfa; }
+.world .terminal .circuit .fillEdge { color: #141416; }
+.world .terminal .circuit .ink { color: var(--signal); }
+@media (max-width:759px) {
+  .world .terminal .signature.circuit { margin: 28px 0; }
+  .circuit svg { width: 165%; margin-left: -32.5%; }
+}
+.world .bio p {
+  max-width: 30em;
+  margin-inline: auto;
+  font-size: clamp(30px, 3.65vw, 68px);
+  text-wrap: balance;
+}

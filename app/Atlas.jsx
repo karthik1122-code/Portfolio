@@ -163,10 +163,10 @@ export function About() {
       <small>( About me )</small>
       <p>
         {[
-          "I study ",
-          "AI and machine learning",
-          " at NIAT in Hyderabad. At T-Works, I wired and tested smart street lights. Now I build tools that check ",
-          "where an answer came from.",
+          "At Airbac Labs, I used Python to model stock prices. At T-Works, I traded datasets for ",
+          "sensors and wires",
+          " on a smart street-light prototype. Today, while studying AI at NIAT in Hyderabad, I test a different signal. When DocuMind answers a question, ",
+          "can I trace it back to the right passage?",
         ].map((phrase, i) => {
           const Tag = i % 2 ? "i" : "span";
           return (
