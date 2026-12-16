@@ -3325,11 +3325,23 @@ html {
   margin-bottom: var(--more-h, 0px);
 }
 
-/* Nav: only the current section gets the full signal underline. Hover and
-   keyboard focus on any other item show a faint rule, so a resting pointer
-   never reads as a second current item. */
+/* Nav: on desktop the current section keeps a full underline under its
+   dark label. Hover and keyboard focus on any other item show only a faint
+   rule, so a resting pointer never reads as a second current item. */
 .mast > div button:not([aria-current]):is(:hover, :focus-visible)::after {
   opacity: 0.32;
+}
+@media (min-width: 760px) {
+  .mast > div button[aria-current]::after {
+    display: block;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 1px;
+    bottom: 2px;
+    border-radius: 0;
+    background: currentColor;
+  }
 }
 
 /* Lab: the tool links ride beside the longer comparison column instead of
