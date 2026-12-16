@@ -16,6 +16,28 @@ const visible = (id) => {
     ? "0x" + id.toString(16).padStart(2, "0")
     : s.replaceAll(" ", "·").replaceAll("\n", "↵");
 };
+
+// Contrast helpers for the attention chips. PAPER is the page behind them and
+// INK is the body colour; both are read from the stylesheet's values.
+const PAPER = [253, 252, 248];
+const COBALT = [37, 54, 246];
+const INK = [22, 22, 19];
+const channel = (v) => {
+  v /= 255;
+  return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+};
+const luminance = (c) =>
+  0.2126 * channel(c[0]) + 0.7152 * channel(c[1]) + 0.0722 * channel(c[2]);
+const contrast = (a, b) => {
+  const l1 = luminance(a);
+  const l2 = luminance(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+};
+function inkOn(alpha) {
+  const painted = COBALT.map((c, i) => c * alpha + PAPER[i] * (1 - alpha));
+  return contrast(INK, painted) >= 4.5 ? "" : "#fdfcf8";
+}
+
 function refresh() {
   $("heatOut").textContent = Number($("heat").value).toFixed(1);
   if (!model) return;
@@ -67,8 +89,13 @@ function refresh() {
         $("tokenInfo").textContent = chip.title;
       };
       chip.onfocus = chip.onpointerenter = chip.onclick = reveal;
-      chip.style.backgroundColor =
-        "rgba(37,54,246," + (0.08 + (0.85 * attention[i]) / peak) + ")";
+      const weight = 0.08 + (0.85 * attention[i]) / peak;
+      chip.style.backgroundColor = "rgba(37,54,246," + weight + ")";
+      // The chip paints cobalt over the page, so at high attention the tile is
+      // dark enough that the near-black body ink falls to about 2.6:1 and the
+      // token cannot be read -- exactly the tokens the visualisation is
+      // pointing at. Pick the ink from the colour actually painted.
+      chip.style.color = inkOn(weight);
       return chip;
     }),
   );
