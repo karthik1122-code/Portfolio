@@ -433,15 +433,20 @@ export function choreograph(root, active, go, reduced) {
         clearProps: "transform,clipPath",
       });
     };
+    // The paragraph is there to be read, so it plays once on entry rather
+    // than tracking the scrollbar. Scrubbed, a reader who stopped mid-scroll
+    // was left looking at words sitting at 0.22 opacity with no way to finish
+    // them except to keep scrolling. The stagger is capped by amount so the
+    // run time does not grow with the number of words.
     gsap.from(".bio .word", {
       opacity: 0.22,
-      stagger: 0.055,
-      ease: "none",
+      stagger: { amount: 0.5 },
+      duration: T.reveal,
+      ease: "enter",
       scrollTrigger: {
         trigger: ".bio",
         start: "top 78%",
-        end: "bottom 68%",
-        scrub: 0.25,
+        once: true,
       },
     });
     for (const block of root.querySelectorAll(
