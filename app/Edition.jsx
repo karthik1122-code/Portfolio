@@ -161,37 +161,66 @@ function Plate({ id = undefined, lab = undefined }) {
   );
 }
 
+const stories = {
+  documind: {
+    question: "Can I trust the citation?",
+    text: "I wrote the questions before building the search engine. Combining keyword and semantic rankings put the right passage in the top three for 30 of my 35 answerable questions.",
+    path: ["Express docs", "BM25 + LSA", "Cited passage"],
+  },
+  agentgate: {
+    question: "Who gets to run a tool?",
+    text: "I tied each approval to one exact tool call. In my simulation, the gate denied 37 attacks and held seven for review. All 12 legitimate calls passed the denial check.",
+    path: ["Tool call", "Policy check", "Approval log"],
+  },
+  recoverflow: {
+    question: "What if a payment event arrives twice?",
+    text: "I sent the same webhook 200 times at once. Saving the event and its unique key in one Postgres transaction kept the sandbox ledger down to one record.",
+    path: ["Webhook", "Deduplication", "Audit record"],
+  },
+  cognispace: {
+    question: "Whose edit survives a reconnect?",
+    text: "An offline draft can overwrite a newer edit. I added version checks so the writer can choose which copy to keep.",
+    path: ["Local draft", "Version check", "Confirmed save"],
+  },
+  spendlog: {
+    question: "Can a search cross account boundaries?",
+    text: "I scoped every expense query to the signed-in user. Injecting test models let me run 23 API tests without a database. A separate browser test exercises MongoDB.",
+    path: ["Search", "User session", "Scoped query"],
+  },
+};
+
 export function Gallery({ open }) {
   return (
-    <div className="folio">
-      {order.slice(0, 4).map((id, i) => (
-        <button
-          type="button"
-          className="print"
-          aria-label={projects[id].name + " — " + details[id].kind}
-          key={id}
-          data-slug={projects[id].slug}
-          onClick={() => open(id)}
-        >
-          <Plate id={id} />
-          <small className="ordinal">0{i + 1}.</small>
-          <span>{projects[id].name}</span>
-
-          <small>
-            {details[id].kind}{" "}
-            <span className="metric"> / {projects[id].result}</span>
-          </small>
-        </button>
-      ))}
+    <div className="folio stories">
+      {order.map((id, i) => {
+        const project = projects[id];
+        const story = stories[project.slug];
+        return (
+          <article className="work-story" key={project.slug} data-slug={project.slug} aria-labelledby={project.slug + "-title"}>
+            <div className="story-copy">
+              <div className="story-kicker">0{i + 1} / 05　{details[id].kind}</div>
+              <h3 id={project.slug + "-title"}><span>{project.name}</span></h3>
+              <p className="story-question">{story.question}</p>
+              <p className="story-text">{story.text}</p>
+              <div className="story-actions">
+                <button onClick={() => open(id)} aria-haspopup="dialog">Case study →</button>
+                <a className="story-demo" href={project.live}>Live demo ↗</a>
+                <a href={project.repo}>Code ↗</a>
+              </div>
+            </div>
+            <div className="story-visual">
+              <button className="project-window" data-slug={project.slug} aria-label={`Open ${project.name} case study`} aria-haspopup="dialog" onClick={() => open(id)}>
+                <Plate id={id} />
+              </button>
+              <ol className="story-path" aria-label="System flow">
+                {story.path.map(node => <li key={node}>{node}</li>)}
+              </ol>
+            </div>
+          </article>
+        );
+      })}
       <div className="more">
-        <small>( More projects )</small>
-        <button
-          data-slug={projects[order[4]].slug}
-          onClick={() => open(order[4])}
-        >
-          <Plate id={order[4]} />
-          <span>SpendLog</span>
-        </button>
+        <small>( Interactive labs )</small>
         <a href="/labs/tinygpt/">
           <Plate lab="tinygpt" />
           <span>TinyGPT</span>

@@ -135,8 +135,8 @@ export function choreograph(root, active, go, reduced) {
           toggleActions: "play none none none",
         },
       });
-    for (const project of root.querySelectorAll(".print")) {
-      const title = SplitText.create(project.querySelector(":scope > span"), {
+    for (const project of root.querySelectorAll(".work-story")) {
+      const title = SplitText.create(project.querySelector("h3 > span"), {
         type: "chars",
         tag: "span",
         charsClass: "project-letter",
@@ -159,9 +159,9 @@ export function choreograph(root, active, go, reduced) {
           0.35,
         )
         .from(
-          project.querySelector("small:last-child"),
-          { opacity: 0, y: 8 },
-          0.5,
+          project.querySelectorAll(".story-question,.story-text,.story-actions,.story-path li"),
+          { opacity: 0, y: 10, stagger: 0.055, duration: 0.45 },
+          0.32,
         );
     }
     for (const row of root.querySelectorAll(

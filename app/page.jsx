@@ -402,9 +402,6 @@ export default function Home() {
                 Project index
               </button>
             </div>
-            <div className="demo-links">
-              {projects.map(project => <a key={project.slug} href={project.live}>{project.name} demo ↗</a>)}
-            </div>
             <Gallery open={open} />
             <Pointer projects={projects} />
           </div>

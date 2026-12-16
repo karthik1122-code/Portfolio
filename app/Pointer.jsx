@@ -22,8 +22,8 @@ export default function Pointer({ projects }) {
     const card = peek.current;
     const label = tag.current;
     const images = /** @type {HTMLElement[]} */ ([...card.children]);
-    const rows = [...document.querySelectorAll(".demo-links a")];
-    const plates = [...document.querySelectorAll(".folio .print[data-slug]")];
+    const rows = [...document.querySelectorAll(".story-demo")];
+    const plates = [...document.querySelectorAll(".folio .project-window[data-slug]")];
     const magnets = /** @type {HTMLElement[]} */ ([
       ...document.querySelectorAll(".engineer .quick a, .engineer .quick button, .copy-contact"),
     ]);
@@ -66,7 +66,8 @@ export default function Pointer({ projects }) {
     });
 
     // 2. Demo links lift their cover.
-    const rowOff = rows.map((row, index) => {
+    const rowOff = rows.map((row) => {
+      const index = projects.findIndex(project => project.live === row.getAttribute("href"));
       const enter = () => {
         images.forEach((image, i) => {
           image.style.opacity = i === index ? "1" : "0";
