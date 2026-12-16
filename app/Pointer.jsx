@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 //   1. Over a project card, the result that project measured rides along with
 //      the cursor, so the number arrives before the click does.
 //   2. Over a demo link, that project's cover lifts to the cursor.
-//   3. Near a hero button, the button leans towards the cursor.
+//   3. Near a hero or contact button, the button leans towards the cursor.
 //
 // All three are off for touch and for reduced motion.
 export default function Pointer({ projects }) {
@@ -25,7 +25,7 @@ export default function Pointer({ projects }) {
     const rows = [...document.querySelectorAll(".demo-links a")];
     const plates = [...document.querySelectorAll(".folio .print[data-slug]")];
     const magnets = /** @type {HTMLElement[]} */ ([
-      ...document.querySelectorAll(".engineer .quick a, .engineer .quick button"),
+      ...document.querySelectorAll(".engineer .quick a, .engineer .quick button, .copy-contact"),
     ]);
 
     let target = { x: 0, y: 0 };
@@ -86,7 +86,7 @@ export default function Pointer({ projects }) {
       };
     });
 
-    // 3. Hero buttons lean towards the cursor.
+    // 3. Hero and contact buttons lean towards the cursor.
     const magnetOff = magnets.map((element) => {
       const lean = (event) => {
         const box = element.getBoundingClientRect();
