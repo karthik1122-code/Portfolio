@@ -13,7 +13,7 @@ async function scan(browser,name,url,width) {
  page.setDefaultTimeout(6500)
  const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:35000})
  for(let n=0;n<22 && !await page.locator('.work-story').count();n++){await wait(4000);await page.reload({waitUntil:'domcontentloaded',timeout:30000})}
- await page.locator('.work-story').waitFor({state:'attached'})
+ await page.locator('.work-story').first().waitFor({state:'attached'})
  await wait(900);await shot('intro')
  await wait(4700);await shot('hero')
  console.log(id,await page.evaluate(()=>[document.title,innerWidth,document.body.scrollWidth,document.documentElement.scrollHeight]))
