@@ -3372,3 +3372,41 @@ html {
     left: 26.5vw;
   }
 }
+
+/* ---------------------------------------------------------------
+   Motion grade pass. One appended block; each rule says what it beats.
+   Values come from .claude/motion-reference.md: 0.15s hover, and the
+   two eases that CustomEase registers in app/motion.js.
+   --------------------------------------------------------------- */
+
+/* Beats `.rail i { transition: 0.28s }` in app/style.css line 154, which
+   transitioned every property including height. Name the two that actually
+   change on hover so a height or layout change can never animate. */
+.world .rail i {
+  transition:
+    background-color 0.15s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Hover feedback is colour and opacity at one speed. Beats the per-rule
+   0.22s-0.4s colour transitions on the tiles, skill rows, evidence links and
+   trace labels, which each picked their own number. */
+.world .tiles span,
+.world .skill-line,
+.engineer .evidence > div > :is(a, button),
+.world .trace span {
+  transition-duration: 0.15s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* SplitText builds one wrapper per line and the mask clips it. The heading
+   already sets `white-space: nowrap` on `.mask b` (app/style.css line 183),
+   which would collapse every line into one; release it on the split copy
+   only, so a narrow screen can still break the line where it should. */
+.reveal-line {
+  display: block;
+  white-space: normal;
+}
+.mask:has(.reveal-line) b {
+  white-space: normal;
+}

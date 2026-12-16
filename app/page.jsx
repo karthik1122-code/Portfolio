@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 
-import { choreograph } from "./motion";
+import { choreograph, T } from "./motion";
 import { projects } from "./projects";
 
 import { Navigation, Clock } from "./Atlas";
@@ -72,70 +73,85 @@ export default function Home() {
       media.removeEventListener("change", change);
     };
   }, []);
-  useEffect(() => {
-    const curtain = document.querySelector(".curtain");
-    if (location.pathname !== "/" || location.hash || window.scrollY) {
-      curtain?.setAttribute("hidden", "");
-      return;
-    }
-    if (quiet) return;
-    const ctx = gsap.context(() => {
+  // The page-load sequence: one orchestrated moment, scoped to the page so
+  // useGSAP reverts it on unmount and re-runs it only when the reduced-motion
+  // answer changes.
+  useGSAP(
+    () => {
+      // The curtain is a sibling of <main class="world">, so it is outside
+      // this hook's scope. Resolve its parts to elements; selector strings
+      // would be looked up inside the scope and silently match nothing.
+      const curtain = document.querySelector(".curtain");
+      if (location.pathname !== "/" || location.hash || window.scrollY) {
+        curtain?.setAttribute("hidden", "");
+        return;
+      }
+      if (quiet || !curtain) return;
+      const dial = curtain.querySelector(".opening-name .dial");
+      const letters = curtain.querySelectorAll(".opening-name b");
+      const caption = curtain.querySelector("small");
       gsap
-        .timeline({ defaults: { ease: "power3.out" } })
+        .timeline({ defaults: { ease: "out" } })
         .fromTo(
-          ".opening-name .dial",
+          dial,
           { rotation: -180, scale: 0 },
-          { rotation: 90, scale: 1, duration: 0.83, ease: "power4.out" },
+          { rotation: 90, scale: 1, duration: T.hero, ease: "out" },
         )
         .fromTo(
-          ".opening-name b",
+          letters,
           { y: 0, yPercent: 112 },
-          { yPercent: 0, duration: 0.66, stagger: 0.09, ease: "power4.out" },
+          { yPercent: 0, duration: T.reveal, stagger: 0.09, ease: "out" },
           0.18,
         )
         .fromTo(
-          ".curtain small",
+          caption,
           { opacity: 0, y: 9 },
-          { opacity: 1, y: 0, duration: 0.4 },
+          { opacity: 1, y: 0, duration: T.state },
           0.5,
         )
-        .to(".curtain small", { opacity: 0, duration: 0.2 }, 1)
+        .to(caption, { opacity: 0, duration: T.hover }, 1)
         .to(
-          ".opening-name b",
-          { yPercent: -110, stagger: 0.05, duration: 0.42, ease: "power3.in" },
+          letters,
+          { yPercent: -110, stagger: 0.05, duration: T.state, ease: "inOut" },
           0.97,
         )
         .to(
-          ".opening-name .dial",
-          { rotation: 270, scale: 0, duration: 0.5, ease: "power3.inOut" },
+          dial,
+          { rotation: 270, scale: 0, duration: T.reveal, ease: "inOut" },
           1,
         )
         .to(
-          ".curtain",
+          curtain,
           {
             yPercent: -101,
-            duration: 0.67,
-            ease: "power4.inOut",
+            duration: T.reveal,
+            ease: "inOut",
             onComplete: () => curtain?.setAttribute("hidden", ""),
           },
           1.18,
         );
       gsap
-        .timeline({ delay: 1.38, defaults: { ease: "power3.out" } })
-        .from(".engineer h1 b", { yPercent: 110, duration: 0.8, stagger: 0.1 })
-        .from(".pitch p", { yPercent: 105, duration: 0.8 }, 0.32)
+        .timeline({ delay: 1.38, defaults: { ease: "out" } })
+        .from(".engineer h1 b", { yPercent: 110, duration: T.hero, stagger: 0.1 })
+        .from(".pitch p", { yPercent: 105, duration: T.hero }, 0.32)
         .from(
           ".engineer .role,.engineer .quick,.engineer aside",
-          { opacity: 0, y: 22, stagger: 0.1, duration: 0.65 },
+          { opacity: 0, y: 22, stagger: 0.1, duration: T.reveal },
           0.25,
         );
-    });
-    return () => ctx.revert();
-  }, [quiet]);
-  useLayoutEffect(() => {
-    if (reduced === null) return;
-    return choreograph(world.current, setIndex, go, quiet);
-  }, [reduced]);
+    },
+    { scope: world, dependencies: [quiet], revertOnUpdate: true },
+  );
+
+  // choreograph() keeps its own cleanup; useGSAP scopes it and reverts the
+  // whole thing when the reduced-motion answer changes.
+  useGSAP(
+    () => {
+      if (reduced === null) return;
+      return choreograph(world.current, setIndex, go, quiet);
+    },
+    { scope: world, dependencies: [reduced], revertOnUpdate: true },
+  );
   useEffect(() => {
     if (!loaded) return;
     const hash = () => {
