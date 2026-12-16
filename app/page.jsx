@@ -11,6 +11,7 @@ import Study from "./Study";
 import { Experience, Replay } from "./FieldNotes";
 import { Directory, LabLinks, experiments } from "./Console";
 import { mount } from "./play";
+import Pointer from "./Pointer";
 
 const sections = [
   "origin",
@@ -335,6 +336,7 @@ export default function Home() {
               {projects.map(project => <a key={project.slug} href={project.live}>{project.name} demo ↗</a>)}
             </div>
             <Gallery open={open} />
+            <Pointer slugs={projects.map((item) => item.slug)} />
           </div>
         </div>
         <div className="chapter architecture">

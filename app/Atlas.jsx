@@ -67,6 +67,20 @@ export function Navigation({ index, go }) {
   return (
     <>
       <nav ref={bar} className="mast" aria-label="Main navigation">
+        <button
+          type="button"
+          className="markword"
+          aria-label="Karthik Uppari, back to the top"
+          onClick={() => go.current?.(0)}
+        >
+          <span className="markword-id" aria-hidden="true">
+            KU
+          </span>
+          <span className="markword-name">
+            Karthik Uppari
+            <small>Open to internships</small>
+          </span>
+        </button>
         <div>
           {links.map((label, i) => (
             <button
@@ -82,7 +96,6 @@ export function Navigation({ index, go }) {
               }
               onClick={() => navigate(i)}
             >
-              <sup>0{i + 1}.</sup>
               <span>
                 {Array.from(label, (char, j) => (
                   <i
