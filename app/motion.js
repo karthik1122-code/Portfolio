@@ -254,9 +254,9 @@ export function choreograph(root, active, go, reduced) {
       stagger: 0.055,
       ease: "none",
       scrollTrigger: {
-        trigger: ".bio",
-        start: "top 78%",
-        end: "bottom 68%",
+        trigger: ".bio p",
+        start: "top 90%",
+        end: "bottom 78%",
         scrub: 0.25,
       },
     });
