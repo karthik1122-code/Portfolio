@@ -30,7 +30,7 @@ await shot('off')
 await act(light);await wait(500)
 assert.equal(await loc('.light-beam').evaluate(e=>getComputedStyle(e).opacity),'1')
 await loc('.personal').screenshot({path:'captures/'+id+'-full.jpg',quality:94})
-await loc('.mast .markword').click();await wait(1800)
+await act(loc('.mast .markword'));await wait(1800)
 assert(await p.evaluate(()=>scrollY<5))
 console.log(id,'pass')
 }catch(e){console.log(id,e.stack.slice(0,700));await shot('failure');process.exitCode=1}
