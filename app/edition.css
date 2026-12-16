@@ -3518,3 +3518,15 @@ html {
   content: ")";
   margin-left: 0.1em;
 }
+
+/* The skills journey held the reader pinned for three viewport heights of
+   scrolling (400vh section over a 100vh sticky pane) to show twelve tags.
+   250vh leaves 150vh of pinned travel, which is the cap the review set. The
+   timeline is mapped across whatever that distance is, so every tile still
+   plays; it simply stops asking for four screens of scrolling. Phones and
+   reduced motion are already outside this query and get no pin. */
+@media (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .journey {
+    height: 250vh;
+  }
+}
