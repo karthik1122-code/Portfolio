@@ -3017,3 +3017,178 @@ dialog:not(.trail) :is(p, li) {
     rgba(253, 252, 248, 0)
   );
 }
+
+/* ---------------------------------------------------------------
+   Studio pass two: close the empty channel through the middle of the
+   hero, and let the cursor carry a measured result over a project.
+   --------------------------------------------------------------- */
+
+/* The name is wide, the sentence under it is not, which left a dead
+   column running down the centre. The evidence row spans both columns
+   and gives that band something to hold. */
+.world .engineer {
+  grid-template-rows: auto auto;
+  align-items: start;
+  align-content: center;
+  row-gap: clamp(28px, 3.2vw, 56px);
+}
+@media (min-width: 861px) {
+  .engineer > div:first-child,
+  .engineer aside {
+    grid-row: 1;
+  }
+}
+@media (min-width: 861px) {
+  .engineer .evidence {
+    grid-row: 2;
+  }
+}
+.engineer .pitch {
+  max-width: 30ch;
+}
+.engineer .evidence {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 48px);
+  margin: 0;
+  padding-top: clamp(18px, 2vw, 30px);
+  border-top: 1px solid var(--line);
+}
+.engineer .evidence > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.engineer .evidence dt {
+  font: 600 clamp(22px, 2.1vw, 34px)/1 "Archivo Variable", sans-serif;
+  letter-spacing: -0.035em;
+  color: var(--signal);
+  font-variant-numeric: tabular-nums;
+}
+.engineer .evidence dd {
+  margin: 0;
+  max-width: 30ch;
+  font: 400 clamp(13px, 0.95vw, 15px)/1.45 "Archivo Variable", sans-serif;
+  color: #55554f;
+}
+.engineer .evidence :is(a, button) {
+  margin-top: 2px;
+  padding: 0;
+  font: 500 13px/1.4 "Archivo Variable", sans-serif;
+  color: var(--paper);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.engineer .evidence :is(a, button):hover {
+  border-bottom-color: var(--signal);
+  color: var(--signal);
+}
+@media (max-width: 860px) {
+  .engineer .evidence {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .engineer .pitch {
+    max-width: 34ch;
+  }
+}
+
+/* The cover preview needs its images stacked. */
+.peek img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* A project's measured result rides with the cursor. */
+.cursor-tag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 41;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--signal);
+  color: #fff;
+  font: 500 13px/1 "Archivo Variable", sans-serif;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-50%, -140%, 0) scale(0.8);
+  transition:
+    opacity 0.25s ease,
+    transform 0.45s cubic-bezier(0.22, 0.9, 0.24, 1);
+}
+.cursor-tag[data-shown="true"] {
+  opacity: 1;
+  transform: translate3d(-50%, -140%, 0) scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cursor-tag {
+    display: none;
+  }
+}
+
+/* Fit the name, the sentence and the evidence row into the first screen. */
+.world .engineer {
+  padding: clamp(14px, 2.2vw, 40px) 0 clamp(16px, 2.4vw, 44px);
+  row-gap: clamp(18px, 2.2vw, 38px);
+  min-height: calc(100svh - 104px);
+}
+.world .engineer h1 {
+  font-size: min(10.6vw, 16.4svh);
+  margin: clamp(14px, 1.9vw, 34px) 0 clamp(12px, 1.5vw, 26px);
+}
+.engineer .evidence {
+  padding-top: clamp(14px, 1.5vw, 24px);
+}
+
+/* Short laptop screens: trade a little type size for keeping the evidence
+   row above the fold, where it does its job. */
+@media (min-width: 861px) and (max-height: 920px) {
+  .world .engineer h1 {
+    font-size: min(9.4vw, 14.6svh);
+    margin: clamp(10px, 1.4vw, 22px) 0 clamp(10px, 1.2vw, 18px);
+  }
+  .world .engineer {
+    row-gap: clamp(14px, 1.7vw, 26px);
+    padding-bottom: clamp(12px, 1.6vw, 28px);
+  }
+  .engineer .evidence dt {
+    font-size: clamp(19px, 1.7vw, 27px);
+  }
+  .engineer .evidence dd {
+    font-size: 13px;
+  }
+  .engineer .pitch {
+    font-size: clamp(17px, 1.4vw, 23px);
+  }
+}
+@media (min-width: 861px) and (max-height: 920px) {
+  .world .engineer {
+    min-height: auto;
+  }
+  .world .engineer h1 {
+    font-size: min(8.9vw, 13.4svh);
+  }
+  .engineer .role {
+    font-size: clamp(10px, 0.85vw, 13px);
+  }
+}
+@media (min-width: 861px) and (max-height: 920px) {
+  /* The stacked covers drive the hero's height; trim them rather than the
+     sentence or the evidence. */
+  .engineer .work-stack img {
+    width: 48%;
+  }
+  .engineer .proof p {
+    max-width: 44ch;
+  }
+}
