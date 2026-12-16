@@ -3494,3 +3494,27 @@ html {
     padding-inline-start: clamp(28px, 4.5%, 76px);
   }
 }
+
+/* Eyebrow parentheses belong to the heading, not to the split element.
+   SplitText wraps the contents of `.mask b` in block line wrappers, so the
+   ::before and ::after generated on that same `b` were pushed out into
+   anonymous blocks of their own and every eyebrow rendered as three lines:
+   "(", the words, ")". Drawing them on the h2 and laying the heading out as a
+   baseline row keeps them beside the text whatever SplitText does inside. */
+.world .chapter:not(.signal, .terminal) h2 b:before,
+.world .chapter:not(.signal, .terminal) h2 b:after {
+  content: none;
+}
+.world .chapter:not(.signal, .terminal) h2.mask {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+}
+.world .chapter:not(.signal, .terminal) h2.mask:before {
+  content: "(";
+  margin-right: 0.1em;
+}
+.world .chapter:not(.signal, .terminal) h2.mask:after {
+  content: ")";
+  margin-left: 0.1em;
+}
