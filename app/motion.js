@@ -301,8 +301,8 @@ export function choreograph(root, active, go, reduced) {
       },
     });
     orbit
-      .to(".signal h1 .mask:first-child", { xPercent: -12, duration: 0.8 }, 0)
-      .to(".signal h1 .mask:last-child", { xPercent: 9, duration: 0.8 }, 0)
+      .to(".signal h1 span:first-of-type", { xPercent: -12, duration: 0.8 }, 0)
+      .to(".signal h1 span:last-of-type", { xPercent: 9, duration: 0.8 }, 0)
       .to(".signal h1", { yPercent: -12, opacity: 0, duration: 0.48 }, 0.22);
     gsap.from(".terminal .address, .terminal .footerlinks", {
       scrollTrigger: {
