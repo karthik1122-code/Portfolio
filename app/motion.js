@@ -808,7 +808,15 @@ function footerMotion(root, media) {
       innerHeight - (root.getBoundingClientRect().bottom - rect.top),
       Math.min(innerHeight * 0.42, innerHeight - rect.height - 100),
     );
-    fill.progress(gsap.utils.clamp(0, 1, (start - rect.top) / (start - end)));
+    // At the very bottom of the page the measured ratio lands a hair short of
+    // 1 (0.99993 at 1440x900), which leaves the fill a sliver from complete.
+    // The page cannot scroll further, so there is no way for a reader to
+    // finish it: snap when there is nothing left to scroll.
+    const doc = document.documentElement;
+    const atEnd = Math.ceil(window.scrollY) + innerHeight >= doc.scrollHeight - 2;
+    fill.progress(
+      atEnd ? 1 : gsap.utils.clamp(0, 1, (start - rect.top) / (start - end)),
+    );
   };
   const events = new AbortController();
   const schedule = perFrame(update);
