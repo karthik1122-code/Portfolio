@@ -19,6 +19,7 @@ export function Navigation({ index, go, openMenu }) {
         narrow.matches &&
           y > 100 &&
           y > previous &&
+          y - previous < innerHeight &&
           y + innerHeight < document.documentElement.scrollHeight - 40 &&
           !menu.current.open,
       );
