@@ -268,7 +268,7 @@ export default function Home() {
   }
   return (
     <>
-      <Navigation index={index} go={go} />
+      <Navigation index={index} go={go} openMenu={() => setOpened("index")} />
       <div aria-hidden="true" className="curtain">
         <div className="opening-name">
           <span>

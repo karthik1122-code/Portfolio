@@ -3286,12 +3286,9 @@ dialog:not(.trail) :is(p, li) {
 }
 
 /* Keep real product screens visible before hover and on touch devices. */
-.folio .cover[data-product] .artwork { background: #e7ebfa !important; }
-.folio .cover[data-product="recoverflow"] .artwork { background: #e1ebdc !important; }
-.folio .cover[data-product="agentgate"] .artwork { background: #d8d8d2 !important; }
 .folio .cover[data-product] .project-reel {
   opacity: 1;
-  inset: 7%;
+  inset: 4%;
   transform: none;
   box-shadow: none;
 }
@@ -3318,4 +3315,35 @@ dialog:not(.trail) :is(p, li) {
   margin-inline: auto;
   font-size: clamp(30px, 3.65vw, 68px);
   text-wrap: balance;
+}
+
+.mast .markword-id { width: 38px; height: 38px; }
+.mast .markword-id img { display:block; width:100%; height:100%; }
+.mast .mobile-menu { display: none; }
+.world .folio .cover[data-product] .artwork { background: #e6eafd !important; }
+.world .folio .cover[data-product].screening .artwork { filter: none; }
+@media (min-width:760px) {
+  .world .folio .print:first-child { grid-column: 1/4; }
+  .world .folio .print:nth-child(4) { grid-column: 4/7; }
+}
+@media (max-width:759px) {
+  .world .artifacts .folio { padding: 6vw 0 0; gap: 48px; }
+  .world .artifacts .folio .print:nth-child(n) { width: 100%; }
+  .mast { gap: 12px; }
+  .mast > div { display: flex; overflow: visible; padding: 0; mask-image: none; flex: none; }
+  .mast > div button:not([aria-label="Projects"]) { display: none; }
+  .mast .mobile-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 14px;
+    min-height: 44px;
+    border-radius: 30px;
+    background: var(--signal);
+    color: white;
+    font: 500 15px "Archivo Variable", sans-serif;
+  }
+  .mast .markword, .mast button[data-sound] { min-width: 44px; min-height: 44px; }
+  .directory .links button { min-height: 44px; }
 }

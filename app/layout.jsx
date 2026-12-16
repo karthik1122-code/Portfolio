@@ -7,6 +7,7 @@ import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./style.css";
 import "./edition.css";
 export const metadata = {
+  icons: { icon: "/ku.svg" },
   title: "Karthik Uppari — AI & systems engineering",
   description:
     "Retrieval, model evaluation and reliable agent tools. Interactive engineering studies by Karthik Uppari, Hyderabad.",

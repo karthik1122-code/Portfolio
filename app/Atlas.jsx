@@ -2,7 +2,7 @@ import { projects } from "./projects";
 import { order } from "./Console";
 import { useEffect, useRef, useState } from "react";
 
-export function Navigation({ index, go }) {
+export function Navigation({ index, go, openMenu }) {
   const menu = useRef(null);
   const trigger = useRef(null);
   const bar = useRef(null);
@@ -34,22 +34,6 @@ export function Navigation({ index, go }) {
       narrow.removeEventListener("change", reset);
     };
   }, []);
-  // Keep the active link visible without scrolling the page itself.
-  useEffect(() => {
-    const row = bar.current.firstElementChild;
-    const active = row.querySelector("[aria-current]");
-    if (!active || row.scrollWidth <= row.clientWidth) return;
-    const link = active.getBoundingClientRect();
-    const bounds = row.getBoundingClientRect();
-    if (link.left < bounds.left + 12 || link.right > bounds.right - 26) {
-      row.scrollBy({
-        left: link.left + link.width / 2 - bounds.left - bounds.width / 2,
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth",
-      });
-    }
-  }, [index]);
   function navigate(i) {
     if (i === 1 && matchMedia("(max-width:759px)").matches) {
       const rect = trigger.current.getBoundingClientRect();
@@ -74,7 +58,7 @@ export function Navigation({ index, go }) {
           onClick={() => go.current?.(0)}
         >
           <span className="markword-id" aria-hidden="true">
-            KU
+            <img src="/ku.svg" width="38" height="38" alt="" />
           </span>
           <span className="markword-name">
             Karthik Uppari
@@ -110,6 +94,9 @@ export function Navigation({ index, go }) {
             </button>
           ))}
         </div>
+        <button type="button" className="mobile-menu" aria-haspopup="dialog" onClick={openMenu}>
+          Menu <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M0 4h16M4 10h12" stroke="currentColor" strokeWidth="1.6"/></svg>
+        </button>
         <button type="button" hidden data-sound="" aria-label="Enable sound">
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M2 8h3l5-5v14l-5-5H2z" />

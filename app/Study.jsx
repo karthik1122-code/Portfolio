@@ -199,6 +199,44 @@ function Evidence({ study, data, quiet }) {
   );
 }
 
+function Screenshot({ project, data }) {
+  const viewer = useRef(null);
+  const pane = useRef(null);
+  const [zoom, setZoom] = useState(1);
+  function resize(factor) {
+    const el = pane.current;
+    const next = Math.min(5, Math.max(1, zoom + factor));
+    const center = (el.scrollLeft + el.clientWidth / 2) / zoom;
+    setZoom(next);
+    requestAnimationFrame(() => {
+      el.scrollLeft = center * next - el.clientWidth / 2;
+    });
+  }
+  return (
+    <>
+      <button className={css.enlarge} onClick={() => {
+        setZoom(1);
+        viewer.current.showModal();
+        pane.current.scrollTo(0, 0);
+      }} aria-haspopup="dialog">View full screenshot ↗</button>
+      <dialog ref={viewer} className={css.viewer} aria-label={project.name + " screenshot"}
+        data-lenis-prevent onCancel={e => e.stopPropagation()}>
+        <div className={css.tools}>
+          <strong>{project.name}</strong>
+          <button aria-label="Zoom out" disabled={zoom === 1} onClick={() => resize(-1)}>−</button>
+          <output>{zoom * 100}%</output>
+          <button aria-label="Zoom in" disabled={zoom === 5} onClick={() => resize(1)}>+</button>
+          <button onClick={() => viewer.current.close()}>Close ×</button>
+        </div>
+        <div ref={pane} className={css.pan} tabIndex={0} aria-label="Scrollable screenshot">
+          <img alt={project.name + " interface"} src={`/assets/${data.img}.webp`}
+            style={{width: zoom * 100 + "%"}} />
+        </div>
+      </dialog>
+    </>
+  );
+}
+
 function Viewer({ project, data, study }) {
   const [active, setActive] = useState(0);
   const tabs = useRef([]);
@@ -273,6 +311,7 @@ function Viewer({ project, data, study }) {
           />
         )}
       </div>
+      {active === 0 && <Screenshot project={project} data={data} />}
     </>
   );
 }
