@@ -86,58 +86,85 @@ export default function Home() {
         curtain?.setAttribute("hidden", "");
         return;
       }
-      if (quiet || !curtain) return;
+      // The hero reveal is its own timeline so it can run whether or not the
+      // curtain plays. It keeps the `hero` duration from the motion reference;
+      // the curtain is a brief overlay on top of it rather than a queue the
+      // hero waits behind, which is what the old 1.38s delay made it.
+      const heroIn = () =>
+        gsap
+          .timeline({ defaults: { ease: "enter" } })
+          .from(".engineer h1 b", {
+            yPercent: 110,
+            duration: T.hero,
+            stagger: 0.1,
+          })
+          .from(".pitch p", { yPercent: 105, duration: T.hero }, 0.32)
+          .from(
+            ".engineer .role,.engineer .quick,.engineer aside",
+            { opacity: 0, y: 22, stagger: 0.1, duration: T.reveal },
+            0.25,
+          );
+      // Once per session. A second page view in the same tab goes straight to
+      // the page; sessionStorage, not localStorage, so a new visit still gets
+      // the opening.
+      let seen = false;
+      try {
+        seen = sessionStorage.getItem("opened") === "1";
+        sessionStorage.setItem("opened", "1");
+      } catch {
+        // Private mode or a blocked store: play the curtain as usual.
+      }
+      if (quiet || !curtain || seen) {
+        curtain?.setAttribute("hidden", "");
+        heroIn();
+        return;
+      }
       const dial = curtain.querySelector(".opening-name .dial");
       const letters = curtain.querySelectorAll(".opening-name b");
       const caption = curtain.querySelector("small");
+      heroIn();
+      // The whole opening is 0.7s. Both words are in by 0.34, which is when
+      // the exit starts, so nothing is still arriving as it leaves.
       gsap
         .timeline({ defaults: { ease: "enter" } })
         .fromTo(
           dial,
           { rotation: -180, scale: 0 },
-          { rotation: 90, scale: 1, duration: T.hero, ease: "enter" },
+          { rotation: 90, scale: 1, duration: T.state },
+          0,
         )
         .fromTo(
           letters,
           { y: 0, yPercent: 112 },
-          { yPercent: 0, duration: T.reveal, stagger: 0.09, ease: "enter" },
-          0.18,
+          { yPercent: 0, duration: T.state, stagger: 0.04 },
+          0,
         )
         .fromTo(
           caption,
           { opacity: 0, y: 9 },
-          { opacity: 1, y: 0, duration: T.state },
-          0.5,
+          { opacity: 1, y: 0, duration: T.hover },
+          0.15,
         )
-        .to(caption, { opacity: 0, duration: T.hover }, 1)
+        .to(caption, { opacity: 0, duration: T.hover, ease: "leave" }, 0.34)
         .to(
           letters,
-          { yPercent: -110, stagger: 0.05, duration: T.state, ease: "leave" },
-          0.97,
+          { yPercent: -110, stagger: 0.03, duration: T.state, ease: "leave" },
+          0.34,
         )
         .to(
           dial,
-          { rotation: 270, scale: 0, duration: T.reveal, ease: "leave" },
-          1,
+          { rotation: 270, scale: 0, duration: T.state, ease: "leave" },
+          0.34,
         )
         .to(
           curtain,
           {
             yPercent: -101,
-            duration: T.reveal,
+            duration: T.state,
             ease: "leave",
             onComplete: () => curtain?.setAttribute("hidden", ""),
           },
-          1.18,
-        );
-      gsap
-        .timeline({ delay: 1.38, defaults: { ease: "enter" } })
-        .from(".engineer h1 b", { yPercent: 110, duration: T.hero, stagger: 0.1 })
-        .from(".pitch p", { yPercent: 105, duration: T.hero }, 0.32)
-        .from(
-          ".engineer .role,.engineer .quick,.engineer aside",
-          { opacity: 0, y: 22, stagger: 0.1, duration: T.reveal },
-          0.25,
+          0.4,
         );
     },
     { scope: world, dependencies: [quiet], revertOnUpdate: true },
