@@ -3473,3 +3473,24 @@ html {
     transition: none;
   }
 }
+
+/* Hero: let the work stack fill its column.
+   The stack was capped at 720px inside a column that is 866px at 1512 and
+   1007px at 1728, and pushed off the name by a 12% indent, so it ended ~250px
+   short of the right margin. The name's ink stops at 35% of the viewport and
+   the cards began at 40%, which is not the gap that reads as empty: the empty
+   band is the unused quarter on the right. The stack now fills its column and
+   keeps a smaller indent, which closes the right-hand band and buys the
+   collage the size it wants. */
+@media (min-width: 861px) {
+  .engineer .work-stack {
+    max-width: none;
+    width: 100%;
+    padding-inline-start: clamp(20px, 3.5%, 60px);
+  }
+}
+@media (min-width: 861px) and (min-height: 921px) {
+  .engineer .work-stack {
+    padding-inline-start: clamp(28px, 4.5%, 76px);
+  }
+}
