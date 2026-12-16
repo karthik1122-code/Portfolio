@@ -8,16 +8,18 @@ p.on('pageerror',e=>{console.log(e.message);process.exitCode=1})
 p.setDefaultTimeout(6000)
 for(let i=0;i<35;i++){
 await p.goto('https://karthikuppari.vercel.app/',{waitUntil:'domcontentloaded',timeout:25000})
-if(await p.locator('.engineer').count())break
+if(await p.evaluate(()=>innerWidth<760?getComputedStyle(document.querySelector('.mast')).top==='0px':getComputedStyle(document.querySelector('.engineer')).maxWidth==='1360px'))break
 await p.waitForTimeout(4000)
 }
 await p.waitForTimeout(4500)
 await p.screenshot({path:'captures/hero'+width+'.jpg'})
-console.log(width,await p.evaluate(()=>[document.body.scrollWidth,document.querySelectorAll('.demo-links a').length]))
-await p.locator('.proof button').click()
-await p.getByText('RecoverFlow',{exact:true}).filter({visible:true}).first().waitFor()
-await p.keyboard.press('Escape');await p.waitForTimeout(1200)
-await p.locator('.quick button').click();await p.waitForTimeout(1800)
-await p.screenshot({path:'captures/work'+width+'.jpg'})
+if(width===390){
+const nav=await p.locator('.mast').boundingBox(),role=await p.locator('.role').boundingBox()
+if(nav.y+nav.height>role.y)throw Error('nav overlap')
+await p.locator('.mast [aria-label="Projects"]').tap()
+await p.locator('.projectPicker[open]').waitFor()
+const picker=await p.locator('.projectPicker').boundingBox()
+if(picker.y<nav.y+nav.height)throw Error('picker overlap')
+}
 }))}finally{await b.close()}
 })()
