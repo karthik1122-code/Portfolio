@@ -10,15 +10,17 @@ async function scan(browser,name,url,width) {
  page.on('pageerror',e=>console.log(id,'error',e.message.slice(0,130)))
  page.on('response',r=>{if(r.status()>=400)console.log(id,r.status(),r.url().split('?')[0].slice(0,110))})
  try {
+ page.setDefaultTimeout(6500)
  const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:35000})
- console.log(id,response.status())
+ for(let n=0;n<22 && !await page.locator('.circuit').count();n++){await wait(4000);await page.reload({waitUntil:'domcontentloaded',timeout:30000})}
+ await page.locator('.circuit').waitFor({state:'attached'})
  await wait(900);await shot('intro')
  await wait(4700);await shot('hero')
  console.log(id,await page.evaluate(()=>[document.title,innerWidth,document.body.scrollWidth,document.documentElement.scrollHeight]))
  await page.mouse.move(230,400)
  for(let i=0;i<12;i++){await page.mouse.wheel(0,115);await wait(45)};await wait(1900);await shot('work')
  if(name==='ku'){
- for(const selector of ['.print','.lab-stage','.record','.skill-line']){
+ for(const selector of ['.print','.lab-stage','.bio','.record','.skill-line']){
  const el=page.locator(selector).first()
  await el.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
  await wait(1050)
@@ -38,13 +40,24 @@ async function scan(browser,name,url,width) {
  await page.getByRole('button',{name:/Back to top/}).click({timeout:3000})
  await wait(580);await shot('transition');await wait(1300)
  console.log(id,'top',await page.evaluate(()=>scrollY))
- await page.locator('.work-stack').click({timeout:3500});await wait(950);await shot('index')
+ await page.locator('.work-stack').click({timeout:3500});await wait(950)
+ if(await page.locator('#study-name').innerText()!=='RecoverFlow')throw Error('featured project mismatch')
+ await page.keyboard.press('Escape');await wait(950)
+ await page.locator('.browse-work button').click()
+ await page.locator('.index-types button').last().waitFor()
+ await wait(600);await shot('index')
  await page.locator('.index-types button').last().click();await wait(550);console.log(id,'labs',await page.locator('.entry').count())
  await page.keyboard.press('Escape'); await wait(300)
  for(const el of await page.locator('.print,.more button').all()){
  await el.click({timeout:4000});await wait(1050);const study=await page.locator('#study-name').textContent({timeout:2000})
  console.log(id,'study',study,await page.evaluate(()=>{const d=document.querySelector('dialog[open]');return d.scrollWidth-d.clientWidth}))
  if(study==='DocuMind')await shot('study')
+ await page.getByRole('tab',{name:'Architecture'}).click()
+ await wait(600)
+ const route=page.getByRole('list',{name:'Request path'})
+ if(await route.locator('li').count()!==4)throw Error('missing architecture')
+ if(study==='DocuMind'){await route.evaluate(e=>e.scrollIntoView({block:'center'}));await wait(600);await shot('route')}
+ await page.getByRole('tab',{name:'Product UI'}).click()
  await page.keyboard.press('Escape');await wait(850)
  }
  for(const lab of ['tinygpt','evalkit']){
@@ -56,9 +69,9 @@ async function scan(browser,name,url,width) {
  const res=await page.goto(url+path);await wait(1400);console.log(id,path,res.status(),page.url(),await page.title())
  }
  }
- }catch(e){console.log(id,e.message.slice(0,300))}finally{await page.close()}
+ }catch(e){process.exitCode=1;console.log(id,e.stack.slice(0,680))}finally{await page.close()}
 }
 ;(async()=>{
 const browser=await chromium.launch({channel:'chrome',headless:true})
-try{await Promise.all([1280,390].map(width=>Promise.all(Object.entries({ku:'https://karthikuppari.vercel.app/',rs:'https://rekhchandsahu.com/',ds:'https://dennissnellenberg.com/'}).map(([name,url])=>scan(browser,name,url,width)))))}finally{await browser.close()}
+try{await Promise.all([1280,390].map(width=>Promise.all(Object.entries({ku:'https://karthikuppari.vercel.app/'}).map(([name,url])=>scan(browser,name,url,width)))))}finally{await browser.close()}
 })()
