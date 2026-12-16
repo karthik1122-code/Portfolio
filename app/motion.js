@@ -2,6 +2,28 @@ import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 // Scroll position is native. GSAP only animates content inside the document.
+
+// Scroll and resize can fire several times per frame. Measure once per frame,
+// on GSAP's ticker, so layout is read at most once and there is one clock.
+function perFrame(fn) {
+  let queued = false;
+  const run = () => {
+    queued = false;
+    gsap.ticker.remove(run);
+    fn();
+  };
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    gsap.ticker.add(run);
+  };
+  schedule.cancel = () => {
+    queued = false;
+    gsap.ticker.remove(run);
+  };
+  return schedule;
+}
+
 export function choreograph(root, active, go, reduced) {
   gsap.registerPlugin(ScrollTrigger, SplitText);
   const panels = Array.from(root.querySelectorAll(".chapter"));
@@ -69,8 +91,9 @@ export function choreograph(root, active, go, reduced) {
     });
   };
   current();
-  window.addEventListener("scroll", current, { passive: true });
-  window.addEventListener("resize", current);
+  const measure = perFrame(current);
+  window.addEventListener("scroll", measure, { passive: true });
+  window.addEventListener("resize", measure);
   const ctx = gsap.context(() => {
     if (reduced) return;
     const media = gsap.matchMedia();
@@ -376,8 +399,9 @@ export function choreograph(root, active, go, reduced) {
     transition?.kill();
     ctx.revert();
     go.current = null;
-    window.removeEventListener("scroll", current);
-    window.removeEventListener("resize", current);
+    window.removeEventListener("scroll", measure);
+    window.removeEventListener("resize", measure);
+    measure.cancel();
   };
 }
 
@@ -538,12 +562,13 @@ function footerMotion(root, media) {
     fill.progress(gsap.utils.clamp(0, 1, (start - rect.top) / (start - end)));
   };
   const events = new AbortController();
-  window.addEventListener("scroll", update, {
+  const schedule = perFrame(update);
+  window.addEventListener("scroll", schedule, {
     passive: true,
     signal: events.signal,
   });
-  window.addEventListener("resize", update, { signal: events.signal });
-  const resize = new ResizeObserver(update);
+  window.addEventListener("resize", schedule, { signal: events.signal });
+  const resize = new ResizeObserver(schedule);
   resize.observe(root);
   update();
   media.add("(hover:hover) and (pointer:fine) and (min-width:760px)", () => {
@@ -594,5 +619,6 @@ function footerMotion(root, media) {
   return () => {
     events.abort();
     resize.disconnect();
+    schedule.cancel();
   };
 }
