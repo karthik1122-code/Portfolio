@@ -3530,3 +3530,29 @@ html {
     height: 250vh;
   }
 }
+
+/* Type peaks: the hero name is the largest thing on the page.
+   The closing wordmark was set at 207px against the hero's 120px at 1440, so
+   the last thing on the page outranked the first and nothing read as the peak.
+   It now tops out just under the hero at every width. The fixed 2:1 box goes
+   with it, or the smaller letters would float in the middle of a ruled panel
+   sized for the old type. */
+.world .terminal .signature {
+  font-size: clamp(48px, 7.6vw, 118px);
+  aspect-ratio: auto;
+  padding-block: clamp(32px, 4.2vw, 76px);
+}
+
+/* "AI Labs." was set larger than the hero name (196px against 120px at 1440),
+   so the lab section, not the opening, was the biggest type a reader met.
+   One clear step down puts it below the hero at every width. */
+.world .research .lab-stage .lab-title {
+  font-size: clamp(48px, 6.4vw, 112px);
+}
+
+/* The Experience/Education marquee ran at 10vw (144px at 1440), above the
+   hero name's 120px, so a decorative band was the largest type in view. One
+   step down, matching the other secondary display headings. */
+.history-band > div {
+  font-size: clamp(48px, 6.4vw, 112px);
+}
