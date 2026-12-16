@@ -3531,17 +3531,16 @@ html {
   }
 }
 
-/* Type peaks: the hero name is the largest thing on the page.
-   The closing wordmark was set at 207px against the hero's 120px at 1440, so
-   the last thing on the page outranked the first and nothing read as the peak.
-   It now tops out just under the hero at every width. The fixed 2:1 box goes
-   with it, or the smaller letters would float in the middle of a ruled panel
-   sized for the old type. */
-.world .terminal .signature {
-  font-size: clamp(48px, 7.6vw, 118px);
-  aspect-ratio: auto;
-  padding-block: clamp(32px, 4.2vw, 76px);
-}
+/* Type peaks.
+   Stepping the closing wordmark down to sit under the hero was tried and
+   reverted. Its ruled panel runs the full content width and the wordmark is
+   sized to fill it; at 110px the letters covered 40% of the panel and floated
+   in the middle of a frame built for them. Filling that panel needs about
+   268px, well above the hero, so the two cannot both hold.
+
+   It stays as designed. It is the last thing on the page and never shares a
+   view with the hero, while the two headings below did compete with it in the
+   same screen. */
 
 /* "AI Labs." was set larger than the hero name (196px against 120px at 1440),
    so the lab section, not the opening, was the biggest type a reader met.
