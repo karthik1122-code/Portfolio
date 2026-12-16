@@ -3593,3 +3593,20 @@ html {
     margin-top: 34px;
   }
 }
+
+/* Selected work on a phone: one column, full width, even spacing.
+   The desktop stagger carried over — odd cards at 74% pinned left, even cards
+   at 94% pinned right — so on a 390px screen the covers sat at two different
+   widths and two different left edges with 93px bands between them. There is
+   no second column on a phone for a stagger to play against, so it only read
+   as misalignment. */
+@media (max-width: 759px) {
+  .world .artifacts .folio {
+    gap: 48px;
+  }
+  .world .folio .print:nth-child(odd),
+  .world .folio .print:nth-child(even) {
+    width: 100%;
+    align-self: stretch;
+  }
+}
