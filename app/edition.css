@@ -242,8 +242,8 @@
   .print em,
   .matrix .dial {
     transition:
-      translate 0.35s ease,
-      scale 0.35s ease;
+      translate 0.3s ease,
+      scale 0.3s ease;
   }
   .print:is(:hover, :focus-visible) em {
     translate: 0 -0.15em;
@@ -524,8 +524,8 @@
   .plate video {
     transform: translateY(25%) scale(0.95);
     transition:
-      transform 0.5s var(--ease-enter),
-      opacity 0.2s;
+      transform 0.6s var(--ease-enter),
+      opacity 0.15s;
   }
   .plate video.playing {
     opacity: 1;
@@ -616,7 +616,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .mast i {
-    transition: transform 0.36s var(--ease-enter);
+    transition: transform 0.3s var(--ease-enter);
   }
   .mast button:is(:hover, :focus-visible) i {
     transform: translateY(-100%);
@@ -1332,10 +1332,10 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .mast {
-    transition: transform 0.42s var(--ease-enter);
+    transition: transform 0.3s var(--ease-enter);
   }
   .mast button[aria-current]::after {
-    animation: dotIn 0.35s both;
+    animation: dotIn 0.3s both;
   }
   @keyframes dotIn {
     from {
@@ -1343,7 +1343,7 @@
     }
   }
   .matrix :is(.network b, .mailcell svg, .gitcell svg, .jump svg) {
-    transition: transform 0.5s var(--ease-enter);
+    transition: transform 0.6s var(--ease-enter);
   }
   .matrix :is(.network, .mailcell, .gitcell):is(:hover, :focus-visible) > * {
     transform: rotate(-12deg) scale(1.2);
@@ -1361,17 +1361,17 @@
   }
   .plate img {
     transition:
-      scale 0.8s var(--ease-enter),
-      opacity 0.5s;
+      scale 0.9s var(--ease-enter),
+      opacity 0.6s;
   }
   .print:hover img {
     scale: 1.045;
   }
   .plate video {
     transition:
-      opacity 0.35s,
-      clip-path 0.63s var(--ease-enter),
-      transform 0.5s;
+      opacity 0.3s,
+      clip-path 0.6s var(--ease-enter),
+      transform 0.6s;
     clip-path: inset(100% 0 0);
   }
   .plate video.playing {
@@ -1388,7 +1388,7 @@
     transition:
       color 0.3s,
       background-color 0.3s,
-      translate 0.38s;
+      translate 0.3s;
   }
   .skill-line:is(:hover, :focus-visible),
   .experiment > a:hover {
@@ -1502,25 +1502,25 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .projectPicker[open]::backdrop {
-    animation: fog 0.32s both;
+    animation: fog 0.3s both;
   }
   .projectPicker[open] section > * {
-    animation: rise 0.45s var(--ease-enter) both;
+    animation: rise 0.6s var(--ease-enter) both;
   }
   .projectPicker section > :nth-child(2) {
-    animation-delay: 0.035s;
+    animation-delay: 0.15s;
   }
   .projectPicker section > :nth-child(3) {
-    animation-delay: 0.07s;
+    animation-delay: 0.15s;
   }
   .projectPicker section > :nth-child(4) {
-    animation-delay: 0.105s;
+    animation-delay: 0.15s;
   }
   .projectPicker section > :nth-child(5) {
-    animation-delay: 0.14s;
+    animation-delay: 0.15s;
   }
   .projectPicker section > :nth-child(6) {
-    animation-delay: 0.175s;
+    animation-delay: 0.15s;
   }
   @keyframes fog {
     from {
@@ -2070,7 +2070,7 @@ dialog:not(.trail) :is(p, li) {
   .artwork {
     transition:
       transform 0.9s var(--ease-enter),
-      filter 0.42s;
+      filter 0.3s;
   }
   .screening .artwork {
     transform: scale(1.045);
@@ -2078,14 +2078,14 @@ dialog:not(.trail) :is(p, li) {
   .project-reel {
     transform: scale(0.76);
     transition:
-      opacity 0.28s,
-      transform 0.52s var(--ease-enter);
+      opacity 0.3s,
+      transform 0.6s var(--ease-enter);
   }
   .screening .project-reel {
     transform: none;
   }
   .project-reel video {
-    transition: opacity 0.2s;
+    transition: opacity 0.15s;
   }
   .screening .project-reel :is(video, img) {
     animation: detail-cut 7s infinite;
@@ -2100,7 +2100,7 @@ dialog:not(.trail) :is(p, li) {
     animation: measure-run 7s both infinite;
   }
   .print:has(.screening) > span {
-    animation: type-set 0.35s steps(2);
+    animation: type-set 0.3s steps(2);
   }
   @keyframes type-set {
     30% {
@@ -2224,8 +2224,8 @@ dialog:not(.trail) :is(p, li) {
   }
   .world .tiles span {
     transition:
-      background-color 0.28s,
-      color 0.28s;
+      background-color 0.3s,
+      color 0.3s;
   }
   .world .tiles span:hover {
     color: #fff;
@@ -2233,14 +2233,14 @@ dialog:not(.trail) :is(p, li) {
   }
   .world .record strong,
   .world .skill-line strong {
-    transition: color 0.28s;
+    transition: color 0.3s;
   }
   .world .record:hover strong {
     color: var(--signal);
   }
   .world .experiment em {
     display: inline-block;
-    transition: rotate 0.38s;
+    transition: rotate 0.3s;
   }
   .world .experiment:focus-within em,
   .world .experiment:hover em {
@@ -2266,9 +2266,9 @@ dialog:not(.trail) :is(p, li) {
     background: linear-gradient(var(--signal), var(--signal)) left bottom / 0
       1px no-repeat;
     transition:
-      background-size 0.44s var(--ease-enter),
-      color 0.22s,
-      translate 0.32s;
+      background-size 0.3s var(--ease-enter),
+      color 0.15s,
+      translate 0.3s;
   }
   .world .skill-line small {
     justify-self: end;
@@ -2281,10 +2281,10 @@ dialog:not(.trail) :is(p, li) {
   }
   .world .tiles span {
     transition:
-      background-color 0.28s,
-      color 0.28s,
-      translate 0.4s,
-      rotate 0.4s;
+      background-color 0.3s,
+      color 0.3s,
+      translate 0.3s,
+      rotate 0.3s;
   }
   .world .tiles span:hover {
     translate: 0 -4%;
@@ -2292,7 +2292,7 @@ dialog:not(.trail) :is(p, li) {
     z-index: 1;
   }
   .world .replay button[aria-label="Swap runs"] {
-    transition: rotate 0.4s var(--ease-enter);
+    transition: rotate 0.3s var(--ease-enter);
   }
   .world .replay button[aria-label="Swap runs"]:is(:hover, :focus-visible) {
     rotate: 180deg;
@@ -2376,7 +2376,7 @@ dialog:not(.trail) :is(p, li) {
 @media (prefers-reduced-motion: no-preference) {
   .lab-print img,
   .lab-print span i {
-    transition: transform 0.75s var(--ease-enter);
+    transition: transform 0.6s var(--ease-enter);
   }
   .lab-print:is(:hover, :focus-visible) img {
     transform: scale(1.08);
@@ -2567,7 +2567,7 @@ dialog:not(.trail) :is(p, li) {
   .directory .entry img,
   .directory .entry > :nth-child(2),
   .browse-work button svg {
-    transition: transform 0.48s var(--ease-enter);
+    transition: transform 0.6s var(--ease-enter);
   }
   .directory .entry:is(:hover, :focus-within) img {
     transform: translateX(-12%) rotate(-5deg) scale(1.18);
@@ -2650,7 +2650,7 @@ dialog:not(.trail) :is(p, li) {
 }
 @media (prefers-reduced-motion: no-preference) {
   .work-stack img {
-    transition: transform 0.55s var(--ease-enter);
+    transition: transform 0.6s var(--ease-enter);
   }
   .work-stack:is(:hover, :focus-visible) img:first-child {
     transform: translate(-35%, -22%) rotate(-25deg);
@@ -2901,7 +2901,7 @@ dialog:not(.trail) :is(p, li) {
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.4s var(--ease-enter);
+  transition: transform 0.3s var(--ease-enter);
 }
 .mast > div button:is(:hover, :focus-visible, [aria-current])::after {
   transform: scaleX(1);
@@ -2974,8 +2974,8 @@ dialog:not(.trail) :is(p, li) {
   opacity: 0;
   transform: translate3d(-50%, -50%, 0) scale(0.82);
   transition:
-    opacity 0.35s ease,
-    transform 0.55s var(--ease-enter);
+    opacity 0.3s ease,
+    transform 0.6s var(--ease-enter);
   box-shadow: 0 18px 50px -24px rgba(16, 16, 15, 0.5);
   background: var(--base);
 }
@@ -2997,7 +2997,7 @@ dialog:not(.trail) :is(p, li) {
     opacity: 0.38;
   }
   .demo-links a {
-    transition: opacity 0.35s ease;
+    transition: opacity 0.3s ease;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3123,8 +3123,8 @@ dialog:not(.trail) :is(p, li) {
   opacity: 0;
   transform: translate3d(-50%, -140%, 0) scale(0.8);
   transition:
-    opacity 0.25s ease,
-    transform 0.45s var(--ease-enter);
+    opacity 0.3s ease,
+    transform 0.6s var(--ease-enter);
 }
 .cursor-tag[data-shown="true"] {
   opacity: 1;
@@ -3259,8 +3259,8 @@ html {
   text-decoration-color: var(--line);
   text-underline-offset: 5px;
   transition:
-    color 0.24s,
-    text-decoration-color 0.24s;
+    color 0.3s,
+    text-decoration-color 0.3s;
 }
 .engineer .evidence > div > :is(a, button):is(:hover, :focus-visible) {
   color: var(--signal);
@@ -3379,7 +3379,7 @@ html {
    two eases that CustomEase registers in app/motion.js.
    --------------------------------------------------------------- */
 
-/* Beats `.rail i { transition: 0.28s }` in app/style.css line 154, which
+/* Beats `.rail i { transition: 0.3s }` in app/style.css line 154, which
    transitioned every property including height. Name the two that actually
    change on hover so a height or layout change can never animate. */
 .world .rail i {

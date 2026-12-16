@@ -38,7 +38,7 @@ a {
   padding: 0;
   cursor: pointer;
   text-decoration: none;
-  transition: color 0.24s;
+  transition: color 0.3s;
 }
 button:hover,
 a:hover,
@@ -60,7 +60,7 @@ em,
   pointer-events: none;
 }
 .space {
-  transition: opacity 0.5s;
+  transition: opacity 0.6s;
 }
 .space[data-view="6"] {
   opacity: 0.28;
@@ -151,7 +151,7 @@ small,
   display: block;
   height: 2px;
   background: #8b949e;
-  transition: 0.28s;
+  transition: 0.3s;
 }
 .rail :is(button:hover, [aria-current]) i {
   background: var(--hot);
@@ -246,7 +246,7 @@ small i {
   background: var(--hot);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.36s;
+  transition: transform 0.3s;
 }
 :is(.links > *, .lead button, .address button):hover:after {
   transform: scaleX(1);
@@ -976,7 +976,7 @@ h2 {
   color: white;
   width: 32px;
   height: 32px;
-  transition: transform 0.32s var(--ease-enter);
+  transition: transform 0.3s var(--ease-enter);
 }
 .lead button:hover span {
   transform: translateY(4px);
@@ -1065,7 +1065,7 @@ h2 {
   background: var(--signal);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.38s var(--ease-enter);
+  transition: transform 0.3s var(--ease-enter);
 }
 .research h2 {
   margin: 2svh 0;
@@ -1081,7 +1081,7 @@ h2 {
   transform: translate(3px, -3px);
 }
 .experiment em {
-  transition: transform 0.22s;
+  transition: transform 0.15s;
 }
 .experiment p {
   color: var(--muted);
@@ -1620,7 +1620,7 @@ html:has(.space[data-static="true"]) * {
   justify-self: end;
   font-size: min(2.3vw, 4vh);
   min-width: 0;
-  transition: transform 0.32s;
+  transition: transform 0.3s;
 }
 .catalog .artifact:is(:hover, :focus-visible) em {
   transform: translate(2px, -3px);
@@ -2268,7 +2268,7 @@ body {
 }
 @media (prefers-reduced-motion: no-preference) {
   .meter i {
-    transition: transform 0.42s var(--ease-enter);
+    transition: transform 0.3s var(--ease-enter);
   }
 }
 @media (max-width: 759px) {
@@ -2297,9 +2297,9 @@ body {
 .reel h4 { font: 500 clamp(20px,1.65vw,32px)/1.12 system-ui; letter-spacing:-.035em; margin:20px 0 10px }
 .prediction { margin-top:12px; display:grid; gap:3px; border-top:1px solid var(--line); padding-top:10px }
 @media (prefers-reduced-motion:no-preference) {
-  .tracks i { transition: background-color .28s }
-  .scores .meter { animation: sweep-in .65s var(--ease-enter) }
-  .prediction span { animation: answer-in .32s ease-out }
+  .tracks i { transition: background-color 0.3s }
+  .scores .meter { animation: sweep-in 0.6s var(--ease-enter) }
+  .prediction span { animation: answer-in 0.3s ease-out }
 }
 @keyframes sweep-in { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
 @keyframes answer-in { from { transform:translateY(6px); opacity:.4 } }

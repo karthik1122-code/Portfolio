@@ -116,7 +116,10 @@ export default function Pointer({ projects }) {
       const release = () => {
         element.style.translate = "0px 0px";
       };
-      element.style.transition = "translate .5s cubic-bezier(.22,.9,.24,1)";
+      // The settle back to rest uses the shared state duration and the enter
+      // curve rather than a one-off 0.5s and a curve of its own, so these
+      // buttons move at the same speed as every other state change.
+      element.style.transition = "translate 0.3s var(--ease-enter)";
       element.addEventListener("pointerleave", release);
       return () => {
         element.removeEventListener("pointerleave", release);
