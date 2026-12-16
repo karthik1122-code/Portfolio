@@ -134,7 +134,7 @@ function Plate({ id = undefined, lab = undefined }) {
     };
   }, [walk]);
   return (
-    <div ref={frame} className="cover" aria-hidden="true">
+    <div ref={frame} className="cover" data-product={lab ? undefined : slug} aria-hidden="true">
       <div className="scene">
         <div
           className="artwork"

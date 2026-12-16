@@ -67,6 +67,20 @@ export function Navigation({ index, go }) {
   return (
     <>
       <nav ref={bar} className="mast" aria-label="Main navigation">
+        <button
+          type="button"
+          className="markword"
+          aria-label="Karthik Uppari, back to the top"
+          onClick={() => go.current?.(0)}
+        >
+          <span className="markword-id" aria-hidden="true">
+            KU
+          </span>
+          <span className="markword-name">
+            Karthik Uppari
+            <small>Open to internships</small>
+          </span>
+        </button>
         <div>
           {links.map((label, i) => (
             <button
@@ -82,7 +96,6 @@ export function Navigation({ index, go }) {
               }
               onClick={() => navigate(i)}
             >
-              <sup>0{i + 1}.</sup>
               <span>
                 {Array.from(label, (char, j) => (
                   <i
@@ -150,10 +163,10 @@ export function About() {
       <small>( About me )</small>
       <p>
         {[
-          "I study ",
-          "AI and machine learning",
-          " at NIAT in Hyderabad. At T-Works, I wired and tested smart street lights. Now I build tools that check ",
-          "where an answer came from.",
+          "At Airbac Labs, I used Python to model stock prices. At T-Works, I traded datasets for ",
+          "sensors and wires",
+          " on a smart street-light prototype. Today, while studying AI at NIAT in Hyderabad, I test a different signal. When DocuMind answers a question, ",
+          "can I trace it back to the right passage?",
         ].map((phrase, i) => {
           const Tag = i % 2 ? "i" : "span";
           return (

@@ -465,3 +465,33 @@
   .nextStudy:is(:hover,:focus-visible) img {transform:scale(1.12)}
   .nextStudy:is(:hover,:focus-visible) span:last-child {transform:rotate(45deg)}
 }
+
+.route {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: grid;
+  gap: 26px;
+}
+.route li { display: flex; align-items: flex-start; gap: 16px; position: relative; }
+.route li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 23px;
+  top: 49px;
+  bottom: -23px;
+  border-left: 2px dotted #2536f6;
+}
+.route svg {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  background: #e8ebff;
+  border-radius: 50%;
+  fill: none;
+  stroke: #2536f6;
+  stroke-width: 2.4;
+  padding: 10px;
+}
+.route strong { font: 600 19px/1.3 "Archivo Variable", sans-serif; }
+.route p { margin: 4px 0 0; font: 400 16px/1.4 "Archivo Variable", sans-serif; }

@@ -20,7 +20,8 @@
     if (!enabled) return;
     try {
       context ??= new AudioContext();
-      if (context.state === "suspended") context.resume().catch(() => {});
+      if (context.state === "suspended" || context.state === "interrupted")
+        context.resume().catch(() => {});
     } catch {
       toggle.hidden = true;
     }
@@ -90,9 +91,11 @@
       }
       unlock();
       cue(
-        /close|back/i.test(target.textContent)
+        /^(close|back)\b/i.test(
+          (target.getAttribute("aria-label") || target.textContent).trim(),
+        )
           ? "close"
-          : target.matches(".print,nav button,.more > *,a,.snake")
+          : target.matches(".print,nav button,.more > *,a,.snake,[aria-haspopup=dialog]")
             ? "open"
             : "press",
       );

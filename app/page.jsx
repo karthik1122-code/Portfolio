@@ -4,13 +4,14 @@ import gsap from "gsap";
 
 import { choreograph } from "./motion";
 import { projects } from "./projects";
-import Trail from "./Trail";
+
 import { Navigation, Clock } from "./Atlas";
 import { Gallery, Dial } from "./Edition";
 import Study from "./Study";
 import { Experience, Replay } from "./FieldNotes";
 import { Directory, LabLinks, experiments } from "./Console";
 import { mount } from "./play";
+import Pointer from "./Pointer";
 
 const sections = [
   "origin",
@@ -52,7 +53,20 @@ function Playground({ close }) {
   );
 }
 
+const featured = [
+  { id: 1, result: "200 deliveries → 1 record", note: "I used a Postgres transaction to deduplicate 200 concurrent copies of one payment webhook in a sandbox test." },
+  { id: 2, result: "85.7% recall@3", note: "BM25 and LSA ranked the right passage in the top three for 30 of 35 questions I wrote." },
+  { id: 3, result: "0 of 44 attacks executed", note: "My policy engine blocked 37 scripted attacks and held seven for review in a simulation I designed." },
+];
+
 export default function Home() {
+  const [slide, setSlide] = useState(0);
+  const touchStart = useRef(null);
+  const feature = featured[slide];
+  const project = projects[feature.id];
+  function step(delta) {
+    setSlide(i => (i + delta + featured.length) % featured.length);
+  }
   const world = useRef(null),
     go = useRef(null);
   const [index, setIndex] = useState(0),
@@ -121,23 +135,12 @@ export default function Home() {
         );
       gsap
         .timeline({ delay: 1.38, defaults: { ease: "power3.out" } })
-        .from(".matrix h1 b", { yPercent: 110, duration: 0.8, stagger: 0.1 })
-        .from(".matrix .lead p", { yPercent: 105, duration: 0.8 }, 0.32)
+        .from(".engineer h1 b", { yPercent: 110, duration: 0.8, stagger: 0.1 })
+        .from(".pitch p", { yPercent: 105, duration: 0.8 }, 0.32)
         .from(
-          ".matrix small,.matrix .work-stack,.matrix .jump,.matrix .labcell,.matrix .gitcell,.matrix .mailcell,.matrix .network",
-          {
-            scale: 0.42,
-            opacity: 0,
-            duration: 1,
-            stagger: { amount: 0.45, from: "center" },
-            ease: "elastic.out(1,0.75)",
-          },
-          0.55,
-        )
-        .from(
-          ".stamp .reel-number",
-          { yPercent: -90, stagger: 0.16, duration: 1.25 },
-          0.2,
+          ".engineer .role,.engineer .quick,.engineer aside",
+          { opacity: 0, y: 22, stagger: 0.1, duration: 0.65 },
+          0.25,
         );
     });
     return () => ctx.revert();
@@ -220,6 +223,11 @@ export default function Home() {
       )
         return;
       const directions = { ArrowRight: 1, ArrowLeft: -1 };
+      if (directions[e.key] && e.target.closest?.(".engineer aside")) {
+        e.preventDefault();
+        step(directions[e.key]);
+        return;
+      }
       if (directions[e.key])
         go.current?.(
           Math.max(0, Math.min(sections.length - 1, index + directions[e.key])),
@@ -285,142 +293,85 @@ export default function Home() {
           </div>
         </div>
         <div className="chapter signal" aria-label="Introduction">
-          <div className="intro matrix">
-            <Trail />
-            <small>
-              AI &amp; systems
-              <br />
-              engineer
-            </small>
-            <div className="home-city">
-              <svg
-                viewBox="0 0 64 64"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-              >
-                <circle cx="32" cy="32" r="29" />
-                <path d="M3 32h58M9 15Q32 24 55 15M9 49Q32 40 55 49" />
-                <ellipse cx="32" cy="32" rx="14" ry="29" />
-                <path d="M32 3v58" />
-              </svg>
-              Hyderabad, IN
+          <div className="engineer">
+            <div>
+              <div className="role"><Dial /> Software engineer · AI &amp; systems</div>
+              <h1 aria-label="Karthik Uppari">
+                <span><b>Karthik</b></span>{" "}
+                <span><b>Uppari<em>.</em></b></span>
+              </h1>
+              <div className="pitch"><p>I build AI products and test them until the numbers hold up.</p></div>
+              <div className="quick">
+                <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
+                <a href="https://github.com/karthik1122-code">GitHub ↗</a>
+                <button onClick={() => go.current?.(1)}>Live demos ↓</button>
+              </div>
             </div>
-            <button
-              className="work-stack"
-              aria-label="Browse all projects"
-              aria-haspopup="dialog"
-              onClick={() => setOpened("index")}
-            >
-              {["recoverflow", "agentgate", "documind"].map((slug) => (
-                <img
-                  key={slug}
-                  alt=""
-                  width="1200"
-                  height="800"
-                  src={`/art/${slug}.webp`}
-                />
+            <aside aria-label="Featured engineering work">
+              <button
+                className="work-stack"
+                onTouchStart={e => {
+                  touchStart.current = e.touches.length === 1 ? e.touches[0] : null;
+                }}
+                onTouchCancel={() => { touchStart.current = null; }}
+                onTouchEnd={e => {
+                  const start = touchStart.current;
+                  touchStart.current = null;
+                  if (!start) return;
+                  const end = e.changedTouches[0];
+                  const dx = end.clientX - start.clientX;
+                  if (Math.abs(dx) > Math.max(48, 2 * Math.abs(end.clientY - start.clientY))) {
+                    step(dx < 0 ? 1 : -1);
+                  }
+                }}
+                aria-label={`Open ${project.name} case study`} aria-haspopup="dialog" onClick={() => open(feature.id)}>
+                {[2,1,0].map(offset => {
+                  const { slug } = projects[featured[(slide + offset) % featured.length].id];
+                  return <img key={slug} alt="" width="1200" height="800" src={`/art/${slug}.webp`} />;
+                })}
+              </button>
+              <div className="proof">
+                <div className="feature-controls">
+                  <span aria-live="polite">0{slide + 1} / 03　{project.name}</span>
+                  <button aria-label="Previous project" onClick={() => step(-1)}>←</button>
+                  <button aria-label="Next project" onClick={() => step(1)}>→</button>
+                </div>
+                <div className="feature-pages">
+                  {featured.map(item => (
+                    <div className="feature-copy" key={item.id} aria-hidden={feature.id !== item.id}>
+                      <strong>{item.result}</strong>
+                      <p>{item.note}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="feature-actions">
+                  <button onClick={() => open(feature.id)}>Case study →</button>
+                  <a href={project.live}>Live demo ↗</a>
+                  <a href={project.repo}>Code ↗</a>
+                </div>
+              </div>
+            </aside>
+            <dl className="evidence" aria-label="Measured results">
+              {[
+                ["85.7%", "recall@3 on the DocuMind retrieval set", 2],
+                ["0 of 44", "scripted attacks executed in simulation", 3],
+                ["+34.6 pts", "exact-match gain on the saved evalkit run", null],
+              ].map(([figure, caption, index]) => (
+                <div key={figure}>
+                  <dt>{figure}</dt>
+                  <dd>{caption}</dd>
+                  {index === null ? (
+                    <a href="https://github.com/karthik1122-code/evalkit">
+                      evalkit ↗
+                    </a>
+                  ) : (
+                    <button type="button" onClick={() => open(index)}>
+                      {projects[index].name} ↗
+                    </button>
+                  )}
+                </div>
               ))}
-            </button>
-            <h1 aria-label="Karthik Uppari">
-              <span className="mask">
-                <b>
-                  K<i>ar</i>th<i>ik</i>
-                </b>
-              </span>{" "}
-              <span className="mask">
-                <b>
-                  U<i>pp</i>ar<i>i</i>
-                  <em>.</em>
-                </b>
-              </span>
-            </h1>
-            <div className="lead">
-              <p>
-                I build AI products and test them until the numbers hold up.
-              </p>
-            </div>
-            <div className="stamp" aria-label="Portfolio 2026">
-              {"2026".split("").map((digit, i) => (
-                <span key={i} aria-hidden="true">
-                  <i className="reel-number">
-                    {Array.from({ length: 10 }, (_, n) => (
-                      <b key={n}>{(Number(digit) + n) % 10}</b>
-                    ))}
-                  </i>
-                </span>
-              ))}
-            </div>
-            <button
-              className="jump"
-              onClick={() => go.current?.(1)}
-              aria-label="Explore work"
-            >
-              <svg
-                viewBox="0 0 12 12"
-                width="47%"
-                fill="currentColor"
-                shapeRendering="crispEdges"
-              >
-                <path d="M1 3h1v7h7v1H1z" />
-                {Array.from({ length: 9 }, (_, i) => (
-                  <rect key={i} x={2 + i} y={9 - i} width="1" height="1" />
-                ))}
-              </svg>
-            </button>
-            <a
-              className="mailcell"
-              href={"mailto:" + email}
-              aria-label="Email Karthik"
-            >
-              <svg viewBox="0 0 18 14" width="34" shapeRendering="crispEdges">
-                <rect
-                  x="1"
-                  y="1"
-                  width="16"
-                  height="12"
-                  fill="#f4f3ee"
-                  stroke="currentColor"
-                />
-                <path d="M1 2L9 8L17 2" fill="none" stroke="#050507" />
-              </svg>
-            </a>
-            <a
-              className="network"
-              href="https://linkedin.com/in/karthik-uppari-4005a7373"
-              aria-label="LinkedIn"
-            >
-              <b>in</b>
-            </a>
-            <a
-              className="gitcell"
-              aria-label="GitHub"
-              href="https://github.com/karthik1122-code"
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 16 16"
-                width="34"
-                shapeRendering="crispEdges"
-              >
-                <path
-                  fill="currentColor"
-                  d="M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z"
-                />
-                <path
-                  fill="#050507"
-                  d="M3 3l3 1h4l3-1v3h1v4h-2v1h-2v4H6v-2H4v-1H3v-1H2v-1h2v1h2v-1H4V9H2V6h1z"
-                />
-              </svg>
-            </a>
-            <button
-              className="labcell"
-              onClick={() => go.current?.(3)}
-              aria-label="Explore the laboratory"
-            >
-              <Dial />
-            </button>
+            </dl>
           </div>
         </div>
         <div className="chapter artifacts">
@@ -451,7 +402,11 @@ export default function Home() {
                 Project index
               </button>
             </div>
+            <div className="demo-links">
+              {projects.map(project => <a key={project.slug} href={project.live}>{project.name} demo ↗</a>)}
+            </div>
             <Gallery open={open} />
+            <Pointer projects={projects} />
           </div>
         </div>
         <div className="chapter architecture">
@@ -544,9 +499,9 @@ export default function Home() {
           </small>
           <h2 className="mask">
             <b>
-              Let’s work
+              Build with
               <br />
-              <i>together</i>
+              <i>Karthik</i>
               <em>.</em>
             </b>
           </h2>
@@ -557,13 +512,23 @@ export default function Home() {
               {copied}
             </button>
           </div>
-          <div className="signature" aria-hidden="true">
-            {["outline", "fillEdge", "ink"].map((layer) => (
-              <span className={layer} key={layer}>
-                K<i>ar</i>th<i>ik</i> U<i>pp</i>ar<i>i</i>
-                <em>.</em>
-              </span>
-            ))}
+          <div className="signature circuit" aria-hidden="true">
+            <svg viewBox="0 0 1000 180" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <g id="ku-traces" fill="none" stroke="currentColor" strokeWidth="2">
+                  {Array.from({length: 9}, (_, i) => (
+                    <path key={i} d={`M0 ${18+i*18} H${90+i*19} l${42-i*5} ${42-i*5} H380`} />
+                  ))}
+                  <path strokeWidth="17" d="M407 26v128m88-128-78 67 80 61m24-128v81a40 40 0 0 0 80 0V26"/>
+                  {Array.from({length: 9}, (_, i) => (
+                    <path key={i} d={`M625 ${32+i*13} H${710+i*16} l${34-i*6} ${-34+i*6} H1000`} />
+                  ))}
+                </g>
+              </defs>
+              <use href="#ku-traces" className="outline" />
+              <use href="#ku-traces" className="fillEdge" />
+              <use href="#ku-traces" className="ink" />
+            </svg>
           </div>
           <div className="links footerlinks">
             <Clock />
