@@ -3621,3 +3621,19 @@ html {
 .world .architecture .manifesto .statement {
   font-size: clamp(28px, 3vw, 52px);
 }
+
+/* One continuous size for the hero name while the hero is a single column.
+   The name was 21vw up to 759px and min(10.6vw, 16.4svh) from 760px, so
+   crossing that one pixel halved it: 160px at 759 against 80px at 760, with no
+   layout change to justify the drop. 768 and 860 are the widths an iPad and a
+   small laptop window land on, and both showed a phone-sized name sitting in
+   the left third of the screen.
+
+   The curve runs from 76px at 360 to 130px at 860. The step at 861 stays,
+   because that is where the hero becomes two columns and the name genuinely
+   gets a narrower one. */
+@media (max-width: 860px) {
+  .world .engineer h1 {
+    font-size: clamp(76px, calc(37px + 10.8vw), 132px);
+  }
+}
