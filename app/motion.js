@@ -249,17 +249,13 @@ export function choreograph(root, active, go, reduced) {
           .to(title, { opacity: 0.46, scale: 0.64 }, i);
       }
     });
-    gsap.from(".bio .word", {
-      opacity: 0.22,
-      stagger: 0.055,
-      ease: "none",
-      scrollTrigger: {
-        trigger: ".bio p",
-        start: "top 90%",
-        end: "bottom 78%",
-        scrub: 0.25,
-      },
-    });
+    gsap.timeline({
+      scrollTrigger: { trigger: ".city-print", start: "top 90%", once: true },
+      defaults: { ease: "power3.out" },
+    })
+      .from(".city-print", { clipPath: "inset(0 0 100% 0)", duration: 0.85 })
+      .from(".city-moon", { y: 80, duration: 1.2 }, 0.08)
+      .from(".personal-copy > *", { y: 18, opacity: 0, stagger: 0.07, duration: 0.55 }, 0.18);
     for (const block of root.querySelectorAll(
       ".comparison, .terminal .education",
     )) {

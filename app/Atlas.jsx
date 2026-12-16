@@ -1,3 +1,4 @@
+import Hyderabad from "./Hyderabad";
 import { projects } from "./projects";
 import { order } from "./Console";
 import { useEffect, useRef, useState } from "react";
@@ -146,32 +147,16 @@ export function Navigation({ index, go, openMenu }) {
 
 export function About() {
   return (
-    <div className="bio">
-      <small>( About me )</small>
-      <p>
-        {[
-          "At Airbac Labs, I used Python to model stock prices. At T-Works, I traded datasets for ",
-          "sensors and wires",
-          " on a smart street-light prototype. Today, while studying AI at NIAT in Hyderabad, I test a different signal. When DocuMind answers a question, ",
-          "can I trace it back to the right passage?",
-        ].map((phrase, i) => {
-          const Tag = i % 2 ? "i" : "span";
-          return (
-            <Tag key={i}>
-              {phrase.split(/( +)/).map((word, j) =>
-                word.trim() ? (
-                  <span className="word" key={j}>
-                    {word}
-                  </span>
-                ) : (
-                  word
-                ),
-              )}
-            </Tag>
-          );
-        })}
-      </p>
-    </div>
+    <section className="bio personal" aria-labelledby="story-title">
+      <Hyderabad />
+      <div className="personal-copy">
+        <div className="personal-label">Karthik Uppari　/　My story</div>
+        <h3 id="story-title">From streetlights<br />to <i>search.</i></h3>
+        <p>At Airbac Labs, I used Python to model stock prices. At T-Works, I wired sensors into a smart streetlight prototype. Before I could trust a reading, I had to calibrate the sensor.</p>
+        <p>Now I study AI at NIAT in Hyderabad. When I built DocuMind, I started with a question about trust again. <i>Could I trace an answer back to the right passage?</i></p>
+        <p>I wrote 50 test questions before building the search pipeline. That gave me a way to tell whether a change actually helped.</p>
+      </div>
+    </section>
   );
 }
 

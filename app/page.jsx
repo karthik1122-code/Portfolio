@@ -305,6 +305,7 @@ export default function Home() {
                 <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
                 <a href="https://github.com/karthik1122-code">GitHub ↗</a>
                 <button onClick={() => go.current?.(1)}>Live demos ↓</button>
+                <button className="story-link" onClick={() => go.current?.(4)}>My story ↓</button>
               </div>
             </div>
             <aside aria-label="Featured engineering work">
