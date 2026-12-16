@@ -3192,3 +3192,52 @@ dialog:not(.trail) :is(p, li) {
     max-width: 44ch;
   }
 }
+
+@media (min-width: 861px) {
+  .world .engineer {
+    max-width: 1360px;
+    margin-inline: auto;
+    grid-template-columns: 45% minmax(0,1fr);
+    column-gap: 3%;
+    align-items: center;
+    align-content: center;
+  }
+  .world .engineer h1 {
+    font-size: min(11.7vw, 176px);
+    margin-block: 1.5vw 2vw;
+  }
+  .engineer aside {
+    display: grid;
+    align-content: center;
+  }
+  .engineer .work-stack {
+    background: #eff1fc;
+    padding: 9% 0 6%;
+    overflow: hidden;
+  }
+  .engineer .work-stack img {
+    width: 55%;
+    max-width: 365px;
+  }
+  .engineer .proof {
+    padding-top: 14px;
+    border-top: 2px solid var(--signal);
+  }
+  .engineer .proof p { max-width: 60ch; }
+}
+@media (max-width: 759px) {
+  .mast {
+    inset: 0 0 auto;
+    padding: env(safe-area-inset-top) 12px 0;
+    height: calc(60px + env(safe-area-inset-top));
+    background: var(--base);
+  }
+  .mast[data-away="true"]:not(:focus-within) { transform: translateY(-110%); }
+  .world .chapter.signal { padding-top: calc(68px + env(safe-area-inset-top)); }
+  .projectPicker {
+    inset: calc(66px + env(safe-area-inset-top)) auto auto 12px;
+    overflow-y: auto;
+  }
+  .world .engineer { row-gap: 12px; }
+  .engineer .work-stack { padding: 10% 0 5%; }
+}
