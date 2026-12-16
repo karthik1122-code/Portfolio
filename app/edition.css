@@ -3503,3 +3503,64 @@ dialog:not(.trail) :is(p, li) {
   .story-path li {white-space:normal; flex:1;}
   .story-path li+li::before {flex:none;width:12px;}
 }
+
+/* The Hyderabad print pairs with a first-person account. */
+.world .bio.personal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(36px,6vw,104px);
+  align-items: center;
+  padding: 2vw 1vw 9vw;
+  text-align: left;
+}
+.city-print { margin: 0; min-width: 0; }
+.city-print > svg { display: block; width: 100%; height: auto; }
+.city-print figcaption,.personal-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--signal);
+  font: 500 clamp(11px,.9vw,14px)/1.5 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.city-print figcaption { border-bottom: 1px solid var(--line); padding-block: 4px; }
+.city-print button {
+  display: inline-flex; gap: 9px; align-items: center;
+  min-height: 44px; color: var(--paper); font: inherit; text-transform: uppercase;
+}
+.light-switch { display: flex; padding: 3px; background: #686865; width: 36px; border-radius: 20px; }
+.light-switch::after { content: ""; background: #fff; width: 14px; height: 14px; border-radius: 50%; }
+[aria-pressed=true] .light-switch { background: var(--signal); }
+[aria-pressed=true] .light-switch::after { transform: translateX(16px); }
+@media (prefers-reduced-motion: no-preference) {
+  .light-beam { transition: opacity .35s ease; }
+  .light-switch::after { transition: transform .22s ease; }
+}
+.world .bio.personal h3 {
+  font: 400 clamp(52px,6.2vw,110px)/.98 var(--serif);
+  margin: .26em 0 .34em;
+  text-transform: none;
+  letter-spacing: -.045em;
+}
+.world .bio.personal h3 i { color: var(--signal); font-style: italic; }
+.world .bio.personal p {
+  font: 430 clamp(16px,1.32vw,22px)/1.5 "Archivo Variable",sans-serif;
+  max-width: 49ch; margin: 0 0 .9em; text-wrap: pretty; letter-spacing: -.01em;
+}
+.world .bio.personal p i { color: var(--signal); font-style: normal; font-weight: 570; }
+.world .bio.personal p:last-child { margin-bottom: 0; }
+@media (max-width: 900px) {
+  .world .bio.personal { grid-template-columns: 1fr; gap: 24px; padding: 0 0 72px; max-width: 600px; margin: auto; }
+  .world .bio.personal h3 { font-size: clamp(44px,12vw,72px); }
+  .world .bio.personal p { max-width: none; }
+}
+@media (max-width: 1000px) {
+  .engineer .quick { gap: 0 12px; }
+  .engineer .quick :is(a,button) { font-size: 14px; }
+}
+@media (max-width:410px) {
+  .engineer .quick { gap: 0 9px; }
+  .engineer .quick :is(a,button) { font-size: 13px; }
+  .engineer .quick a:first-child { padding-inline: 11px; }
+}
