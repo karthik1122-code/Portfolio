@@ -3422,3 +3422,39 @@ html {
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-leave: cubic-bezier(0.55, 0, 1, 0.45);
 }
+
+/* ---------------------------------------------------------------
+   Hero: close the band between the name and the right column.
+   The name is capped by viewport height so the evidence row stays
+   above the fold, which left it filling about half of a fractional
+   column and opened a channel of empty paper through the middle.
+   Sizing the left column to its content pulls the right column
+   across to meet it; the cap and the font size are untouched.
+   Desktop only. Beats the "Signal stage" columns and the
+   861-1180px block below it.
+   --------------------------------------------------------------- */
+@media (min-width: 861px) {
+  .world .engineer {
+    grid-template-columns: max-content minmax(0, 1fr);
+    /* column-gap, not gap: the row gap above the evidence row is tuned
+       elsewhere to keep it above the fold, and the shorthand would reset it. */
+    column-gap: clamp(48px, 5vw, 104px);
+  }
+  /* The cards are sized as a percentage of their column, so widening the
+     column would grow them, make the stack taller and push the evidence row
+     below the fold. Cap the stack at the width the column used to have, and
+     the cards keep exactly the size they had. */
+  .engineer .work-stack {
+    justify-items: start;
+    max-width: min(720px, 43vw);
+    padding-inline-start: clamp(72px, 12%, 130px);
+  }
+}
+/* Above 920px tall the cards are sized at 66% rather than 48%, so their
+   hover translate is larger in absolute terms and the start edge has to
+   move with it. */
+@media (min-width: 861px) and (min-height: 921px) {
+  .engineer .work-stack {
+    padding-inline-start: clamp(120px, 16%, 190px);
+  }
+}
