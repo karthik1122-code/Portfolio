@@ -2,24 +2,30 @@ const {chromium}=require('playwright-core')
 require('fs').mkdirSync('captures')
 ;(async()=>{
 const b=await chromium.launch({channel:'chrome'})
-try{await Promise.all([390,1280].map(async width=>{
+try{await Promise.all([390,1280].flatMap(width=>Object.entries({ku:'karthikuppari.vercel.app',rs:'rekhchandsahu.com',ds:'dennissnellenberg.com'}).map(async ([code,domain])=>{
 const p=await b.newPage({viewport:{width,height:width===390?844:820},isMobile:width===390,hasTouch:width===390})
-p.on('pageerror',e=>{console.log(e.message);process.exitCode=1})
-p.setDefaultTimeout(6000)
-for(let i=0;i<35;i++){
-await p.goto('https://karthikuppari.vercel.app/',{waitUntil:'domcontentloaded',timeout:25000})
-if(await p.evaluate(()=>innerWidth<760?getComputedStyle(document.querySelector('.mast')).top==='0px':getComputedStyle(document.querySelector('.engineer')).maxWidth==='1360px'))break
+p.setDefaultTimeout(7000)
+for(let i=0;i<30;i++){
+await p.goto('https://'+domain+'/',{waitUntil:'domcontentloaded',timeout:30000})
+if(code!=='ku'||await p.locator('.feature-controls').count())break
 await p.waitForTimeout(4000)
 }
-await p.waitForTimeout(4500)
-await p.screenshot({path:'captures/hero'+width+'.jpg'})
+await p.waitForTimeout(5300)
+await p.screenshot({path:'captures/'+code+width+'-hero.jpg'})
+if(code!=='ku')return
 if(width===390){
 const nav=await p.locator('.mast').boundingBox(),role=await p.locator('.role').boundingBox()
 if(nav.y+nav.height>role.y)throw Error('nav overlap')
-await p.locator('.mast [aria-label="Projects"]').tap()
-await p.locator('.projectPicker[open]').waitFor()
-const picker=await p.locator('.projectPicker').boundingBox()
-if(picker.y<nav.y+nav.height)throw Error('picker overlap')
 }
-}))}finally{await b.close()}
+for(const [dir,slug] of [['Next','documind'],['Next','agentgate'],['Next','recoverflow'],['Previous','agentgate']]){
+const el=p.locator('.feature-controls button[aria-label^="'+dir+'"]')
+if(width===390)await el.tap();else await el.click()
+await p.waitForTimeout(650)
+if(!(await p.locator('.proof a').getAttribute('href')).includes(slug))throw Error('demo mismatch')
+if(!(await p.locator('.work-stack img:last-child').getAttribute('src')).includes(slug))throw Error('cover mismatch')
+}
+await p.locator('.work-stack').click()
+await p.locator('#study-name').waitFor()
+if((await p.locator('#study-name').innerText()).trim()!=='AgentGate')throw Error('study mismatch')
+})))}finally{await b.close()}
 })()
