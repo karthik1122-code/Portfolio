@@ -268,7 +268,7 @@ export default function Home() {
   }
   return (
     <>
-      <Navigation index={index} go={go} />
+      <Navigation index={index} go={go} openMenu={() => setOpened("index")} />
       <div aria-hidden="true" className="curtain">
         <div className="opening-name">
           <span>
@@ -517,11 +517,11 @@ export default function Home() {
               <defs>
                 <g id="ku-traces" fill="none" stroke="currentColor" strokeWidth="2">
                   {Array.from({length: 9}, (_, i) => (
-                    <path key={i} d={`M0 ${18+i*18} H${90+i*19} l${42-i*5} ${42-i*5} H380`} />
+                    <path key={i} d={`M0 ${10+i*20} H${122+Math.abs(4-i)*28} l${Math.abs(4-i)*10} ${(4-i)*10} H377`} />
                   ))}
                   <path strokeWidth="17" d="M407 26v128m88-128-78 67 80 61m24-128v81a40 40 0 0 0 80 0V26"/>
                   {Array.from({length: 9}, (_, i) => (
-                    <path key={i} d={`M625 ${32+i*13} H${710+i*16} l${34-i*6} ${-34+i*6} H1000`} />
+                    <path key={i} d={`M1000 ${10+i*20} H${878-Math.abs(4-i)*28} l${-Math.abs(4-i)*10} ${(4-i)*10} H631`} />
                   ))}
                 </g>
               </defs>
