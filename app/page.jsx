@@ -508,7 +508,13 @@ export default function Home() {
           <p className="education">Karthik Uppari · Hyderabad, India</p>
           <div className="address">
             <a href={"mailto:" + email}>{email}</a>
-            <button onClick={copy} aria-live="polite">
+            <button className="copy-contact" onClick={copy} aria-live="polite">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                {copied === "Copied ✓" ? <path d="m3 12 6 6L21 5" /> : <>
+                  <rect x="8" y="8" width="13" height="13" rx="2" />
+                  <path d="M15 5V3H3v12h2" />
+                </>}
+              </svg>
               {copied}
             </button>
           </div>

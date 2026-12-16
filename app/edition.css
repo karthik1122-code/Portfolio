@@ -3363,3 +3363,55 @@ dialog:not(.trail) :is(p, li) {
   }
   .directory .dirhead button { min-height: 44px; font-size: 13px; }
 }
+
+.world .terminal .address {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 32px);
+}
+.world .terminal .address .copy-contact {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: none;
+  width: clamp(94px, 8.6vw, 136px);
+  aspect-ratio: 1;
+  height: auto;
+  padding: 6px;
+  border: none;
+  border-radius: 50%;
+  background: var(--signal);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font: 550 clamp(13px, 1.05vw, 17px)/1.15 "Archivo Variable", sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+}
+.copy-contact::before {
+  content: "";
+  position: absolute;
+  inset: -5%;
+  z-index: -1;
+  background: #111;
+  border-radius: 50%;
+  transform: translateY(105%);
+}
+.copy-contact:is(:focus-visible,:hover)::before { transform: translateY(0); }
+.copy-contact:focus-visible { outline: 2px solid var(--signal); outline-offset: 5px; }
+@media (prefers-reduced-motion:no-preference) {
+  .copy-contact::before { transition: transform .42s cubic-bezier(.22,.8,.24,1); }
+}
+@media (min-width:760px) {
+  .world .terminal .address a { font-size: clamp(21px,2.65vw,52px); }
+}
+@media (max-width:759px) {
+  .world .chapter.terminal { gap: 16px; padding-bottom: max(24px,env(safe-area-inset-bottom)); }
+  .world .terminal .address { width: 100%; flex-direction: row; justify-content: space-between; }
+  .world .terminal .address a { font-size: clamp(19px,5.8vw,35px); }
+  .world .terminal .signature.circuit { margin: 12px 0; }
+}
