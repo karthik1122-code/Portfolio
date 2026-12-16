@@ -3269,3 +3269,18 @@ dialog:not(.trail) :is(p, li) {
   .feature-copy { animation: feature-in .36s ease-out both; }
   @keyframes feature-in { from { opacity: 0; transform: translateY(7px); } }
 }
+
+.engineer .work-stack { touch-action: pan-y pinch-zoom; }
+.feature-pages { display: grid; }
+.feature-pages .feature-copy { grid-area: 1/1; }
+.feature-copy[aria-hidden="true"] { visibility: hidden; animation: none; }
+.feature-actions { display: flex; align-items: center; gap: clamp(12px, 2vw, 30px); flex-wrap: wrap; }
+.engineer .feature-actions button { margin: 0; color: var(--signal); }
+.engineer .feature-actions :is(button,a):focus-visible,
+.engineer .work-stack:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+@media (max-width: 759px) {
+  .engineer .work-stack { padding: 8% 0 4%; overflow: hidden; }
+  .engineer .work-stack img { width: 52%; }
+  .engineer .proof p { margin: 4px 0; font-size: 15px; }
+  .engineer .quick { margin-top: 12px; }
+}

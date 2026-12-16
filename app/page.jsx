@@ -54,13 +54,14 @@ function Playground({ close }) {
 }
 
 const featured = [
-  { id: 1, result: "200 deliveries → 1 record", note: "I sent the same webhook 200 times concurrently. One Postgres transaction saved the event, idempotency key and audit entry together in a sandbox test." },
-  { id: 2, result: "85.7% recall@3", note: "BM25 and LSA ranked the right passage in the top three for 30 of 35 questions I wrote. Two paraphrases stumped every local method." },
-  { id: 3, result: "0 of 44 attacks executed", note: "The policy blocked 37 scripted attacks and held seven for approval. I wrote the rules and test cases for this simulation." },
+  { id: 1, result: "200 deliveries → 1 record", note: "I used a Postgres transaction to deduplicate 200 concurrent copies of one payment webhook in a sandbox test." },
+  { id: 2, result: "85.7% recall@3", note: "BM25 and LSA ranked the right passage in the top three for 30 of 35 questions I wrote." },
+  { id: 3, result: "0 of 44 attacks executed", note: "My policy engine blocked 37 scripted attacks and held seven for review in a simulation I designed." },
 ];
 
 export default function Home() {
   const [slide, setSlide] = useState(0);
+  const touchStart = useRef(null);
   const feature = featured[slide];
   const project = projects[feature.id];
   function step(delta) {
@@ -222,6 +223,11 @@ export default function Home() {
       )
         return;
       const directions = { ArrowRight: 1, ArrowLeft: -1 };
+      if (directions[e.key] && e.target.closest?.(".engineer aside")) {
+        e.preventDefault();
+        step(directions[e.key]);
+        return;
+      }
       if (directions[e.key])
         go.current?.(
           Math.max(0, Math.min(sections.length - 1, index + directions[e.key])),
@@ -302,7 +308,23 @@ export default function Home() {
               </div>
             </div>
             <aside aria-label="Featured engineering work">
-              <button className="work-stack" aria-label={`Open ${project.name} case study`} aria-haspopup="dialog" onClick={() => open(feature.id)}>
+              <button
+                className="work-stack"
+                onTouchStart={e => {
+                  touchStart.current = e.touches.length === 1 ? e.touches[0] : null;
+                }}
+                onTouchCancel={() => { touchStart.current = null; }}
+                onTouchEnd={e => {
+                  const start = touchStart.current;
+                  touchStart.current = null;
+                  if (!start) return;
+                  const end = e.changedTouches[0];
+                  const dx = end.clientX - start.clientX;
+                  if (Math.abs(dx) > Math.max(48, 2 * Math.abs(end.clientY - start.clientY))) {
+                    step(dx < 0 ? 1 : -1);
+                  }
+                }}
+                aria-label={`Open ${project.name} case study`} aria-haspopup="dialog" onClick={() => open(feature.id)}>
                 {[2,1,0].map(offset => {
                   const { slug } = projects[featured[(slide + offset) % featured.length].id];
                   return <img key={slug} alt="" width="1200" height="800" src={`/art/${slug}.webp`} />;
@@ -314,19 +336,26 @@ export default function Home() {
                   <button aria-label="Previous project" onClick={() => step(-1)}>←</button>
                   <button aria-label="Next project" onClick={() => step(1)}>→</button>
                 </div>
-                <div className="feature-copy" key={project.slug}>
-                  <strong>{feature.result}</strong>
-                  <p>{feature.note}</p>
+                <div className="feature-pages">
+                  {featured.map(item => (
+                    <div className="feature-copy" key={item.id} aria-hidden={feature.id !== item.id}>
+                      <strong>{item.result}</strong>
+                      <p>{item.note}</p>
+                    </div>
+                  ))}
                 </div>
-                <button onClick={() => open(feature.id)}>Read case study ↗</button>
-                <a href={project.live}>Live demo ↗</a>
+                <div className="feature-actions">
+                  <button onClick={() => open(feature.id)}>Case study →</button>
+                  <a href={project.live}>Live demo ↗</a>
+                  <a href={project.repo}>Code ↗</a>
+                </div>
               </div>
             </aside>
             <dl className="evidence" aria-label="Measured results">
               {[
                 ["85.7%", "recall@3 on the DocuMind retrieval set", 2],
-                ["0 of 44", "prompt-injection attacks got past AgentGate", 3],
-                ["+34.6 pts", "exact match when evalkit adds retrieval", null],
+                ["0 of 44", "scripted attacks executed in simulation", 3],
+                ["+34.6 pts", "exact-match gain on the saved evalkit run", null],
               ].map(([figure, caption, index]) => (
                 <div key={figure}>
                   <dt>{figure}</dt>
