@@ -89,6 +89,67 @@ function perFrame(fn) {
   return schedule;
 }
 
+// The hero's card stack fans out on hover. The resting and fanned transforms
+// are the ones the stylesheet used, as numbers:
+//
+//   back left   rest  x -18%  y  -8%  rot -17deg   fan  x -35%  y -22%  rot -25deg
+//   back right  rest  x  18%  y  -9%  rot  15deg   fan  x  35%  y -22%  rot  25deg
+//   front       rest  x   0%  y   9%  rot  -2deg   fan  x   0%  y -13%  rot   0deg  scale 1.08
+//
+// One paused timeline is built per stack and played or reversed, so a fast
+// in-and-out reverses from wherever it had reached instead of restarting.
+function heroStack(root, media) {
+  media.add(CONDITIONS.pointerDesktop, () => {
+    const stack = root.querySelector(".engineer .work-stack");
+    if (!stack) return;
+    const cards = [...stack.querySelectorAll("img")];
+    if (cards.length < 3) return;
+    const [backLeft, backRight, front] = cards;
+    const controller = new AbortController();
+
+    // A context of its own, so reverting it puts the cards back exactly as
+    // the stylesheet left them.
+    //
+    // gsap 3.15.1 ships no contextSafe, and here there is nothing for it to
+    // do: the handlers only play or reverse a timeline that was built inside
+    // this context, so no tween is ever created outside it. Removing the
+    // listeners on cleanup and reverting the context is the same guarantee.
+    const ctx = gsap.context(() => {
+      // x and y are zeroed explicitly. GSAP decomposes the transform the
+      // stylesheet already applied into pixel x/y, and xPercent is a separate
+      // component, so without this the percentage lands on top of the pixels
+      // and every card starts one offset too far out.
+      gsap.set(cards, { transformOrigin: "50% 90%", x: 0, y: 0 });
+      gsap.set(backLeft, { xPercent: -18, yPercent: -8, rotation: -17 });
+      gsap.set(backRight, { xPercent: 18, yPercent: -9, rotation: 15 });
+      gsap.set(front, { xPercent: 0, yPercent: 9, rotation: -2, scale: 1 });
+
+      // Front first, then the cards behind it, 0.03 apart.
+      const fan = gsap
+        .timeline({
+          paused: true,
+          defaults: { duration: T.state, ease: "enter" },
+        })
+        .to(front, { yPercent: -13, rotation: 0, scale: 1.08 }, 0)
+        .to(backRight, { xPercent: 35, yPercent: -22, rotation: 25 }, 0.03)
+        .to(backLeft, { xPercent: -35, yPercent: -22, rotation: -25 }, 0.06);
+
+      const open = () => fan.play();
+      const close = () => fan.reverse();
+      const options = { signal: controller.signal };
+      stack.addEventListener("pointerenter", open, options);
+      stack.addEventListener("pointerleave", close, options);
+      stack.addEventListener("focusin", open, options);
+      stack.addEventListener("focusout", close, options);
+    }, stack);
+
+    return () => {
+      controller.abort();
+      ctx.revert();
+    };
+  });
+}
+
 export function choreograph(root, active, go, reduced) {
   const panels = Array.from(root.querySelectorAll(".chapter"));
   let previous = -1;
@@ -165,6 +226,7 @@ export function choreograph(root, active, go, reduced) {
     // reduced-motion path never builds them, so nothing waits on a scroll.
     const media = gsap.matchMedia();
     galleryMotion(root, media);
+    heroStack(root, media);
     media.add(CONDITIONS.desktop, () => {
       // One timeline unit per viewport travelled. Keep all tile reveals
       // inside that range so they never extend the horizontal scroll.

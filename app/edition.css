@@ -3458,3 +3458,18 @@ html {
     padding-inline-start: clamp(120px, 16%, 190px);
   }
 }
+
+/* ---------------------------------------------------------------
+   Hero cards: the fan-out is a GSAP timeline now (heroStack in
+   app/motion.js), so the CSS transform transition has to go or the
+   two would fight over the same property. AGENTS.md allows CSS
+   transitions only for 150ms colour or opacity; these cards have
+   neither, so nothing else is lost. The resting and hover rules
+   stay as the no-JS fallback, and GSAP's inline transforms win
+   over them once the timeline is built.
+   --------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .work-stack img {
+    transition: none;
+  }
+}
