@@ -130,6 +130,86 @@ SplitText wrappers) and shows the finished state.
 
 ## What to do next, in priority order
 
+### 0. FIRST — fix the Experience marquee. It is broken and the bug is diagnosed.
+
+The `Experience ✳ Education ✳` band in the story section is **2,917px of
+content inside a 1,440px box with `overflow: hidden` and nothing moving it**,
+so half of it is clipped and never seen. Verified at runtime: after scrolling
+well past the band, its child has `transform: none` and **no inline style at
+all** — GSAP never touched it.
+
+Cause: `app/motion.js`, inside `galleryMotion()`. The marquee tween sits
+*below* this guard:
+
+```js
+const lab = root.querySelector(".lab-stage");
+if (!lab) return;          // <- added when the duplicate AI Labs chapter was cut
+```
+
+The band has nothing to do with the lab stage, but it is below that early
+return, so once `.lab-stage` stopped existing the tween stopped being created.
+
+**Fix — hoist it above the guard, with its own presence check:**
+
+```js
+function galleryMotion(root, media) {
+  // The Experience / Education band scrubs sideways as it passes. It has
+  // nothing to do with the lab stage, but it used to sit below the guard
+  // below, so once the duplicate AI Labs chapter was cut and that guard
+  // started returning early, this stopped running.
+  if (root.querySelector(".history-band > div")) {
+    gsap.to(".history-band > div", {
+      xPercent: -42,
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".history-band",
+        start: "top bottom",
+        end: "bottom top",
+        scrub: 0.5,
+      },
+    });
+  }
+
+  const lab = root.querySelector(".lab-stage");
+  if (!lab) return;
+  ...
+```
+
+Then **delete the original `gsap.to(".history-band > div", ...)` block further
+down the same function** — do not leave two.
+
+Verify it, don't assume: scroll past the band with real wheel input
+(`page.mouse.wheel`), then read the child's computed `transform`. It must not
+be `none`. Run the gate before committing.
+
+**This is the general lesson for this file:** an early return added for one
+component silently kills every unrelated animation written below it in the
+same function. When you add a guard, check what is underneath it.
+
+### Already verified working — do NOT rebuild these
+
+- **Lenis smooth scroll is live and interpolating.** Wheel trace measured:
+  499 → 659 → 800 → 885 → 900 over 1.1s. Note: `scrollTo({behavior:'smooth'})`
+  is **not** intercepted by Lenis, so testing with it will look like a jump
+  and tell you nothing. Test with `page.mouse.wheel`.
+- **Typography animations are in and working** (`app/effects.js`): SplitText
+  line masks on running text, ScrambleText on all 8 mono labels, character
+  cascade on the two display headings, counters that read their own printed
+  text. All verified to settle on the exact markup text.
+- **Scroll effects are in**: scrubbed cover parallax behind a clip-path wipe,
+  scroll-velocity lean, scale-down stacking rows, per-frame ground switching
+  for the masthead.
+- **The opening sequence** runs ~3.3s, once per session, skipped under reduced
+  motion.
+- **Pointer** cursor-preview and magnetic buttons work.
+
+If you are asked to "add smooth scrolling / typography animation / scroll
+effects", the honest answer is that they exist — the thing that was actually
+missing is the marquee above. Check before adding a second system; two
+smooth-scroll libraries or two reveal systems fighting each other is the most
+likely way to make this page worse.
+
+
 ### 1. The "View" hover on a project row list (he asked for this specifically)
 
 Dennis's effect, which he screenshotted: hovering a project row floats a
