@@ -631,7 +631,7 @@
     background: #fdfcf8;
     color: #141412;
     border-bottom: 4px solid var(--signal);
-    animation: release-cover 0s 3s forwards;
+    animation: release-cover 0s 4.5s forwards;
   }
   @keyframes release-cover {
     to {
@@ -4292,4 +4292,184 @@ html {
 .copy-contact:is(:hover, :focus-visible) {
   text-decoration: underline;
   text-underline-offset: 5px;
+}
+
+/* ---------------------------------------------------------------------------
+   The hero leads with the claim, not the name.
+
+   Every reference does this. Rekhchand Sahu, Dennis Snellenberg, Adithya
+   Krishna and Vaibhav Verma all open on a sentence about the work; none of
+   them sets their own name large, because the masthead already carries it.
+   This page was 168px of "Karthik Uppari." - a name that says nothing about
+   what is inside, above a 20px line that did.
+
+   So the line and the name swap places. The claim takes the display size, its
+   last clause goes serif italic with the verifiable half in cobalt, and the
+   name drops to the quiet line underneath.
+
+   Smaller than the name was, because three lines of sentence at 168px is a
+   wall: 84px at 1440, down to 40px on a phone.
+--------------------------------------------------------------------------- */
+.world .engineer h1 {
+  font-size: clamp(38px, 5.6vw, 84px);
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  max-width: 15ch;
+  margin-block: clamp(22px, 2.6vw, 42px) clamp(18px, 2vw, 30px);
+}
+.engineer h1 span:last-child b {
+  letter-spacing: -0.025em;
+}
+.world .engineer .pitch {
+  max-width: none;
+  font: 450 clamp(13px, 1.05vw, 15px) / 1.5 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------------------
+   Numbered italic navigation, after Rekhchand Sahu's.
+
+   A plain sans row of five words reads as chrome. A number in mono against a
+   serif italic label reads as a contents page, which is what it is, and it
+   costs nothing but two declarations. The number is decorative - the button
+   already carries its own aria-label - so it is hidden from assistive tech.
+
+   The per-letter hover stays: the label keeps its own span and the letters
+   keep their stagger. Only the face and the prefix change.
+--------------------------------------------------------------------------- */
+.mast .navnum {
+  font: 450 10px/1 var(--mono);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-inline-end: 4px;
+  vertical-align: 3px;
+}
+.mast > div button > span {
+  font:
+    italic 400 1.18em/1 "Instrument Serif",
+    serif;
+  letter-spacing: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   The footer inverts to ink, after vaibhaverma.netlify.app.
+
+   On an otherwise cream site the one dark section reads as an ending rather
+   than as more page. Everything above it stays paper; this is the only place
+   the ground flips, which is the whole point of the device.
+
+   Cobalt at #2536f6 is 1.6:1 on #10100f and unreadable there, so the accent
+   becomes #8e99ff - the same lightened cobalt the dark profile-README cards
+   already use, so this introduces no new colour to the system. Text is the
+   page's own paper; the muted tone is lifted to stay above 4.5:1 on ink.
+--------------------------------------------------------------------------- */
+.world .terminal {
+  background: #10100f;
+  color: #fdfcf8;
+  --signal: #8e99ff;
+  --muted: #a3a39c;
+  --line: rgba(253, 252, 248, 0.14);
+  border-radius: 20px 20px 0 0;
+  padding-inline: clamp(20px, 5vw, 96px);
+}
+.world .terminal h2 b {
+  color: #fdfcf8;
+}
+.world .terminal h2 i {
+  color: var(--signal);
+}
+.world .terminal .education,
+.world .terminal small {
+  color: var(--muted);
+}
+.world .terminal .address a {
+  color: #fdfcf8;
+  text-decoration-color: rgba(253, 252, 248, 0.35);
+}
+.world .terminal .address .copy-contact {
+  color: var(--signal);
+}
+.world .terminal .footerlinks :is(a, button) {
+  color: #fdfcf8;
+}
+.world .terminal .footerlinks :is(a, button):is(:hover, :focus-visible) {
+  color: var(--signal);
+}
+.world .terminal .shortcut {
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+/* ---------------------------------------------------------------------------
+   The opening's status line and progress rule.
+
+   Both reference openings narrate while they load rather than showing a bare
+   wordmark: Rekhchand's cycles "HOLD TIGHT" to "HI THERE!" over a filling
+   rule. The rule is scaled on the x axis, not animated in width, so it stays
+   on the compositor.
+--------------------------------------------------------------------------- */
+.curtain .opening-status {
+  margin: 14px 0 0;
+  font: 450 11px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(20, 20, 18, 0.55);
+}
+.curtain .opening-rule {
+  width: min(260px, 42vw);
+  height: 1px;
+  margin-top: 22px;
+  background: rgba(20, 20, 18, 0.16);
+  overflow: hidden;
+}
+.curtain .opening-rule i {
+  display: block;
+  height: 100%;
+  background: var(--signal);
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .curtain .opening-status,
+  .curtain .opening-rule {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The result, set as a figure.
+
+   Every project carried a `result` - "85.7% recall@3", "0 of 44 attacks ran",
+   "200 deliveries · 1 record" - and none of them appeared on the page; they
+   were only inside the case-study dialog. vaibhaverma.netlify.app hangs each
+   project on exactly this: two serif-italic figures beside the prose. These
+   are the numbers that were reproduced from their own commands, so they are
+   the strongest thing each row has and they were invisible.
+
+   Serif italic in cobalt, a step below the project's name so it reads as
+   evidence rather than as a second title.
+--------------------------------------------------------------------------- */
+.story-result {
+  margin: 20px 0 0;
+}
+.story-result em {
+  font:
+    italic 400 clamp(30px, 3.4vw, 54px) / 1
+    "Instrument Serif",
+    serif;
+  letter-spacing: -0.02em;
+  color: var(--signal);
+  font-style: italic;
+}
+@media (max-width: 759px) {
+  .story-result {
+    order: 5;
+  }
+  .story-stack {
+    order: 6;
+  }
+  .story-actions {
+    order: 7;
+  }
 }

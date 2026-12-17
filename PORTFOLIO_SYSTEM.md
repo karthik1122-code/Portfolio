@@ -89,8 +89,9 @@ brief uses an ease-out for.
 
 Three standing constraints, repeated here because they are easy to violate:
 
-- **Native scrolling.** No smooth-scroll wrapper, no hijack. A
-  `SmoothScrollWrapper` is explicitly out of scope.
+- **Smooth scrolling** through `Smooth.jsx` (Lenis), added on the existing
+  ticker after the reference sites were measured and three of four were found
+  to run it. Off under reduced motion. Nothing is pinned or hijacked.
 - **One `gsap.ticker`.** `motion.js` and `Pointer.jsx` hold the only two
   tickers. Pointer work reads every box once per frame, then writes.
 - **Reduced motion jumps to the end state** with the same information, never
@@ -139,9 +140,9 @@ from `--line` to `--signal` toward the cursor, driven by a `@property`
 registered number so it animates. That version worked; it is in the history
 at the Pass 1 commit rather than carried here as dead code.
 
-### `ScrollProgress` — **to build**, replacing `SmoothScrollWrapper`
+### `ScrollProgress` — exists
 
-Native scroll stays. Progress is read in the existing ticker and written to
+Progress is read in the existing ticker and written to
 `--progress` on `:root` — already declared at `style.css:877` — so any element
 can respond by reading one variable. Nothing is scrubbed that the reader
 cannot finish by stopping.

@@ -49,11 +49,12 @@ diff.
   The same information must be present, not a slower version of the motion.
 - CSS transitions are for `fast` hover colour and opacity only. Anything
   sequenced, interruptible or scroll-linked belongs in GSAP.
-- Native scrolling. No scroll hijacking, no smooth-scroll library on the
-  homepage.
-
-## Restraint — what the six never animate
-
+- Smooth scrolling, via Lenis, on the existing gsap.ticker and off under
+  reduced motion. This reverses the earlier rule: three of the four reference
+  portfolios run Lenis and the fourth uses CSS smooth scrolling, and the
+  weight their pages have under the hand is largely that. No second rAF loop,
+  and lagSmoothing off so a long frame does not make the page jump. Scroll
+  position is still the browser's; nothing is pinned or hijacked.
 - Body copy. Headlines may mask-reveal once; paragraphs never move.
 - Navigation. It is present at load and stays still.
 - Numbers and data. Stripe, Linear and Vercel all render figures outright;

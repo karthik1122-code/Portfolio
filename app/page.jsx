@@ -17,6 +17,7 @@ import Study from "./Study";
 import { Experience, Replay } from "./FieldNotes";
 import { Directory, LabLinks, Shortcut, experiments } from "./Console";
 import { ScrollProgress } from "./Progress";
+import { Smooth } from "./Smooth";
 import { mount } from "./play";
 import Pointer from "./Pointer";
 
@@ -124,7 +125,6 @@ export default function Home() {
       let seen = false;
       try {
         seen = sessionStorage.getItem("opened") === "1";
-        sessionStorage.setItem("opened", "1");
       } catch {
         // Private mode or a blocked store: play the curtain as usual.
       }
@@ -133,12 +133,30 @@ export default function Home() {
         heroIn();
         return;
       }
+      // Marked seen here, not above: `quiet` is true until the reduced-motion
+      // query resolves, so this effect always runs once with quiet=true and
+      // takes the branch above. Writing the flag there marked the opening as
+      // seen before it had ever played, and the second pass then skipped it,
+      // which is why the curtain was gone inside 600ms on a cold load.
+      try {
+        sessionStorage.setItem("opened", "1");
+      } catch {
+        // Private mode: the opening simply plays again next time.
+      }
+      // The quiet first pass hid it; this pass is the one that plays.
+      curtain.removeAttribute("hidden");
       const dial = curtain.querySelector(".opening-name .dial");
       const letters = curtain.querySelectorAll(".opening-name b");
       const caption = curtain.querySelector("small");
+      const status = curtain.querySelector(".opening-status");
+      const rule = curtain.querySelector(".opening-rule i");
       heroIn();
-      // The whole opening is 0.7s. Both words are in by 0.34, which is when
-      // the exit starts, so nothing is still arriving as it leaves.
+      // About 3s, after rekhchandsahu.com and dennissnellenberg.com, which
+      // both hold roughly four. The name resolves, a status line moves from
+      // "Hold tight" to "Hi there" while a rule fills, and the curtain lifts.
+      // Three rather than four: the theatre is the point, but a recruiter
+      // should not wait a second longer than it takes to land.
+      // Once per session, and skipped entirely under reduced motion.
       gsap
         .timeline({ defaults: { ease: "enter" } })
         .fromTo(
@@ -159,16 +177,31 @@ export default function Home() {
           { opacity: 1, y: 0, duration: T.hover },
           0.15,
         )
-        .to(caption, { opacity: 0, duration: T.hover, ease: "leave" }, 0.34)
+        .fromTo(
+          status,
+          { opacity: 0 },
+          { opacity: 1, duration: T.hover },
+          0.45,
+        )
+        .fromTo(
+          rule,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 2.3, ease: "none" },
+          0.45,
+        )
+        .set(status, { textContent: "Almost there" }, 1.35)
+        .set(status, { textContent: "Hi there" }, 2.2)
+        .to(status, { opacity: 0, duration: T.hover, ease: "leave" }, 2.55)
+        .to(caption, { opacity: 0, duration: T.hover, ease: "leave" }, 2.55)
         .to(
           letters,
           { yPercent: -110, stagger: 0.03, duration: T.state, ease: "leave" },
-          0.34,
+          2.55,
         )
         .to(
           dial,
           { rotation: 270, scale: 0, duration: T.state, ease: "leave" },
-          0.34,
+          2.55,
         )
         .to(
           curtain,
@@ -178,7 +211,7 @@ export default function Home() {
             ease: "leave",
             onComplete: () => curtain?.setAttribute("hidden", ""),
           },
-          0.4,
+          2.62,
         );
     },
     { scope: world, dependencies: [quiet], revertOnUpdate: true },
@@ -331,7 +364,12 @@ export default function Home() {
           </span>
         </div>
         <small>AI &amp; systems engineer</small>
+        <p className="opening-status">Hold tight</p>
+        <div className="opening-rule">
+          <i />
+        </div>
       </div>
+      <Smooth />
       <ScrollProgress />
       {/* The margin rule. Its CSS was written and never rendered, so the tick
           it positions from --progress sat at zero on a page 13,000px tall.
@@ -352,11 +390,14 @@ export default function Home() {
           <div className="engineer">
             <div>
               <div className="role"><Dial /> Software engineer · AI &amp; systems</div>
-              <h1 aria-label="Karthik Uppari">
-                <span><b>Karthik</b></span>{" "}
-                <span><b>Uppari<em>.</em></b></span>
+              <h1 aria-label="I build AI products and test them until the numbers hold up.">
+                <span><b>I build AI products</b></span>{" "}
+                <span><b>and test them until</b></span>{" "}
+                <span><b>the <em>numbers hold up.</em></b></span>
               </h1>
-              <div className="pitch"><p>I build AI products and test them until the numbers hold up.</p></div>
+              <div className="pitch">
+                <p>Karthik Uppari — Hyderabad, India</p>
+              </div>
               <div className="quick">
                 <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
                 <a href="https://github.com/karthik1122-code">GitHub ↗</a>
