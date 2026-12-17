@@ -583,18 +583,27 @@ export function choreograph(root, active, go, reduced) {
 function galleryMotion(root, media) {
   // The history band belongs to the story even when the lab stage is absent.
   const band = root.querySelector(".history-band > div");
+  // One repeat spans exactly one of four equal phrases. The tween stays
+  // asleep outside the viewport and resumes from its previous position.
   if (band) {
-    media.add(CONDITIONS.desktop, () => {
-      gsap.to(band, {
-        xPercent: -42,
-        ease: "none",
-        scrollTrigger: {
-          trigger: band.parentElement,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: T.reveal,
-        },
-      });
+    const loop = gsap.to(band, {
+      xPercent: -25, repeat: -1, paused: true, ease: "none",
+      duration: T.reveal * 20,
+    });
+    ScrollTrigger.create({
+      trigger: band.parentElement,
+      onToggle: self => loop.paused(!self.isActive),
+    });
+  }
+  const folder = root.querySelector(".hx-folder");
+  if (folder) {
+    const float = gsap.to(folder, {
+      y: -10, duration: T.reveal * 5, repeat: -1, yoyo: true,
+      ease: "enter", paused: true,
+    });
+    ScrollTrigger.create({
+      trigger: folder,
+      onToggle: self => float.paused(!self.isActive),
     });
   }
 

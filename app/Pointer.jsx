@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { CONDITIONS, media, prefersReducedMotion } from "./motion";
+import { T, CONDITIONS, media, prefersReducedMotion } from "./motion";
 import gsap from "gsap";
 
 // Three pointer behaviours that belong to the same hand.
@@ -103,7 +103,16 @@ export default function Pointer({ projects, directory = false }) {
       const slug = row.getAttribute("data-preview") ||
         projects.find(project => project.live === row.getAttribute("href"))?.slug;
       if (!slug) return;
+      const title = row.querySelector("strong");
+      if (title) gsap.fromTo(title, { x: -12 }, {
+        x: 0, duration: T.reveal, ease: "enter", overwrite: "auto",
+      });
       images.forEach(image => {
+        if (image.dataset.cover === slug) {
+          gsap.fromTo(image, { yPercent: 16, scale: 1.1 }, {
+            yPercent: 0, scale: 1, duration: T.reveal, ease: "enter", overwrite: true,
+          });
+        }
         image.style.opacity = image.dataset.cover === slug ? "1" : "0";
       });
       move(e);

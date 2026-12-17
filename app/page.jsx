@@ -9,7 +9,7 @@ import {
   prefersReducedMotion,
   T,
 } from "./motion";
-import { projects } from "./projects";
+import { details, projects } from "./projects";
 
 import { Navigation, Clock } from "./Atlas";
 import { Gallery, Dial } from "./Edition";
@@ -106,24 +106,18 @@ export default function Home() {
         curtain?.setAttribute("hidden", "");
         return;
       }
-      // The hero reveal is its own timeline so it can run whether or not the
-      // curtain plays. It keeps the `hero` duration from the motion reference;
-      // the curtain is a brief overlay on top of it rather than a queue the
-      // hero waits behind, which is what the old 1.38s delay made it.
-      const heroIn = () =>
-        gsap
-          .timeline({ defaults: { ease: "enter" } })
-          .from(".engineer h1 b", {
-            yPercent: 110,
-            duration: T.hero,
-            stagger: 0.1,
-          })
-          .from(".pitch p", { yPercent: 105, duration: T.hero }, 0.32)
-          .from(
-            ".engineer .role,.engineer .quick,.engineer aside",
-            { opacity: 0, y: 22, stagger: 0.1, duration: T.reveal },
-            0.25,
-          );
+      // Keep the line lift and the brief registration jitter on separate axes.
+      const heroIn = () => gsap.timeline({ defaults: { ease: "enter" } })
+        .from(".hx-claim b", {
+          yPercent: 105, opacity: 0, duration: T.hero, stagger: T.hover,
+        })
+        .from(".hx-eyebrow, .hx-chips, .hx-pills", {
+          opacity: 0, y: 16, duration: T.reveal, stagger: T.hover,
+        }, T.state)
+        .to(".hx-claim em", {
+          keyframes: [{ x: -4 }, { x: 3 }, { x: -2 }, { x: 1 }, { x: 0 }],
+          duration: T.state, ease: "none",
+        }, T.reveal);
       // Once per session. A second page view in the same tab goes straight to
       // the page; sessionStorage, not localStorage, so a new visit still gets
       // the opening.
@@ -135,7 +129,7 @@ export default function Home() {
       }
       if (quiet || !curtain || seen) {
         curtain?.setAttribute("hidden", "");
-        heroIn();
+        if (!quiet) heroIn();
         return;
       }
       // Marked seen here, not above: `quiet` is true until the reduced-motion
@@ -168,7 +162,6 @@ export default function Home() {
       const caption = curtain.querySelector("small");
       const status = curtain.querySelector(".opening-status");
       const rule = curtain.querySelector(".opening-rule i");
-      heroIn();
       // About 3s, after rekhchandsahu.com and dennissnellenberg.com, which
       // both hold roughly four. The name resolves, a status line moves from
       // "Hold tight" to "Hi there" while a rule fills, and the curtain lifts.
@@ -241,7 +234,8 @@ export default function Home() {
             onComplete: () => curtain?.setAttribute("hidden", ""),
           },
           2.62,
-        );
+        )
+        .add(heroIn(), 2.62 + T.state);
     },
     { scope: world, dependencies: [quiet], revertOnUpdate: true },
   );
@@ -500,26 +494,15 @@ export default function Home() {
                 Résumé ↗
               </a>
             </div>
-            {/* The folder. A back panel, four project covers standing in
-                it, and a frosted front that the covers show through - the
-                shape adikrz uses for his atelier. The covers lift out of the
-                pocket on hover. Decorative: every project in it is named
-                again, with its case study, one screen below. */}
+            {/* Portrait inserts keep the project titles above the frosted lip. */}
             <div className="hx-folder" aria-hidden="true">
               <div className="hx-folder-back" />
               <div className="hx-folder-items">
-                {["documind", "agentgate", "kvstore", "nanoscope"].map((slug, i) => (
-                  <figure
-                    key={slug}
-                    style={/** @type {React.CSSProperties} */ ({ "--i": i })}
-                  >
-                    <img
-                      alt=""
-                      width="480"
-                      height="320"
-                      loading="lazy"
-                      src={`/art/${slug}-480.webp`}
-                    />
+                {[2, 3, 1].map(id => (
+                  <figure key={id}>
+                    <figcaption>{projects[id].name}</figcaption>
+                    <img alt="" width="480" height="320"
+                      src={`/art/${projects[id].slug}-480.webp`} />
                   </figure>
                 ))}
               </div>
@@ -596,17 +579,8 @@ export default function Home() {
                 aria-haspopup="dialog"
                 onClick={() => open(feature.id)}
               >
-                {/* Responsive sources kept: the full cover is ~200KB and a
-                    phone paints this at 92vw, so srcset is the difference
-                    between 200KB and 40KB on the slowest connection. */}
-                <img
-                  alt=""
-                  width="1200"
-                  height="800"
-                  src={`/art/${project.slug}.webp`}
-                  srcSet={`/art/${project.slug}-480.webp 480w, /art/${project.slug}-800.webp 800w, /art/${project.slug}.webp 1200w`}
-                  sizes="(max-width: 860px) 92vw, 46vw"
-                />
+                <img key={project.slug} alt="" width="1100" height="688"
+                  src={`/assets/${details[feature.id].img}.webp`} />
               </button>
               <div className="fx-copy">
                 <div className="fx-tags">
