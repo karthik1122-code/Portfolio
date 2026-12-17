@@ -4075,29 +4075,39 @@ html {
    the cursor rather than glowing: a glow is a dark-surface idiom and reads as
    haze on paper, so this is pressure on a nib instead.
 
-   The border is painted by a pseudo-element masked to the 1px ring, so the
-   card's own fill and its text contrast are untouched. Only --mx/--my change
-   on pointer move, and a custom-property write costs no layout.
+   One ring, not two. An earlier version put a grey border on the element and
+   a cobalt ring just outside it, which read as a doubled 2px line wherever it
+   lit. Here a single masked ring carries both states and --lit interpolates
+   its colour between --line at rest and --signal under the cursor. --lit is
+   registered with @property so it animates as a number; without that it would
+   be an unanimatable custom property and the colour would snap.
+
+   Only --mx/--my and --lit change on pointer move, and a custom-property
+   write costs no layout. The card's fill never changes, so text contrast is
+   untouched.
 --------------------------------------------------------------------------- */
+@property --lit {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: false;
+}
 .spotlight {
   position: relative;
   --mx: 50%;
   --my: 50%;
-  /* The resting hairline. The card is a bordered object whether or not a
-     pointer is near it; the pseudo-element below only adds ink on top. */
-  border: 1px solid var(--line);
+  --lit: 0;
 }
 .spotlight::after {
   content: "";
   position: absolute;
-  inset: -1px;
+  inset: 0;
   border: 1px solid transparent;
   border-radius: inherit;
   pointer-events: none;
   background: radial-gradient(
-      14rem circle at var(--mx) var(--my),
-      var(--signal),
-      var(--line) 55%
+      11rem circle at var(--mx) var(--my),
+      color-mix(in srgb, var(--signal) calc(var(--lit) * 100%), var(--line)),
+      var(--line) 42%
     )
     border-box;
   -webkit-mask:
@@ -4108,14 +4118,65 @@ html {
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 0.3s var(--ease-enter);
+  transition: --lit 0.3s var(--ease-enter);
 }
-.spotlight[data-lit]::after {
-  opacity: 1;
+.spotlight[data-lit] {
+  --lit: 1;
 }
 @media (prefers-reduced-motion: reduce) {
+  .spotlight {
+    --lit: 0;
+  }
   .spotlight::after {
-    display: none;
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Technical pills on each story. Every project already carried a `stack`
+   string, but it was only rendered inside the case-study dialog, so someone
+   scanning the page saw no technology at all without opening something.
+
+   All of them, not a slice. Truncating to the first four dropped DocuMind's
+   "Evaluation harness" and SSE - the harness being the thing its 85.7% claim
+   rests on - and which part lands fifth is an accident of how the string was
+   written, not a measure of what matters. Seven is the longest, and they wrap
+   to two rows at 390 inside a block that is already a screen tall.
+   Mono, because this is checkable reference text, not atmosphere.
+--------------------------------------------------------------------------- */
+.story-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.story-stack li {
+  font: 450 11.5px/1 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   Phone ordering for the technical pills.
+
+   At 759px and below .story-copy is display:contents, so each of its children
+   becomes a direct child of .work-story and is placed by an explicit order.
+   A new element defaults to order 0, which tied the pills with the kicker and
+   put them above the project's name, before the reader knows what the project
+   is. They belong after the prose, with the actions, so the actions move to 6.
+--------------------------------------------------------------------------- */
+@media (max-width: 759px) {
+  .story-stack {
+    order: 5;
+    margin-top: 2px;
+  }
+  .story-actions {
+    order: 6;
   }
 }

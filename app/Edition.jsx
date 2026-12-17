@@ -222,6 +222,11 @@ export function Gallery({ open }) {
               <h3 id={project.slug + "-title"}><span>{project.name}</span></h3>
               <p className="story-question">{story.question}</p>
               <p className="story-text">{story.text}</p>
+              <ul className="story-stack" aria-label={`${project.name} is built with`}>
+                {project.stack.split(",").map((part) => (
+                  <li key={part}>{part.trim()}</li>
+                ))}
+              </ul>
               <div className="story-actions">
                 <button onClick={() => open(id)} aria-haspopup="dialog">Case study →</button>
                 <a className="story-demo" href={project.live}>Live demo ↗</a>
