@@ -5036,3 +5036,124 @@ html {
   align-items: center;
   margin-top: 0;
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Consistency pass
+
+   Measured across all six sections at 1440 with every scroll trigger settled.
+   Three things disagreed with themselves rather than with the design.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* 1. Four typefaces were rendering, not three. Six elements asked for Arial
+      or the generic monospace by name, so they fell out of the family the
+      rest of the page is set in — a face nobody chose, on a site whose whole
+      argument is that the details were checked. Sizes and weights unchanged;
+      only the family. */
+.matrix .network b,
+.results,
+.lab-print span i,
+.history-band i,
+.world .terminal .footerlinks button:last-child span {
+  font-family: "Archivo Variable", system-ui, sans-serif;
+}
+.lab-film > div:first-child,
+.reel label,
+.reel strong {
+  font-family: var(--mono);
+}
+
+/* 2. Eight different corner radii were in play — 4, 6, 9, 14, 20, 40, 999 and
+      50%. AGENTS.md bans mismatched radii and the references each hold one or
+      two. Four here, by role: pills and dots stay round, media frames and
+      cards take 14, section joins keep their 20, and small chrome lands on 8
+      instead of three different small values. */
+.skip { border-radius: 8px; }
+.mast .markword-id { border-radius: 8px; }
+.copy-contact,
+.shortcut { border-radius: 8px; }
+.index-types button { border-radius: 999px; }
+
+/* 3. Five alphas were doing the job of one hairline on the cream ground
+      (.07, .11, .137, .19, .25) and one element carried the browser's own
+      default border, which is a grey nobody picked. The dominant .11 is the
+      token; these two were the ones far enough off it to read as a different
+      weight. */
+.browse-work button { border-color: var(--line); }
+.lab-film > div { border-color: var(--line); }
+
+/* 4. Four controls were still under the 44px minimum at 390: the skip link
+      (34), "Try retrieval" (34), the footer resume link (13) and the email
+      address (29). Each grows its hit area without moving its text — the
+      footer links keep their baseline because the extra height is centred on
+      it. */
+.skip { min-height: 44px; display: inline-flex; align-items: center; }
+.world .manifesto .links button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+@media (max-width: 759px) {
+  .world .terminal .footerlinks :is(a, button),
+  .world .terminal .address a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+/* The last one was not in the footer at all — it is the resume link in the
+   story section's sheet header. */
+.world .sheet-head a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 5. The page had two left edges. The masthead, the hero and every cream
+      section align their content at the 36px gutter; the story and the close
+      were inset to 72px, so the text shifted sideways as you scrolled from
+      one section into the next. All four references hold one alignment column
+      down the whole page. The rounded top of each ink panel still reads as a
+      panel without the extra inset. */
+@media (min-width: 760px) {
+  .world .history.ink,
+  .world .terminal {
+    padding-inline: var(--gutter);
+  }
+}
+
+/* 6. The close mark was shrink-to-fit inside the footer grid, so its rules
+      stopped short of the page edges and the name sat at about half the
+      measure — the opposite of the effect, which depends on the name running
+      the full width between two full-width rules. 14 characters of Instrument
+      Serif set about 4.7x the font size wide, so 19.6vw fills the column at
+      any width without ever wrapping. */
+.closemark {
+  width: 100%;
+  justify-self: stretch;
+}
+.closemark span {
+  font-size: clamp(42px, 19.3vw, 290px);
+}
+/* The glyphs set fractionally wider at small sizes, so the same ratio that
+   fills a 1440px column overruns a 390px one by a few pixels. */
+@media (max-width: 760px) {
+  .closemark span { font-size: 18.4vw; }
+}
+
+/* 7. Eight lines in the experience and education lists were painted #10100f
+      and #52524f — the ink itself and a grey tuned for cream. On the dark
+      ground that is a 1.0 contrast ratio: the role titles were not low
+      contrast, they were invisible. The dates and institutions above them
+      still showed, which is exactly why it was easy to miss.
+
+      Caught by measuring every text node against the colour actually behind
+      it, not by looking at the section. */
+.world .history.ink .record > div > p { color: #fdfcf8; }
+.world .history.ink .record > p { color: #a3a39c; }
+.world .history.ink .record strong,
+.world .history.ink .record h4,
+.world .history.ink .sheet-head :is(p, a) { color: #fdfcf8; }
+.world .history.ink .record small { color: #a3a39c; }
+
+/* The back-to-top arrow sat at 2.58 on the footer ground. */
+.world .terminal .footerlinks button:last-child span { color: #10100f; }
