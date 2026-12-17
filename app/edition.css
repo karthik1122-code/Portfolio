@@ -5382,3 +5382,47 @@ html {
    object-fit, so it stretched - which a photograph forgives and a drawn
    diagram does not. */
 .folio .more .artwork img { object-fit: cover; }
+
+/* Skill details share one edge so the evidence link stays with its stack. */
+.world .skills .work-row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr 1fr;
+  gap: .45rem 2rem;
+  align-items: center;
+  text-align: left;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--line);
+}
+.world .work-row strong {
+  grid-row: 1 / 3;
+  font: 400 clamp(32px,3.2vw,56px)/1.05 var(--serif);
+  letter-spacing: -.035em;
+}
+.world .work-row :is(span,small) { text-align: right; grid-column: 2; }
+.world .work-row span { font-size: 16px; }
+.world .work-row small { font-size: 13px; }
+.world .work-row:is(:hover,:focus-visible) strong { color: var(--signal); }
+:is(.world,.directory) .peek { aspect-ratio: 1; box-shadow: none; }
+:is(.world,.directory) .peek::after {
+  content: "View";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: #2536f6;
+  color: #fdfcf8;
+  font-size: 16px;
+}
+@media (max-width: 759px) {
+  .world .skills .work-row { grid-template-columns: 1fr; }
+  .world .work-row :is(strong,span,small) {
+    grid-area: auto;
+    text-align: left;
+    justify-self: start;
+  }
+}

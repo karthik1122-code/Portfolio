@@ -109,26 +109,11 @@ export function Experience() {
             </h2>
             <p>Where I used them ↓</p>
           </div>
-          <div className="skill-preview" aria-hidden="true">
-            <div>
-              {skills.map(([, , slug]) => (
-                <img
-                  key={slug}
-                  src={`/art/${slug}.webp`}
-                  srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`}
-                  sizes="(max-width: 860px) 44vw, 300px"
-                  alt=""
-                  width="1200"
-                  height="800"
-                  loading="lazy"
-                />
-              ))}
-            </div>
-          </div>
           {skills.map(([label, stack, slug, name]) => (
             <a
               key={slug}
-              className="skill-line"
+              className="skill-line work-row"
+              data-preview={slug}
               href={
                 slug === "tinygpt" || slug === "evalkit"
                   ? "/labs/" + slug + "/"
@@ -138,16 +123,6 @@ export function Experience() {
               <strong>{label}</strong>
               <span>{stack}</span>
               <small>
-                <img
-                  className="skill-still"
-                  src={`/art/${slug}.webp`}
-                  srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`}
-                  sizes="(max-width: 860px) 44vw, 300px"
-                  width="1200"
-                  height="800"
-                  loading="lazy"
-                  alt=""
-                />
                 {name} ↗
               </small>
             </a>
