@@ -1,14 +1,10 @@
+import Hyderabad from "./Hyderabad";
 import { projects } from "./projects";
 import { order } from "./Console";
 import { useEffect, useRef, useState } from "react";
-import {
-  CONDITIONS,
-  media,
-  onMedia,
-  prefersReducedMotion,
-} from "./motion";
+import { CONDITIONS, media, onMedia } from "./motion";
 
-export function Navigation({ index, go }) {
+export function Navigation({ index, go, openMenu }) {
   const menu = useRef(null);
   const trigger = useRef(null);
   const bar = useRef(null);
@@ -24,6 +20,7 @@ export function Navigation({ index, go }) {
         media(CONDITIONS.phone) &&
           y > 100 &&
           y > previous &&
+          y - previous < innerHeight &&
           y + innerHeight < document.documentElement.scrollHeight - 40 &&
           !menu.current.open,
       );
@@ -40,20 +37,6 @@ export function Navigation({ index, go }) {
       stopNarrow();
     };
   }, []);
-  // Keep the active link visible without scrolling the page itself.
-  useEffect(() => {
-    const row = bar.current.firstElementChild;
-    const active = row.querySelector("[aria-current]");
-    if (!active || row.scrollWidth <= row.clientWidth) return;
-    const link = active.getBoundingClientRect();
-    const bounds = row.getBoundingClientRect();
-    if (link.left < bounds.left + 12 || link.right > bounds.right - 26) {
-      row.scrollBy({
-        left: link.left + link.width / 2 - bounds.left - bounds.width / 2,
-        behavior: prefersReducedMotion() ? "instant" : "smooth",
-      });
-    }
-  }, [index]);
   function navigate(i) {
     if (i === 1 && media(CONDITIONS.phone)) {
       const rect = trigger.current.getBoundingClientRect();
@@ -78,7 +61,7 @@ export function Navigation({ index, go }) {
           onClick={() => go.current?.(0)}
         >
           <span className="markword-id" aria-hidden="true">
-            KU
+            <img src="/ku.svg" width="38" height="38" alt="" />
           </span>
           <span className="markword-name">
             Karthik Uppari
@@ -114,6 +97,9 @@ export function Navigation({ index, go }) {
             </button>
           ))}
         </div>
+        <button type="button" className="mobile-menu" aria-haspopup="dialog" onClick={openMenu}>
+          Menu <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M0 4h16M4 10h12" stroke="currentColor" strokeWidth="1.6"/></svg>
+        </button>
         <button type="button" hidden data-sound="" aria-label="Enable sound">
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M2 8h3l5-5v14l-5-5H2z" />
@@ -163,32 +149,16 @@ export function Navigation({ index, go }) {
 
 export function About() {
   return (
-    <div className="bio">
-      <small>( About me )</small>
-      <p>
-        {[
-          "I study ",
-          "AI and machine learning",
-          " at NIAT in Hyderabad. At T-Works, I wired and tested smart street lights. Now I build tools that check ",
-          "where an answer came from.",
-        ].map((phrase, i) => {
-          const Tag = i % 2 ? "i" : "span";
-          return (
-            <Tag key={i}>
-              {phrase.split(/( +)/).map((word, j) =>
-                word.trim() ? (
-                  <span className="word" key={j}>
-                    {word}
-                  </span>
-                ) : (
-                  word
-                ),
-              )}
-            </Tag>
-          );
-        })}
-      </p>
-    </div>
+    <section className="bio personal" aria-labelledby="story-title">
+      <Hyderabad />
+      <div className="personal-copy">
+        <div className="personal-label">Karthik Uppari　/　My story</div>
+        <h3 id="story-title">From streetlights<br />to <i>search.</i></h3>
+        <p>At Airbac Labs, I used Python to model stock prices. At T-Works, I wired sensors into a smart streetlight prototype. Before I could trust a reading, I had to calibrate the sensor.</p>
+        <p>Now I study AI at NIAT in Hyderabad. When I built DocuMind, I started with a question about trust again. <i>Could I trace an answer back to the right passage?</i></p>
+        <p>I wrote 50 test questions before building the search pipeline. That gave me a way to tell whether a change actually helped.</p>
+      </div>
+    </section>
   );
 }
 

@@ -287,8 +287,8 @@ export function choreograph(root, active, go, reduced) {
           toggleActions: "play none none none",
         },
       });
-    for (const project of root.querySelectorAll(".print")) {
-      const title = SplitText.create(project.querySelector(":scope > span"), {
+    for (const project of root.querySelectorAll(".work-story")) {
+      const title = SplitText.create(project.querySelector("h3 > span"), {
         type: "chars",
         tag: "span",
         charsClass: "project-letter",
@@ -311,9 +311,9 @@ export function choreograph(root, active, go, reduced) {
           0.35,
         )
         .from(
-          project.querySelector("small:last-child"),
-          { opacity: 0, y: 8 },
-          0.5,
+          project.querySelectorAll(".story-question,.story-text,.story-actions,.story-path li"),
+          { opacity: 0, y: 10, stagger: 0.055, duration: 0.45 },
+          0.32,
         );
     }
     for (const row of root.querySelectorAll(
@@ -433,22 +433,20 @@ export function choreograph(root, active, go, reduced) {
         clearProps: "transform,clipPath",
       });
     };
-    // The paragraph is there to be read, so it plays once on entry rather
-    // than tracking the scrollbar. Scrubbed, a reader who stopped mid-scroll
-    // was left looking at words sitting at 0.22 opacity with no way to finish
-    // them except to keep scrolling. The stagger is capped by amount so the
-    // run time does not grow with the number of words.
-    gsap.from(".bio .word", {
-      opacity: 0.22,
-      stagger: { amount: 0.5 },
-      duration: T.reveal,
-      ease: "enter",
-      scrollTrigger: {
-        trigger: ".bio",
-        start: "top 78%",
-        once: true,
-      },
-    });
+    // The word-by-word reveal that used to run here is gone with the paragraph
+    // it animated: the bio is now the personal section with the city print,
+    // which has no .word spans to stagger.
+    gsap.timeline({
+      scrollTrigger: { trigger: ".city-print", start: "top 90%", once: true },
+      defaults: { ease: "power3.out" },
+    })
+      .from(".city-print", { clipPath: "inset(0 0 100% 0)", duration: 0.85 })
+      .from(".city-moon", { y: 80, duration: 1.2 }, 0.08)
+      .from(
+        ".personal-copy > *",
+        { y: 18, opacity: 0, stagger: 0.07, duration: 0.55 },
+        0.18,
+      );
     for (const block of root.querySelectorAll(
       ".comparison, .terminal .education",
     )) {

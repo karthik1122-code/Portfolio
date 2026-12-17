@@ -59,7 +59,20 @@ function Playground({ close }) {
   );
 }
 
+const featured = [
+  { id: 1, result: "200 deliveries → 1 record", note: "I used a Postgres transaction to deduplicate 200 concurrent copies of one payment webhook in a sandbox test." },
+  { id: 2, result: "85.7% recall@3", note: "BM25 and LSA ranked the right passage in the top three for 30 of 35 questions I wrote." },
+  { id: 3, result: "0 of 44 attacks executed", note: "My policy engine blocked 37 scripted attacks and held seven for review in a simulation I designed." },
+];
+
 export default function Home() {
+  const [slide, setSlide] = useState(0);
+  const touchStart = useRef(null);
+  const feature = featured[slide];
+  const project = projects[feature.id];
+  function step(delta) {
+    setSlide(i => (i + delta + featured.length) % featured.length);
+  }
   const world = useRef(null),
     go = useRef(null);
   const [index, setIndex] = useState(0),
@@ -253,6 +266,11 @@ export default function Home() {
       )
         return;
       const directions = { ArrowRight: 1, ArrowLeft: -1 };
+      if (directions[e.key] && e.target.closest?.(".engineer aside")) {
+        e.preventDefault();
+        step(directions[e.key]);
+        return;
+      }
       if (directions[e.key])
         go.current?.(
           Math.max(0, Math.min(sections.length - 1, index + directions[e.key])),
@@ -296,7 +314,7 @@ export default function Home() {
       <a className="skip" href="#work">
         Skip to the work
       </a>
-      <Navigation index={index} go={go} />
+      <Navigation index={index} go={go} openMenu={() => setOpened("index")} />
       <div aria-hidden="true" className="curtain">
         <div className="opening-name">
           <span>
@@ -333,26 +351,71 @@ export default function Home() {
                 <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
                 <a href="https://github.com/karthik1122-code">GitHub ↗</a>
                 <button onClick={() => go.current?.(1)}>Live demos ↓</button>
+                <button className="story-link" onClick={() => go.current?.(4)}>My story ↓</button>
               </div>
             </div>
             <aside aria-label="Featured engineering work">
-              <button className="work-stack" aria-label="Browse all projects" aria-haspopup="dialog" onClick={() => setOpened("index")}>
-                {["cognispace","documind","recoverflow"].map(slug => (
-                  <img key={slug} alt="" width="1200" height="800" src={`/art/${slug}.webp`} srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`} sizes="(max-width: 860px) 46vw, 36vw" />
-                ))}
+              <button
+                className="work-stack"
+                onTouchStart={e => {
+                  touchStart.current = e.touches.length === 1 ? e.touches[0] : null;
+                }}
+                onTouchCancel={() => { touchStart.current = null; }}
+                onTouchEnd={e => {
+                  const start = touchStart.current;
+                  touchStart.current = null;
+                  if (!start) return;
+                  const end = e.changedTouches[0];
+                  const dx = end.clientX - start.clientX;
+                  if (Math.abs(dx) > Math.max(48, 2 * Math.abs(end.clientY - start.clientY))) {
+                    step(dx < 0 ? 1 : -1);
+                  }
+                }}
+                aria-label={`Open ${project.name} case study`} aria-haspopup="dialog" onClick={() => open(feature.id)}>
+                {[2,1,0].map(offset => {
+                  const { slug } = projects[featured[(slide + offset) % featured.length].id];
+                  // Keep the responsive sources: the full cover is ~200KB and
+                  // this stack shows three of them, so without srcset a phone
+                  // downloads 600KB for images it paints at 46vw.
+                  return (
+                    <img
+                      key={slug}
+                      alt=""
+                      width="1200"
+                      height="800"
+                      src={`/art/${slug}.webp`}
+                      srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`}
+                      sizes="(max-width: 860px) 46vw, 36vw"
+                    />
+                  );
+                })}
               </button>
               <div className="proof">
-                <strong>200 deliveries → 1 record</strong>
-                <p>In a concurrency test, RecoverFlow handled duplicate webhooks by saving the idempotency key, event and audit entry in one Postgres transaction.</p>
-                <button onClick={() => open(1)}>Read case study ↗</button>
-                <a href={projects[1].live}>Live demo ↗</a>
+                <div className="feature-controls">
+                  <span aria-live="polite">0{slide + 1} / 03　{project.name}</span>
+                  <button aria-label="Previous project" onClick={() => step(-1)}>←</button>
+                  <button aria-label="Next project" onClick={() => step(1)}>→</button>
+                </div>
+                <div className="feature-pages">
+                  {featured.map(item => (
+                    <div className="feature-copy" key={item.id} aria-hidden={feature.id !== item.id}>
+                      <strong>{item.result}</strong>
+                      <p>{item.note}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="feature-actions">
+                  <button onClick={() => open(feature.id)}>Case study →</button>
+                  <a href={project.live}>Live demo ↗</a>
+                  <a href={project.repo}>Code ↗</a>
+                </div>
               </div>
             </aside>
             <dl className="evidence" aria-label="Measured results">
               {[
                 ["85.7%", "recall@3 on the DocuMind retrieval set", 2],
-                ["0 of 44", "prompt-injection attacks got past AgentGate", 3],
-                ["+34.6 pts", "exact match when evalkit adds retrieval", null],
+                ["0 of 44", "scripted attacks executed in simulation", 3],
+                ["+34.6 pts", "exact-match gain on the saved evalkit run", null],
               ].map(([figure, caption, index]) => (
                 <div key={figure}>
                   <dt>{figure}</dt>
@@ -398,9 +461,6 @@ export default function Home() {
                 </svg>
                 Project index
               </button>
-            </div>
-            <div className="demo-links">
-              {projects.map(project => <a key={project.slug} href={project.live}>{project.name} demo ↗</a>)}
             </div>
             <Gallery open={open} />
             <Pointer projects={projects} />
@@ -498,26 +558,42 @@ export default function Home() {
           </small>
           <h2 className="mask">
             <b>
-              Let’s work
+              Build with
               <br />
-              <i>together</i>
+              <i>Karthik</i>
               <em>.</em>
             </b>
           </h2>
           <p className="education">Karthik Uppari · Hyderabad, India</p>
           <div className="address">
             <a href={"mailto:" + email}>{email}</a>
-            <button onClick={copy} aria-live="polite">
+            <button className="copy-contact" onClick={copy} aria-live="polite">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                {copied === "Copied ✓" ? <path d="m3 12 6 6L21 5" /> : <>
+                  <rect x="8" y="8" width="13" height="13" rx="2" />
+                  <path d="M15 5V3H3v12h2" />
+                </>}
+              </svg>
               {copied}
             </button>
           </div>
-          <div className="signature" aria-hidden="true">
-            {["outline", "fillEdge", "ink"].map((layer) => (
-              <span className={layer} key={layer}>
-                K<i>ar</i>th<i>ik</i> U<i>pp</i>ar<i>i</i>
-                <em>.</em>
-              </span>
-            ))}
+          <div className="signature circuit" aria-hidden="true">
+            <svg viewBox="0 0 1000 180" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <g id="ku-traces" fill="none" stroke="currentColor" strokeWidth="2">
+                  {Array.from({length: 9}, (_, i) => (
+                    <path key={i} d={`M0 ${10+i*20} H${122+Math.abs(4-i)*28} l${Math.abs(4-i)*10} ${(4-i)*10} H377`} />
+                  ))}
+                  <path strokeWidth="17" d="M407 26v128m88-128-78 67 80 61m24-128v81a40 40 0 0 0 80 0V26"/>
+                  {Array.from({length: 9}, (_, i) => (
+                    <path key={i} d={`M1000 ${10+i*20} H${878-Math.abs(4-i)*28} l${-Math.abs(4-i)*10} ${(4-i)*10} H631`} />
+                  ))}
+                </g>
+              </defs>
+              <use href="#ku-traces" className="outline" />
+              <use href="#ku-traces" className="fillEdge" />
+              <use href="#ku-traces" className="ink" />
+            </svg>
           </div>
           <div className="links footerlinks">
             <Clock />

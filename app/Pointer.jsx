@@ -8,7 +8,7 @@ import gsap from "gsap";
 //   1. Over a project card, the result that project measured rides along with
 //      the cursor, so the number arrives before the click does.
 //   2. Over a demo link, that project's cover lifts to the cursor.
-//   3. Near a hero button, the button leans towards the cursor.
+//   3. Near a hero or contact button, the button leans towards the cursor.
 //
 // All three are off for touch and for reduced motion.
 export default function Pointer({ projects }) {
@@ -21,10 +21,10 @@ export default function Pointer({ projects }) {
     const card = peek.current;
     const label = tag.current;
     const images = /** @type {HTMLElement[]} */ ([...card.children]);
-    const rows = [...document.querySelectorAll(".demo-links a")];
-    const plates = [...document.querySelectorAll(".folio .print[data-slug]")];
-    const buttons = /** @type {HTMLElement[]} */ ([
-      ...document.querySelectorAll(".engineer .quick a, .engineer .quick button"),
+    const rows = [...document.querySelectorAll(".story-demo")];
+    const plates = [...document.querySelectorAll(".folio .project-window[data-slug]")];
+    const magnets = /** @type {HTMLElement[]} */ ([
+      ...document.querySelectorAll(".engineer .quick a, .engineer .quick button, .copy-contact"),
     ]);
 
     let target = { x: 0, y: 0 };
@@ -38,8 +38,8 @@ export default function Pointer({ projects }) {
       // Read every button box first, then write, so the frame lays out once.
       if (event) {
         const { clientX, clientY } = event;
-        const boxes = buttons.map((element) => element.getBoundingClientRect());
-        buttons.forEach((element, i) => lean(element, boxes[i], clientX, clientY));
+        const boxes = magnets.map((element) => element.getBoundingClientRect());
+        magnets.forEach((element, i) => lean(element, boxes[i], clientX, clientY));
         event = null;
       }
       const now = at || (at = { ...target });
@@ -91,7 +91,8 @@ export default function Pointer({ projects }) {
     });
 
     // 2. Demo links lift their cover.
-    const rowOff = rows.map((row, index) => {
+    const rowOff = rows.map((row) => {
+      const index = projects.findIndex(project => project.live === row.getAttribute("href"));
       const enter = () => {
         images.forEach((image, i) => {
           image.style.opacity = i === index ? "1" : "0";
@@ -111,8 +112,8 @@ export default function Pointer({ projects }) {
       };
     });
 
-    // 3. Hero buttons lean towards the cursor.
-    const magnetOff = buttons.map((element) => {
+    // 3. Hero and contact buttons lean towards the cursor.
+    const magnetOff = magnets.map((element) => {
       const release = () => {
         element.style.translate = "0px 0px";
       };
