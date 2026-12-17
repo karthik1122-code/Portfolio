@@ -5,7 +5,7 @@ import {
   onMedia,
   prefersReducedMotion,
 } from "./motion";
-import { projects, details } from "./projects";
+import { projects, details, systems } from "./projects";
 import { order } from "./Console";
 
 export function Dial() {
@@ -222,6 +222,11 @@ export function Gallery({ open }) {
               <h3 id={project.slug + "-title"}><span>{project.name}</span></h3>
               <p className="story-question">{story.question}</p>
               <p className="story-text">{story.text}</p>
+              <ul className="story-stack" aria-label={`${project.name} is built with`}>
+                {project.stack.split(",").map((part) => (
+                  <li key={part}>{part.trim()}</li>
+                ))}
+              </ul>
               <div className="story-actions">
                 <button onClick={() => open(id)} aria-haspopup="dialog">Case study →</button>
                 <a className="story-demo" href={project.live}>Live demo ↗</a>
@@ -249,6 +254,25 @@ export function Gallery({ open }) {
           <Plate lab="evalkit" />
           <span>evalkit</span>
         </a>
+      </div>
+      <div className="systems">
+        <small>( Systems &amp; research )</small>
+        {systems.map((s) => (
+          <article key={s.id}>
+            <h3>
+              {s.name} <em>{s.kind}</em>
+            </h3>
+            <p className="systems-lede">{s.lede}</p>
+            <ul className="story-stack" aria-label={`${s.name} is built with`}>
+              {s.stack.map((part) => (
+                <li key={part}>{part}</li>
+              ))}
+            </ul>
+            <p className="systems-result">{s.result}</p>
+            <p className="systems-proof">{s.proof}</p>
+            <a href={s.repo}>Code ↗</a>
+          </article>
+        ))}
       </div>
     </div>
   );

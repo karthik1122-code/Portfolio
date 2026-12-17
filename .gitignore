@@ -9,4 +9,5 @@ next-env.d.ts
 
 # Third-party skill code: installed with `npx skills add`, not vendored here.
 .claude/skills/
+.agents/
 skills-lock.json

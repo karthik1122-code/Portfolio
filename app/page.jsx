@@ -15,7 +15,8 @@ import { Navigation, Clock } from "./Atlas";
 import { Gallery, Dial } from "./Edition";
 import Study from "./Study";
 import { Experience, Replay } from "./FieldNotes";
-import { Directory, LabLinks, experiments } from "./Console";
+import { Directory, LabLinks, Shortcut, experiments } from "./Console";
+import { ScrollProgress } from "./Progress";
 import { mount } from "./play";
 import Pointer from "./Pointer";
 
@@ -331,6 +332,15 @@ export default function Home() {
         </div>
         <small>AI &amp; systems engineer</small>
       </div>
+      <ScrollProgress />
+      {/* The margin rule. Its CSS was written and never rendered, so the tick
+          it positions from --progress sat at zero on a page 13,000px tall.
+          A gauge in the margin suits an edition better than a bar across the
+          top of the window. Decorative: the sections it tracks are already
+          named in the masthead, so it is hidden from assistive tech. */}
+      <div className="ruler" aria-hidden="true">
+        <i />
+      </div>
       <main ref={world} className="world" id="work" tabIndex={-1}>
         <div className="passage" aria-hidden="true">
           <div>
@@ -597,7 +607,9 @@ export default function Home() {
           </div>
           <div className="links footerlinks">
             <Clock />
-            <button onClick={() => setOpened("index")}>Project index ↗</button>
+            <button onClick={() => setOpened("index")}>
+              Project index ↗ <Shortcut />
+            </button>
             <a href="https://github.com/karthik1122-code">GitHub ↗</a>
             <a href="https://linkedin.com/in/karthik-uppari-4005a7373">
               LinkedIn ↗
