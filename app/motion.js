@@ -635,6 +635,10 @@ export function choreograph(root, active, go, reduced) {
 // are level, with the full cover and its action visible at the same time.
 function galleryMotion(root, media) {
   const lab = root.querySelector(".lab-stage");
+  // The duplicate AI Labs chapter this drove is gone; the labs shelf carries
+  // the same two links. Guarded rather than deleted so the section still
+  // animates if it is ever brought back.
+  if (!lab) return;
   const prints = lab.querySelectorAll(".lab-print");
   const fan = gsap.timeline({
     scrollTrigger: {

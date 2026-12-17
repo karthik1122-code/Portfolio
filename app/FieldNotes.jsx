@@ -1,4 +1,4 @@
-import { About, Services } from "./Atlas";
+import { About } from "./Atlas";
 import { useState } from "react";
 import savedRuns from "../public/labs/evalkit/express.json";
 
@@ -100,7 +100,6 @@ export function Experience() {
         </div>
       </section>
       <section className="chapter skills" aria-labelledby="skills-title">
-        <Services />
         <div className="sheet">
           <div className="sheet-head">
             <h2 className="mask" id="skills-title">
