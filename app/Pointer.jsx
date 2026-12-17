@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { CONDITIONS, media, prefersReducedMotion } from "./motion";
+import { T, CONDITIONS, media, prefersReducedMotion } from "./motion";
 import gsap from "gsap";
 
 // Three pointer behaviours that belong to the same hand.
@@ -11,7 +11,7 @@ import gsap from "gsap";
 //   3. Near a hero or contact button, the button leans towards the cursor.
 //
 // All three are off for touch and for reduced motion.
-export default function Pointer({ projects }) {
+export default function Pointer({ projects, directory = false }) {
   const peek = useRef(null);
   const tag = useRef(null);
 
@@ -21,9 +21,9 @@ export default function Pointer({ projects }) {
     const card = peek.current;
     const label = tag.current;
     const images = /** @type {HTMLElement[]} */ ([...card.children]);
-    const rows = [...document.querySelectorAll(".story-demo")];
-    const plates = [...document.querySelectorAll(".folio .project-window[data-slug]")];
-    const magnets = /** @type {HTMLElement[]} */ ([
+    const scope = directory ? card.closest("dialog") : document.querySelector(".world");
+    const plates = directory ? [] : [...document.querySelectorAll(".folio .project-window[data-slug]")];
+    const magnets = directory ? [] : /** @type {HTMLElement[]} */ ([
       // .engineer .quick went with the hero rewrite, so the magnet had no
       // targets at all and the third behaviour above silently did nothing.
       ...document.querySelectorAll(".hx-pills a, .hx-pills button, .fx-actions a, .fx-actions button, .copy-contact"),
@@ -92,27 +92,40 @@ export default function Pointer({ projects }) {
       };
     });
 
-    // 2. Demo links lift their cover.
-    const rowOff = rows.map((row) => {
-      const index = projects.findIndex(project => project.live === row.getAttribute("href"));
-      const enter = () => {
-        images.forEach((image, i) => {
-          image.style.opacity = i === index ? "1" : "0";
-        });
-        card.dataset.shown = "true";
-      };
-      const leave = () => {
-        card.dataset.shown = "false";
-      };
-      row.addEventListener("pointerenter", enter);
-      row.addEventListener("pointerleave", leave);
-      row.addEventListener("focus", leave);
-      return () => {
-        row.removeEventListener("pointerenter", enter);
-        row.removeEventListener("pointerleave", leave);
-        row.removeEventListener("focus", leave);
-      };
-    });
+    // Delegate so filtered rows work even when React replaces the list.
+    const selector = ".story-demo, [data-preview]";
+    function hide() {
+      card.dataset.shown = "false";
+    }
+    function show(e) {
+      const row = e.target.closest(selector);
+      if (!row || row.contains(e.relatedTarget)) return;
+      const slug = row.getAttribute("data-preview") ||
+        projects.find(project => project.live === row.getAttribute("href"))?.slug;
+      if (!slug) return;
+      const title = row.querySelector("strong");
+      if (title) gsap.fromTo(title, { x: -12 }, {
+        x: 0, duration: T.reveal, ease: "enter", overwrite: "auto",
+      });
+      images.forEach(image => {
+        if (image.dataset.cover === slug) {
+          gsap.fromTo(image, { yPercent: 16, scale: 1.1 }, {
+            yPercent: 0, scale: 1, duration: T.reveal, ease: "enter", overwrite: true,
+          });
+        }
+        image.style.opacity = image.dataset.cover === slug ? "1" : "0";
+      });
+      move(e);
+      card.dataset.shown = "true";
+    }
+    function leaveRow(e) {
+      const row = e.target.closest(selector);
+      if (row && !row.contains(e.relatedTarget)) hide();
+    }
+    scope.addEventListener("pointerover", show);
+    scope.addEventListener("pointerout", leaveRow);
+    scope.addEventListener("click", hide);
+    scope.addEventListener("input", hide);
 
     // 3. Hero and contact buttons lean towards the cursor.
     const magnetOff = magnets.map((element) => {
@@ -134,18 +147,23 @@ export default function Pointer({ projects }) {
       removeEventListener("pointermove", move);
       gsap.ticker.remove(frame);
       running = false;
-      [...plateOff, ...rowOff, ...magnetOff].forEach((off) => off());
+      scope.removeEventListener("pointerover", show);
+      scope.removeEventListener("pointerout", leaveRow);
+      scope.removeEventListener("click", hide);
+      scope.removeEventListener("input", hide);
+      [...plateOff, ...magnetOff].forEach((off) => off());
     };
-  }, [projects]);
+  }, [projects, directory]);
 
   return (
     <>
       <div className="peek" ref={peek} aria-hidden="true" data-shown="false">
-        {projects.map((project) => (
+        {[...projects.map(project => project.slug), "tinygpt", "evalkit"].map(slug => (
           <img
-            key={project.slug}
-            src={`/art/${project.slug}.webp`}
-                srcSet={`/art/${project.slug}-480.webp 480w, /art/${project.slug}-800.webp 800w, /art/${project.slug}.webp 1200w`}
+            key={slug}
+            data-cover={slug}
+            src={`/art/${slug}.webp`}
+                srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`}
                 sizes="280px"
             alt=""
             width="1200"

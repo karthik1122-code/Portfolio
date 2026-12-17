@@ -283,6 +283,74 @@ def nanoscope():
     return s
 
 
+def tinygpt():
+    """Causal attention: every token sees the ones before it and no others."""
+    s, c = surface(CREAM)
+    n = 16
+    x0, y0, cell = 300, 130, 32
+    for r in range(n):
+        for col in range(n):
+            x, y = x0 + col * cell, y0 + r * cell
+            if col <= r:
+                # weight falls away with distance, the way a trained head looks
+                w = 0.14 + 0.72 * (1 - (r - col) / max(1, n - 1)) ** 2.2
+                c.set_source_rgba(*COBALT, w * 0.9)
+                c.rectangle(x, y, cell - 5, cell - 5)
+                c.fill()
+            else:
+                c.set_source_rgba(*INK, 0.07)
+                c.rectangle(x + 0.5, y + 0.5, cell - 6, cell - 6)
+                c.set_line_width(1)
+                c.stroke()
+    c.set_source_rgba(*INK, 0.5)
+    c.set_line_width(2)
+    c.move_to(x0 - 16, y0 - 16)
+    c.line_to(x0 + n * cell - 5, y0 + n * cell - 21)
+    c.stroke()
+    label(c, "a token attends only backwards", CREAM)
+    return s
+
+
+def evalkit():
+    """Two runs and the interval between them: a gain, or noise."""
+    s, c = surface(INK)
+    rng = random.Random(17)
+    base_y, lift_y = 470, 300
+    for i, (y, colour, alpha) in enumerate(
+        ((base_y, CREAM, 0.3), (lift_y, COBALT_LIGHT, 1.0))
+    ):
+        # the run's samples
+        for k in range(104):
+            jitter = rng.gauss(0, 30)
+            c.set_source_rgba(*colour, alpha * 0.8)
+            c.rectangle(222 + k * 7.1, y + jitter, 4, 4)
+            c.fill()
+        # the mean, and the interval around it
+        c.set_source_rgba(*colour, alpha)
+        c.set_line_width(4)
+        c.move_to(210, y)
+        c.line_to(960, y)
+        c.stroke()
+        c.set_line_width(2)
+        for bx in (210, 960):
+            c.move_to(bx, y - 44)
+            c.line_to(bx, y + 44)
+            c.stroke()
+    # the gap the harness reports
+    c.set_source_rgb(*COBALT)
+    c.set_line_width(3)
+    c.move_to(1010, base_y)
+    c.line_to(1010, lift_y)
+    c.stroke()
+    for ey, d in ((base_y, -1), (lift_y, 1)):
+        c.move_to(1000, ey + 13 * d)
+        c.line_to(1010, ey)
+        c.line_to(1020, ey + 13 * d)
+        c.stroke()
+    label(c, "+34.6 pts, outside the interval", INK)
+    return s
+
+
 COVERS = {
     "documind": documind,
     "agentgate": agentgate,
@@ -291,6 +359,8 @@ COVERS = {
     "spendlog": spendlog,
     "kvstore": kvstore,
     "nanoscope": nanoscope,
+    "tinygpt": tinygpt,
+    "evalkit": evalkit,
 }
 
 

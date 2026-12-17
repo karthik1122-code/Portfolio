@@ -581,6 +581,32 @@ export function choreograph(root, active, go, reduced) {
 // The lab prints open from one stack. At the reading position both links
 // are level, with the full cover and its action visible at the same time.
 function galleryMotion(root, media) {
+  // The history band belongs to the story even when the lab stage is absent.
+  const band = root.querySelector(".history-band > div");
+  // One repeat spans exactly one of four equal phrases. The tween stays
+  // asleep outside the viewport and resumes from its previous position.
+  if (band) {
+    const loop = gsap.to(band, {
+      xPercent: -25, repeat: -1, paused: true, ease: "none",
+      duration: T.reveal * 20,
+    });
+    ScrollTrigger.create({
+      trigger: band.parentElement,
+      onToggle: self => loop.paused(!self.isActive),
+    });
+  }
+  const folder = root.querySelector(".hx-folder");
+  if (folder) {
+    const float = gsap.to(folder, {
+      y: -10, duration: T.reveal * 5, repeat: -1, yoyo: true,
+      ease: "enter", paused: true,
+    });
+    ScrollTrigger.create({
+      trigger: folder,
+      onToggle: self => float.paused(!self.isActive),
+    });
+  }
+
   const lab = root.querySelector(".lab-stage");
   // The duplicate AI Labs chapter this drove is gone; the labs shelf carries
   // the same two links. Guarded rather than deleted so the section still
@@ -621,115 +647,4 @@ function galleryMotion(root, media) {
         0.62,
       );
   });
-  gsap.to(".history-band > div", {
-    xPercent: -42,
-    ease: "none",
-    scrollTrigger: {
-      trigger: ".history-band",
-      start: "top bottom",
-      end: "bottom top",
-      scrub: 0.5,
-    },
-  });
-  media.add(CONDITIONS.pointerDesktop, () => {
-    const sheet = root.querySelector(".skills .sheet");
-    const preview = sheet.querySelector(".skill-preview");
-    const reel = preview.firstElementChild;
-    const controller = new AbortController();
-    const options = { signal: controller.signal };
-    const moveX = gsap.quickTo(preview, "x", {
-      duration: T.state,
-      ease: "enter",
-    });
-    const moveY = gsap.quickTo(preview, "y", {
-      duration: T.state,
-      ease: "enter",
-    });
-    const tilt = gsap.quickTo(preview, "rotation", {
-      duration: T.state,
-      ease: "enter",
-    });
-    const reveal = gsap.fromTo(
-      preview,
-      { scale: 0.38, autoAlpha: 0 },
-      {
-        scale: 1,
-        autoAlpha: 1,
-        paused: true,
-        duration: T.state,
-        ease: "enter",
-      },
-    );
-    let current = -1;
-    // pointermove stores numbers and nothing else. The ticker reads layout
-    // once for the frame and writes once, so dragging the cursor across the
-    // rows cannot force one measurement per event.
-    let pointerX = 0;
-    let movementX = 0;
-    let wanted = -1;
-    let wantedRow = null;
-    const hide = () => {
-      current = -1;
-      wanted = -1;
-      wantedRow = null;
-      reveal.reverse();
-    };
-    const apply = perFrame(() => {
-      if (wanted === -1 || !wantedRow) return;
-      const bounds = sheet.getBoundingClientRect();
-      const width = preview.offsetWidth;
-      const height = preview.offsetHeight;
-      const x = gsap.utils.clamp(
-        0,
-        bounds.width - width,
-        pointerX - bounds.left - width / 2,
-      );
-      const line = wantedRow.getBoundingClientRect();
-      const y =
-        (line.top > height + 18 ? line.top - height - 14 : line.bottom + 14) -
-        bounds.top;
-      if (current === -1) {
-        gsap.set(preview, { x, y });
-        gsap.set(reel, { yPercent: -100 * wanted });
-      }
-      if (wanted !== current) {
-        gsap.to(reel, {
-          yPercent: -100 * wanted,
-          duration: T.state,
-          ease: "enter",
-          overwrite: true,
-        });
-        reveal.play();
-        current = wanted;
-      }
-      moveX(x);
-      moveY(y);
-      tilt(gsap.utils.clamp(-8, 8, movementX * 0.5));
-    });
-    sheet.querySelectorAll(".skill-line").forEach((row, i) => {
-      function track(event) {
-        pointerX = event.clientX;
-        movementX = event.movementX;
-        wanted = i;
-        wantedRow = row;
-        apply();
-      }
-      row.addEventListener("pointermove", track, options);
-      row.addEventListener(
-        "pointerleave",
-        (event) => {
-          if (!event.relatedTarget?.closest?.(".skill-line")) hide();
-        },
-        options,
-      );
-      row.addEventListener("click", hide, options);
-    });
-    window.addEventListener("scroll", hide, options);
-    return () => {
-      controller.abort();
-      apply.cancel();
-      gsap.killTweensOf(reel);
-    };
-  });
 }
-

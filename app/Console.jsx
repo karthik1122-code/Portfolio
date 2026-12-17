@@ -1,3 +1,4 @@
+import Pointer from "./Pointer";
 import gsap from "gsap";
 import { CONDITIONS, media, prefersReducedMotion } from "./motion";
 import { useEffect, useRef, useState } from "react";
@@ -215,7 +216,7 @@ export function Directory({ exit, open, jump }) {
       {visible.map(({ item, id, slug, number }) => {
         const demo = id === null ? `/labs/${slug}/` : projects[id].live;
         return (
-          <div className="entry" key={slug}>
+          <div className="entry" data-preview={slug} key={slug}>
             <small>0{number}</small>
             {id === null ? (
               <a href={demo}>{item.name}</a>
@@ -248,6 +249,8 @@ export function Directory({ exit, open, jump }) {
         <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
         <a href="mailto:upparikarthik505@gmail.com">Email ↗</a>
       </div>
+      {/* The modal lives in the browser's top layer, above the page pointer. */}
+      <Pointer projects={projects} directory />
     </dialog>
   );
 }
