@@ -595,18 +595,6 @@ function galleryMotion(root, media) {
       onToggle: self => loop.paused(!self.isActive),
     });
   }
-  const folder = root.querySelector(".hx-folder");
-  if (folder) {
-    const float = gsap.to(folder, {
-      y: -10, duration: T.reveal * 5, repeat: -1, yoyo: true,
-      ease: "enter", paused: true,
-    });
-    ScrollTrigger.create({
-      trigger: folder,
-      onToggle: self => float.paused(!self.isActive),
-    });
-  }
-
   const lab = root.querySelector(".lab-stage");
   // The duplicate AI Labs chapter this drove is gone; the labs shelf carries
   // the same two links. Guarded rather than deleted so the section still

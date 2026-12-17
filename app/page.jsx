@@ -494,20 +494,6 @@ export default function Home() {
                 Résumé ↗
               </a>
             </div>
-            {/* Portrait inserts keep the project titles above the frosted lip. */}
-            <div className="hx-folder" aria-hidden="true">
-              <div className="hx-folder-back" />
-              <div className="hx-folder-items">
-                {[2, 3, 1].map(id => (
-                  <figure key={id}>
-                    <figcaption>{projects[id].name}</figcaption>
-                    <img alt="" width="480" height="320"
-                      src={`/art/${projects[id].slug}-480.webp`} />
-                  </figure>
-                ))}
-              </div>
-              <div className="hx-folder-front" />
-            </div>
             <dl className="hx-figures" aria-label="Measured results">
               {[
                 ["85.7%", "recall@3 · DocuMind", 2],

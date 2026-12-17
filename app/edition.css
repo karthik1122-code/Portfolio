@@ -5609,3 +5609,10 @@ html {
   }
   :is(.world,.directory) .peek img { transition: opacity .15s var(--ease-enter); }
 }
+
+/* The headline can use the full measure now that it stands alone. */
+@media (min-width: 1140px) {
+  .world .signal.ink .hx > .hx-claim { max-width: none; font-size: var(--type-banner); }
+  .world .signal.ink .hx .hx-claim em { font-size: inherit; }
+  .world .signal.ink .hx-figures { justify-content: space-between; }
+}
