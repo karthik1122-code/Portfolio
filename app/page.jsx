@@ -18,6 +18,7 @@ import { Experience, Replay } from "./FieldNotes";
 import { Directory, LabLinks, Shortcut, experiments } from "./Console";
 import { ScrollProgress } from "./Progress";
 import { Smooth } from "./Smooth";
+import { Field } from "./Field";
 import { effects } from "./effects";
 import { mount } from "./play";
 import Pointer from "./Pointer";
@@ -469,7 +470,10 @@ export default function Home() {
         </div>
         <div className="chapter signal ink" aria-label="Introduction">
           <div className="hx" data-lean>
-            <div className="hx-eyebrow"><i aria-hidden="true" />Software engineer · AI &amp; systems</div>
+            <div className="hx-eyebrow">
+              <i aria-hidden="true" />
+              <span data-reveal="scramble">Software engineer · AI &amp; systems</span>
+            </div>
             <h1
               className="hx-claim"
               aria-label="I build AI products and test them until the numbers hold up."
@@ -543,7 +547,7 @@ export default function Home() {
         </div>
         <div className="chapter artifacts">
           <div className="catalog">
-            <h2 className="mask">
+            <h2 className="mask" data-reveal="chars">
               <b>
                 Selected <i>work</i>
                 <em>.</em>
@@ -678,10 +682,11 @@ export default function Home() {
         </div>
         <Experience />
         <footer className="chapter terminal" aria-label="Contact">
+          <Field />
           <small>
-            <i /> Available for internships
+            <i /> <span data-reveal="scramble">Available for internships</span>
           </small>
-          <h2 className="mask">
+          <h2 className="mask" data-reveal="chars">
             <b>
               Build with
               <br />

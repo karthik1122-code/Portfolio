@@ -5362,3 +5362,18 @@ html {
     object-fit: cover;
   }
 }
+
+/* The character field behind the close. Decorative and behind everything, so
+   it never takes a click and never sits over text. */
+.field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: inherit;
+}
+.world .terminal { position: relative; }
+.world .terminal > :not(.field) { position: relative; z-index: 1; }

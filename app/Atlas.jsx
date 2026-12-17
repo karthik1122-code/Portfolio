@@ -156,7 +156,7 @@ export function About() {
   return (
     <section className="bio personal" aria-labelledby="story-title">
       <div className="personal-copy">
-        <div className="personal-label">Karthik Uppari　/　My story</div>
+        <div className="personal-label" data-reveal="scramble">Karthik Uppari　/　My story</div>
         <h3 id="story-title">From streetlights<br />to <i>search.</i></h3>
         <p>At Airbac Labs, I used Python to model stock prices. At T-Works, I wired sensors into a smart streetlight prototype. Before I could trust a reading, I had to calibrate the sensor.</p>
         <p>Now I study AI at NIAT in Hyderabad. When I built DocuMind, I started with a question about trust again. <i>Could I trace an answer back to the right passage?</i></p>
