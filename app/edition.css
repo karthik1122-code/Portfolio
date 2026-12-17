@@ -3786,23 +3786,6 @@ html {
   box-shadow: none;
 }
 .folio .cover[data-product].screening .project-reel { transform: scale(1.07); }
-.world .terminal .signature.circuit {
-  display: block;
-  height: auto;
-  aspect-ratio: auto;
-  padding: 0;
-  margin: 2vw 0;
-  border: none;
-  background: none;
-}
-.circuit svg { display: block; width: 100%; }
-.world .terminal .circuit .outline { color: #d8dcfa; }
-.world .terminal .circuit .fillEdge { color: #141416; }
-.world .terminal .circuit .ink { color: var(--signal); }
-@media (max-width:759px) {
-  .world .terminal .signature.circuit { margin: 28px 0; }
-  .circuit svg { width: 165%; margin-left: -32.5%; }
-}
 .world .bio p {
   max-width: 30em;
   margin-inline: auto;
@@ -3906,7 +3889,6 @@ html {
   .world .chapter.terminal { gap: 16px; padding-bottom: max(24px,env(safe-area-inset-bottom)); }
   .world .terminal .address { width: 100%; flex-direction: row; justify-content: space-between; }
   .world .terminal .address a { font-size: clamp(19px,5.8vw,35px); }
-  .world .terminal .signature.circuit { margin: 12px 0; }
 }
 
 /* One engineering decision and its working interface per story. */
@@ -4230,4 +4212,44 @@ html {
   .systems > small {
     grid-column: 1/-1;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   A quieter footer.
+
+   The copy control was a 124px solid cobalt disc beside the address. Nothing
+   in the footer competes with "Build with Karthik." except that disc, and a
+   button that large says the copying matters more than the email does. It is
+   a convenience next to a mailto link, so it is sized like one: an inline
+   control in the same cobalt the other links use, keeping a 44px target.
+
+   The sliding dark fill behind it goes with the disc - there is no circle
+   left to fill - and the label no longer needs its own measure.
+--------------------------------------------------------------------------- */
+.world .terminal .address .copy-contact {
+  width: auto;
+  aspect-ratio: auto;
+  /* The disc stacked its icon over its label because it was a circle with
+     room for both. Inline, that reads as two lines rather than one control. */
+  flex-direction: row;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  border-radius: 4px;
+  overflow: visible;
+  background: none;
+  color: var(--signal);
+  gap: 8px;
+  font: 550 15px/1.2 "Archivo Variable", sans-serif;
+}
+.copy-contact svg {
+  width: 17px;
+  height: 17px;
+}
+.copy-contact::before {
+  content: none;
+}
+.copy-contact:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }

@@ -552,7 +552,6 @@ export function choreograph(root, active, go, reduced) {
         }),
       );
     }
-    const stopFooter = footerMotion(root, media);
     gsap.to(".engineer .dial", {
       rotation: 225,
       ease: "none",
@@ -593,7 +592,6 @@ export function choreograph(root, active, go, reduced) {
       );
     });
     return () => {
-      stopFooter();
       stopArchive();
       splits.forEach((split) => split.revert());
     };
@@ -784,96 +782,3 @@ function galleryMotion(root, media) {
   });
 }
 
-function footerMotion(root, media) {
-  const footer = root.querySelector(".terminal");
-  const name = footer.querySelector(".signature");
-  // No pin or spacer. The same position gives the same fill in either direction,
-  // including after a resize, a font swap or a change in the archive height.
-  const fill = gsap.timeline({
-    paused: true,
-    defaults: { duration: 1, ease: "none" },
-  });
-  const hidden = { clipPath: "inset(100% 0% 0% 0%)" };
-  const filled = { clipPath: "inset(0% 0% 0% 0%)" };
-  fill
-    .fromTo(name.querySelector(".fillEdge"), hidden, filled, 0)
-    .fromTo(name.querySelector(".ink"), hidden, filled, 0.045);
-  const update = () => {
-    const rect = name.getBoundingClientRect();
-    const start = innerHeight * 0.94;
-    const end = Math.max(
-      0,
-      innerHeight - (root.getBoundingClientRect().bottom - rect.top),
-      Math.min(innerHeight * 0.42, innerHeight - rect.height - 100),
-    );
-    // At the very bottom of the page the measured ratio lands a hair short of
-    // 1 (0.99993 at 1440x900), which leaves the fill a sliver from complete.
-    // The page cannot scroll further, so there is no way for a reader to
-    // finish it: snap when there is nothing left to scroll.
-    const doc = document.documentElement;
-    const atEnd = Math.ceil(window.scrollY) + innerHeight >= doc.scrollHeight - 2;
-    fill.progress(
-      atEnd ? 1 : gsap.utils.clamp(0, 1, (start - rect.top) / (start - end)),
-    );
-  };
-  const events = new AbortController();
-  const schedule = perFrame(update);
-  window.addEventListener("scroll", schedule, {
-    passive: true,
-    signal: events.signal,
-  });
-  window.addEventListener("resize", schedule, { signal: events.signal });
-  const resize = new ResizeObserver(schedule);
-  resize.observe(root);
-  update();
-  media.add(CONDITIONS.pointerDesktop, () => {
-    const events = new AbortController();
-    footer
-      .querySelectorAll(".address button,.footerlinks a,.footerlinks button")
-      .forEach((link) => {
-        const x = gsap.quickTo(link, "x", {
-          duration: T.state,
-          ease: "enter",
-        });
-        const y = gsap.quickTo(link, "y", {
-          duration: T.state,
-          ease: "enter",
-        });
-        const reset = () => {
-          x(0);
-          y(0);
-        };
-        const options = { signal: events.signal };
-        link.addEventListener(
-          "pointermove",
-          (event) => {
-            const box = link.getBoundingClientRect();
-            x(
-              gsap.utils.clamp(
-                -9,
-                9,
-                (event.clientX - box.left - box.width / 2) * 0.23,
-              ),
-            );
-            y(
-              gsap.utils.clamp(
-                -5,
-                5,
-                (event.clientY - box.top - box.height / 2) * 0.28,
-              ),
-            );
-          },
-          options,
-        );
-        link.addEventListener("pointerleave", reset, options);
-        link.addEventListener("pointercancel", reset, options);
-        link.addEventListener("blur", reset, options);
-      });
-    return () => events.abort();
-  });
-  return () => {
-    events.abort();
-    resize.disconnect();
-    schedule.cancel();
-  };
-}
