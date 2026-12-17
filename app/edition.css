@@ -4575,3 +4575,464 @@ html {
     justify-content: center;
   }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Section redesign — the five artboards signed off on the design canvas.
+
+   The four reference portfolios all alternate ground rather than running one
+   colour end to end, and they open on the dark one. The page did the opposite:
+   cream throughout, with the footer the only inversion. Here the hero, the
+   story and the close sit on ink and the work and labs sections stay on
+   cream, so the page reads as five chapters instead of one long scroll.
+
+   New class names (hx-, fx-, ink) rather than overrides, so none of this
+   fights the 4,500 lines above it.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.world .chapter.ink {
+  background: var(--paper);
+  color: var(--base);
+  --line: rgba(253, 252, 248, 0.14);
+  --muted: #a3a39c;
+  /* Cobalt at 5.59:1 on cream drops to 2.1:1 on ink, so the accent lightens
+     to #8e99ff here — same hue, legible on the dark ground. */
+  --signal: #8e99ff;
+}
+.world .chapter.ink :is(a, button):focus-visible {
+  outline: 2px solid #8e99ff;
+  outline-offset: 3px;
+}
+
+/* The masthead paints a cream gradient over whatever is under it, which on an
+   ink section left a pale bar across the top. It follows the ground now. */
+:root[data-ground="ink"] .mast {
+  background: linear-gradient(
+    #10100f 46%,
+    rgba(16, 16, 15, 0.94) 74%,
+    rgba(16, 16, 15, 0)
+  );
+  color: var(--base);
+}
+:root[data-ground="ink"] .mast :is(button, a) { color: var(--base); }
+/* Above 760px the gradient above is switched off and the backdrop is drawn by
+   .mast::before, a full-bleed frosted sheet tinted with --base. That sheet is
+   what put a cream band across the top of the ink hero; the gradient rule
+   alone never touched it. */
+:root[data-ground="ink"] .mast::before {
+  background: color-mix(in srgb, #10100f 84%, transparent);
+}
+:root[data-ground="ink"] .mast .navnum,
+:root[data-ground="ink"] .mast small { color: #a3a39c; }
+/* The current item is marked with --paper, which is the ink itself, so on a
+   dark ground the section you are in was the one word you could not read. */
+:root[data-ground="ink"] .mast button:is(:hover, [aria-current]) { color: #fdfcf8; }
+:root[data-ground="ink"] .mast [aria-current] sup { color: #fdfcf8; }
+:root[data-ground="ink"] .mast button[aria-current] span { border-bottom-color: #8e99ff; }
+:root[data-ground="ink"] .ruler i { border-right-color: #10100f; }
+@media (prefers-reduced-motion: no-preference) {
+  .mast { transition: background .45s cubic-bezier(.22,1,.36,1), color .45s cubic-bezier(.22,1,.36,1); }
+}
+
+/* ── 01 Hero ─────────────────────────────────────────────────────────── */
+
+.world .signal.ink {
+  height: auto;
+  min-height: 100svh;
+  padding-block: clamp(96px, 12vh, 150px) clamp(40px, 5vh, 64px);
+  display: flex;
+  align-items: stretch;
+}
+.hx {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(22px, 2.4vh, 30px);
+  width: 100%;
+}
+.hx-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hx-eyebrow i {
+  width: 26px;
+  height: 1px;
+  background: #2536f6;
+  flex: none;
+}
+/* .world :is(h1, h2) sets Instrument Serif at weight 400 and beats a single
+   class, so the claim is scoped past it rather than marked important. */
+.world .signal .hx-claim {
+  margin: 0;
+  max-width: 17ch;
+  font:
+    600 clamp(42px, 7.4vw, 108px)/0.98 "Archivo Variable",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.045em;
+  text-transform: none;
+}
+.world .signal .hx-claim span { display: block; }
+.world .signal .hx-claim b { font-weight: inherit; }
+.world .signal .hx-claim em {
+  font:
+    italic 400 1.06em/0.96 "Instrument Serif",
+    serif;
+  letter-spacing: -0.02em;
+  color: #8e99ff;
+}
+.hx-lede {
+  margin: 0;
+  max-width: 62ch;
+  font: 400 clamp(15px, 1.25vw, 19px)/1.55 "Archivo Variable", system-ui, sans-serif;
+  color: var(--muted);
+}
+.hx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hx-chips li {
+  font: 400 12px/1 var(--mono);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 13px;
+}
+.hx-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.hx-solid,
+.hx-outline {
+  border-radius: 999px;
+  padding: 14px 27px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font: 500 15px/1 "Archivo Variable", system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.hx-solid {
+  background: #2536f6;
+  color: #fdfcf8;
+  border: 1px solid #2536f6;
+}
+.hx-outline {
+  background: none;
+  color: inherit;
+  border: 1px solid var(--line);
+}
+.chapter.ink .hx-outline { border-color: rgba(253, 252, 248, 0.3); }
+@media (prefers-reduced-motion: no-preference) {
+  .hx-solid, .hx-outline { transition: transform .15s cubic-bezier(.22,1,.36,1), background .15s, color .15s; }
+  .hx-solid:hover, .hx-outline:hover { transform: translateY(-2px); }
+}
+.hx-outline:hover { background: rgba(253, 252, 248, 0.08); }
+.chapter:not(.ink) .hx-outline:hover { background: rgba(16, 16, 15, 0.06); }
+
+.hx-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px 58px;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  margin: clamp(8px, 2vh, 22px) 0 0;
+}
+.hx-figures > div { min-width: 0; }
+.hx-figures dt {
+  font:
+    italic 400 clamp(29px, 3vw, 44px)/1 "Instrument Serif",
+    serif;
+  color: #8e99ff;
+  font-variant-numeric: tabular-nums;
+}
+.hx-figures dd {
+  margin: 7px 0 0;
+  font: 400 12px/1.5 var(--mono);
+  color: var(--muted);
+}
+.hx-figures button {
+  margin-top: 6px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  color: #8e99ff;
+  font: 400 11px/1.4 var(--mono);
+  cursor: pointer;
+}
+
+/* ── 02 Featured work ────────────────────────────────────────────────── */
+
+.fx {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: center;
+  margin: clamp(32px, 4vw, 56px) 0 clamp(48px, 6vw, 88px);
+  padding-bottom: clamp(44px, 5vw, 76px);
+  border-bottom: 1px solid var(--line);
+}
+.fx-art {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 14px;
+  overflow: hidden;
+  display: block;
+  line-height: 0;
+}
+.fx-art img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fx-art img { transition: transform .6s cubic-bezier(.22,1,.36,1); }
+  .fx-art:hover img { transform: scale(1.03); }
+}
+.fx-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.fx-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.fx-tags span {
+  font: 400 11px/1 var(--mono);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 11px;
+}
+.fx-tags .fx-brand {
+  background: #2536f6;
+  border-color: #2536f6;
+  color: #fdfcf8;
+  font-weight: 500;
+}
+.fx-pages { display: grid; }
+.fx-pages > div {
+  grid-area: 1 / 1;
+  transition: opacity .3s cubic-bezier(.22,1,.36,1);
+}
+.fx-pages > div[aria-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.world .fx-pages h3 {
+  margin: 0;
+  font: 600 clamp(24px, 2.5vw, 38px)/1.12 "Archivo Variable", system-ui, sans-serif;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  max-width: 20ch;
+}
+.fx-pages p {
+  margin: 12px 0 0;
+  font: 400 15px/1.5 "Archivo Variable", system-ui, sans-serif;
+  color: var(--muted);
+}
+.fx-pages em {
+  font:
+    italic 400 clamp(21px, 2vw, 30px)/1.1 "Instrument Serif",
+    serif;
+  color: #2536f6;
+  font-variant-numeric: tabular-nums;
+}
+.fx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.fx-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 11px/1 var(--mono);
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.fx-controls span { margin-right: auto; }
+.fx-controls button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 15px;
+}
+.fx-controls button:hover { background: rgba(16, 16, 15, 0.06); }
+
+@media (max-width: 860px) {
+  .fx { grid-template-columns: minmax(0, 1fr); }
+  .hx-figures { gap: 24px 34px; }
+}
+
+/* ── 03 Story ────────────────────────────────────────────────────────── */
+/* The dated strip and the two prose columns already exist; this is the
+   ground change and the contrast it needs. */
+.world .history.ink {
+  border-radius: 20px 20px 0 0;
+  padding-inline: clamp(20px, 5vw, 96px);
+}
+.world .history.ink + .chapter {
+  border-radius: 20px 20px 0 0;
+  background: var(--base);
+  position: relative;
+  margin-top: -20px;
+  padding-top: clamp(84px, 8vw, 160px);
+}
+
+/* ── 05 Close ────────────────────────────────────────────────────────── */
+/* Rekhchand's answer to where the name goes once the hero carries a claim:
+   enormous, at the very end, between two rules. Decorative — the name is
+   already in the masthead and the contact details, so it is hidden from
+   assistive tech and never read twice. */
+.closemark {
+  grid-column: 1 / -1;
+  border-block: 1px solid var(--line);
+  padding-block: clamp(10px, 1.6vw, 22px);
+  margin-block: clamp(26px, 4vw, 54px) clamp(18px, 2.4vw, 32px);
+  overflow: hidden;
+  line-height: 0.82;
+}
+.closemark span {
+  display: block;
+  font:
+    400 clamp(46px, 11vw, 168px)/0.82 "Instrument Serif",
+    serif;
+  letter-spacing: -0.03em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* The current nav item's label carries its own --paper colour at a higher
+   specificity than the button, so on an ink ground the one word naming where
+   you are went black on black. */
+:root[data-ground="ink"] .mast button[aria-current] span { color: #fdfcf8; }
+
+/* Story prose ran in a single 533px column with the right half of a 1440px
+   screen empty — the gap he kept pointing at. Two columns under the heading,
+   as adikrz and Vaibhav both set it. */
+@media (min-width: 900px) {
+  .world .history .personal-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(36px, 5vw, 92px);
+    align-items: start;
+  }
+  .world .history .personal-copy > :is(.personal-label, h3) {
+    grid-column: 1 / -1;
+  }
+  .world .history .personal-copy p { margin-top: 0; }
+  .world .history .personal-copy p:nth-of-type(1) { grid-column: 1; }
+  .world .history .personal-copy p:nth-of-type(2) { grid-column: 2; grid-row: 3; }
+  .world .history .personal-copy p:nth-of-type(3) {
+    grid-column: 2;
+    grid-row: 4;
+    margin-top: 1.1em;
+  }
+}
+
+/* The outcome sentence is a headline here, not a paragraph: at 20ch it broke
+   into five lines and pushed the controls off the screen. */
+.world .fx-pages h3 {
+  font-size: clamp(22px, 2.1vw, 31px);
+  max-width: 26ch;
+}
+
+/* .world :is(..., .history h3, ...) paints the story heading #52524f, which is
+   2.1:1 on ink. The grey-to-emphasis device belongs to the cream ground; on
+   the dark one the heading is cream and the italic carries the accent. */
+.world .history.ink h3 { color: #fdfcf8; }
+.world .history.ink .personal-label { color: #8e99ff; }
+
+/* .bio.personal is a two-column grid whose second column the dated strip no
+   longer occupies — it spans the full row — so half of a 1440px screen sat
+   empty. One column here, with the prose splitting inside it. */
+@media (min-width: 900px) {
+  .world .history.ink .bio.personal {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .world .history.ink .bio.personal p { max-width: 58ch; }
+}
+
+/* ── Opening ─────────────────────────────────────────────────────────── */
+/* The curtain was cream because the hero was. Now the hero is ink, and a
+   cream sheet lifting off a dark page is a flash in the wrong direction: the
+   references all open dark and stay dark into the hero, so the join is
+   invisible and the page looks like it was already there.
+
+   The sheet itself no longer moves — five columns leave in sequence and the
+   hero is underneath them the whole time. */
+@media (min-width: 1px) {
+  .curtain {
+    background: #10100f;
+    color: #fdfcf8;
+    border-bottom: 0;
+    overflow: hidden;
+  }
+  .curtain .opening-panels {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    z-index: -1;
+  }
+  .curtain .opening-panels i {
+    background: #10100f;
+    /* A hairline of cobalt on the leading edge, so the columns read as five
+       and not as one block with seams. */
+    box-shadow: inset -1px 0 0 rgba(37, 54, 246, 0.35);
+  }
+  .curtain .opening-status { color: #8e99ff; }
+  .curtain .opening-rule { background: rgba(253, 252, 248, 0.18); }
+  .curtain .opening-rule i { background: #8e99ff; }
+  .curtain small { color: #a3a39c; }
+  .curtain .opening-name { color: #fdfcf8; }
+  .curtain .opening-name i { color: #8e99ff; }
+}
+
+/* The cover travels inside its frame, so it has to be taller than the frame
+   or the parallax would expose a strip of ground at the top and bottom. */
+.fx-art {
+  aspect-ratio: 3 / 2;
+}
+.fx-art img {
+  height: 114%;
+  object-fit: cover;
+  margin-top: -7%;
+}
+/* The line wrappers SplitText adds need to clip, and must not change how the
+   text itself sits. */
+.fx-line { will-change: transform; }
+
+/* The figure links were an 18px-high hit area on a phone. The rule stays on
+   the text, the target grows around it. */
+.hx-figures button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0;
+}

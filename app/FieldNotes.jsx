@@ -64,7 +64,7 @@ const skills = [
 export function Experience() {
   return (
     <>
-      <section className="chapter history" aria-labelledby="experience-title">
+      <section className="chapter history ink" aria-labelledby="experience-title">
         <About />
         <div className="history-band" aria-hidden="true">
           <div>
