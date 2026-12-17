@@ -7,12 +7,34 @@ p.setDefaultTimeout(4000)
 const wait=ms=>p.waitForTimeout(ms),shot=k=>p.screenshot({path:'captures/'+id+'-'+k+'.jpg',quality:82})
 p.on('pageerror',e=>console.log('ERROR',e.message))
 await p.goto('http://localhost:4495/')
-await wait(4600)
+await p.evaluate(()=>{
+window.trace=[]
+const measure=()=>{
+ const el=document.querySelector('.hx-claim em')
+ if(el)window.trace.push(getComputedStyle(el).transform)
+ if(window.trace.length<360)requestAnimationFrame(measure)
+}
+measure()
+})
+await wait(4700)
+console.log('JITTER',id,await p.evaluate(()=>new Set(window.trace).size))
 await shot('hero')
 const loc=s=>p.locator(s).first()
 const scroll=async(s,y=140)=>{await loc(s).evaluate((n,y)=>scrollBy(0,n.getBoundingClientRect().top-y),y);await wait(1300)}
 const band=loc('.history-band > div')
 const read=()=>band.evaluate(n=>getComputedStyle(n).transform)
+const folder=loc('.hx-folder')
+const pos=()=>folder.evaluate(n=>n.getBoundingClientRect().top)
+const y=await pos();await wait(650)
+console.log('FLOAT',id,y,await pos())
+if(!quiet){
+ await scroll('.history-band',300)
+ const before=await read()
+ await wait(650)
+ console.log('AUTO',id,before,await read(),await loc('.history-band em').evaluate(n=>getComputedStyle(n).color))
+ if(before===await read()) throw Error('stationary band')
+ await shot('marquee')
+}
 if(!mobile&&!quiet){
  await scroll('.history-band',710)
  const start=await read()
@@ -68,6 +90,6 @@ if(!mobile&&!quiet){
  await shot('filtered')
  if(await loc('.directory .peek').getAttribute('data-shown')!=='true')throw Error('filtered preview')
 }
-if(report[0]!==width||report[1].length)throw Error('responsive checks failed')
+if(report[0]!==width||report[1].length||report[3].length)throw Error('responsive checks failed')
 }
 Promise.all([1440,390,1440].map(async(w,i)=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});try{await scan(b,w,i===2)}finally{await b.close()}})).catch(e=>{console.error(e);process.exitCode=1})
