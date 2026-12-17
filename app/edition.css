@@ -4069,3 +4069,53 @@ html {
     min-width: 44px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   SpotlightCard (app/Spotlight.jsx). The hairline gains ink density toward
+   the cursor rather than glowing: a glow is a dark-surface idiom and reads as
+   haze on paper, so this is pressure on a nib instead.
+
+   The border is painted by a pseudo-element masked to the 1px ring, so the
+   card's own fill and its text contrast are untouched. Only --mx/--my change
+   on pointer move, and a custom-property write costs no layout.
+--------------------------------------------------------------------------- */
+.spotlight {
+  position: relative;
+  --mx: 50%;
+  --my: 50%;
+  /* The resting hairline. The card is a bordered object whether or not a
+     pointer is near it; the pseudo-element below only adds ink on top. */
+  border: 1px solid var(--line);
+}
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+      14rem circle at var(--mx) var(--my),
+      var(--signal),
+      var(--line) 55%
+    )
+    border-box;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-enter);
+}
+.spotlight[data-lit]::after {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spotlight::after {
+    display: none;
+  }
+}
