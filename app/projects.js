@@ -244,3 +244,36 @@ export const details = {
       "The agents are scripted and there is no LLM planner yet, so nothing here measures a real model's injection resistance.",
   },
 };
+
+/**
+ * Engineering repositories with no deployed surface: a C++ library and a
+ * research project. They are not in `projects` because every entry there has
+ * a live demo, a product screenshot and a system flow, and these have none —
+ * kvstore has no interface at all. They are not labs either, since a lab is
+ * an interactive page under /labs/. Every figure below was reproduced from
+ * the command named beside it, not copied from a README.
+ */
+export const systems = [
+  {
+    id: "kvstore",
+    name: "kvstore",
+    kind: "Storage engine",
+    lede: "A crash-safe, log-structured key-value store in C++17. A put is one sequential append, a get is one disk read, and the log is the only source of truth: the in-memory index is rebuilt from it every time the store opens.",
+    stack: ["C++17", "CMake", "Group commit", "pthread rwlock"],
+    result:
+      "395 acknowledged writes verified after SIGKILL, 0 torn records at the tail",
+    proof: "./build/crash_test, 13 unit tests, ASan, TSan and UBSan in CI",
+    repo: "https://github.com/karthik1122-code/kvstore",
+  },
+  {
+    id: "nanoscope",
+    name: "nanoscope",
+    kind: "Interpretability",
+    lede: "A small GPT written out rather than imported — rotary embeddings, grouped-query attention, RMSNorm, SwiGLU — then pulled apart with a sparse autoencoder to read which directions its residual stream actually uses.",
+    stack: ["PyTorch", "NumPy", "Byte-level BPE", "Sparse autoencoder"],
+    result:
+      "3,072 features, 0 dead, 76.8% of residual variance explained at 21.1 active per token",
+    proof: "scripts/sae.py, 16 tests, trained on two CPU cores",
+    repo: "https://github.com/karthik1122-code/nanoscope",
+  },
+];
