@@ -169,7 +169,6 @@ export function Directory({ exit, open, jump }) {
           "Introduction",
           "Selected work",
           "Inside a request",
-          "Laboratory",
           "Experience",
           "Skills",
           "Contact",

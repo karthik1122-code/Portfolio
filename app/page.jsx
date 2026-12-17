@@ -18,14 +18,18 @@ import { Experience, Replay } from "./FieldNotes";
 import { Directory, LabLinks, Shortcut, experiments } from "./Console";
 import { ScrollProgress } from "./Progress";
 import { Smooth } from "./Smooth";
+import { effects } from "./effects";
 import { mount } from "./play";
 import Pointer from "./Pointer";
 
+// Panel order, one name per .chapter in the DOM: signal, artifacts,
+// architecture, history, skills, terminal. The list had seven names for six
+// panels after the duplicate AI-labs chapter was cut, so every hash from
+// #experience onward resolved to the wrong panel and #contact to none at all.
 const sections = [
   "origin",
   "work",
   "method",
-  "lab",
   "experience",
   "skills",
   "contact",
@@ -227,17 +231,32 @@ export default function Home() {
           2.55,
         )
         .to(
-          curtain,
+          curtain.querySelectorAll(".opening-panels i"),
           {
             yPercent: -101,
-            duration: T.state,
+            duration: T.reveal,
             ease: "leave",
+            stagger: 0.055,
             onComplete: () => curtain?.setAttribute("hidden", ""),
           },
           2.62,
         );
     },
     { scope: world, dependencies: [quiet], revertOnUpdate: true },
+  );
+
+  // The reference effect set: line masks, counters, cover parallax, the wipe,
+  // the velocity lean and the stacking rows. Each one is registered inside
+  // gsap.matchMedia() under no-preference, so reduced motion gets the finished
+  // state and nothing moves.
+  useGSAP(
+    () => {
+      if (reduced === null) return;
+      const media = gsap.matchMedia();
+      effects(world.current, media);
+      return () => media.revert();
+    },
+    { scope: world, dependencies: [reduced], revertOnUpdate: true },
   );
 
   // choreograph() keeps its own cleanup; useGSAP scopes it and reverts the
@@ -336,6 +355,38 @@ export default function Home() {
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
   }, [index, opened]);
+  // The masthead is fixed and paints its own backdrop, so over an ink chapter
+  // it left a cream bar across the top. Which chapter is *active* is the wrong
+  // question — what matters is what sits under the bar right now, which during
+  // a scroll between two chapters is not the active one. Measured per frame
+  // against the bar's own height instead.
+  useEffect(() => {
+    const root = document.documentElement;
+    const dark = Array.from(document.querySelectorAll(".chapter.ink"));
+    if (!dark.length) return;
+    let last = "";
+    const read = () => {
+      const line = 56;
+      const over = dark.some(el => {
+        const r = el.getBoundingClientRect();
+        return r.top <= line && r.bottom > line;
+      })
+        ? "ink"
+        : "paper";
+      if (over !== last) {
+        last = over;
+        root.dataset.ground = over;
+      }
+    };
+    read();
+    addEventListener("scroll", read, { passive: true });
+    addEventListener("resize", read);
+    return () => {
+      removeEventListener("scroll", read);
+      removeEventListener("resize", read);
+      delete root.dataset.ground;
+    };
+  }, []);
   function open(id) {
     history.replaceState(
       null,
@@ -391,6 +442,13 @@ export default function Home() {
         <div className="opening-rule">
           <i />
         </div>
+        {/* Rekhchand's curtain does not lift as one sheet; it leaves as a row
+            of columns, each a beat behind the last, so the page appears to be
+            uncovered rather than slid out from under. Five is enough to read
+            as a sequence at 1440 and still cheap on a phone. */}
+        <div className="opening-panels" aria-hidden="true">
+          <i /><i /><i /><i /><i />
+        </div>
       </div>
       <Smooth />
       <ScrollProgress />
@@ -409,100 +467,50 @@ export default function Home() {
             <span />
           </div>
         </div>
-        <div className="chapter signal" aria-label="Introduction">
-          <div className="engineer">
-            <div>
-              <div className="role"><Dial /> Software engineer · AI &amp; systems</div>
-              <h1 aria-label="I build AI products and test them until the numbers hold up.">
-                <span><b>I build AI products</b></span>{" "}
-                <span><b>and test them until</b></span>{" "}
-                <span><b>the <em>numbers hold up.</em></b></span>
-              </h1>
-              <div className="pitch">
-                <p>Karthik Uppari — Hyderabad, India</p>
-              </div>
-              <div className="quick">
-                <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
-                <a href="https://github.com/karthik1122-code">GitHub ↗</a>
-                <button onClick={() => go.current?.(1)}>Live demos ↓</button>
-                <button className="story-link" onClick={() => go.current?.(4)}>My story ↓</button>
-              </div>
-            </div>
-            <aside aria-label="Featured engineering work">
-              <button
-                className="work-stack"
-                onTouchStart={e => {
-                  touchStart.current = e.touches.length === 1 ? e.touches[0] : null;
-                }}
-                onTouchCancel={() => { touchStart.current = null; }}
-                onTouchEnd={e => {
-                  const start = touchStart.current;
-                  touchStart.current = null;
-                  if (!start) return;
-                  const end = e.changedTouches[0];
-                  const dx = end.clientX - start.clientX;
-                  if (Math.abs(dx) > Math.max(48, 2 * Math.abs(end.clientY - start.clientY))) {
-                    step(dx < 0 ? 1 : -1);
-                  }
-                }}
-                aria-label={`Open ${project.name} case study`} aria-haspopup="dialog" onClick={() => open(feature.id)}>
-                {[2,1,0].map(offset => {
-                  const { slug } = projects[featured[(slide + offset) % featured.length].id];
-                  // Keep the responsive sources: the full cover is ~200KB and
-                  // this stack shows three of them, so without srcset a phone
-                  // downloads 600KB for images it paints at 46vw.
-                  return (
-                    <img
-                      key={slug}
-                      alt=""
-                      width="1200"
-                      height="800"
-                      src={`/art/${slug}.webp`}
-                      srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`}
-                      sizes="(max-width: 860px) 46vw, 36vw"
-                    />
-                  );
-                })}
+        <div className="chapter signal ink" aria-label="Introduction">
+          <div className="hx" data-lean>
+            <div className="hx-eyebrow"><i aria-hidden="true" />Software engineer · AI &amp; systems</div>
+            <h1
+              className="hx-claim"
+              aria-label="I build AI products and test them until the numbers hold up."
+            >
+              <span><b>I build AI products</b></span>{" "}
+              <span><b>and test them until</b></span>{" "}
+              <span><b><em>the numbers hold up.</em></b></span>
+            </h1>
+            <p className="hx-lede" data-lines>
+              Second-year CS student in Hyderabad. I write the evaluation set
+              before the pipeline, put the sanitizers in CI, and kill the
+              process to see whether the write survived.
+            </p>
+            <ul className="hx-chips" aria-label="What I work on">
+              {["Retrieval", "Interpretability", "Agent policy", "Storage engines", "C++17"].map(
+                tag => <li key={tag}>{tag}</li>,
+              )}
+            </ul>
+            <div className="hx-pills">
+              <button className="hx-solid" onClick={() => go.current?.(1)}>
+                See the work
               </button>
-              <div className="proof">
-                <div className="feature-controls">
-                  <span aria-live="polite">0{slide + 1} / 03　{project.name}</span>
-                  <button aria-label="Previous project" onClick={() => step(-1)}>←</button>
-                  <button aria-label="Next project" onClick={() => step(1)}>→</button>
-                </div>
-                <div className="feature-pages">
-                  {featured.map(item => (
-                    <div className="feature-copy" key={item.id} aria-hidden={feature.id !== item.id}>
-                      <strong>{item.result}</strong>
-                      <p>{item.note}</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="feature-actions">
-                  <button onClick={() => open(feature.id)}>Case study →</button>
-                  <a href={project.live}>Live demo ↗</a>
-                  <a href={project.repo}>Code ↗</a>
-                </div>
-              </div>
-            </aside>
-            <dl className="evidence" aria-label="Measured results">
+              <a className="hx-outline" href="/assets/Karthik_Uppari_Resume.pdf">
+                Résumé ↗
+              </a>
+            </div>
+            <dl className="hx-figures" aria-label="Measured results">
               {[
-                ["85.7%", "recall@3 on the DocuMind retrieval set", 2],
-                ["0 of 44", "scripted attacks executed in simulation", 3],
-                ["+34.6 pts", "exact-match gain on the saved evalkit run", null],
+                ["85.7%", "recall@3 · DocuMind", 2],
+                ["0 of 44", "attacks executed · AgentGate", 3],
+                ["395", "writes survived SIGKILL · kvstore", null],
+                ["76.8%", "variance explained · nanoscope", null],
               ].map(([figure, caption, index]) => (
-                <div key={figure}>
-                  <dt>{figure}</dt>
+                <div key={String(figure)}>
+                  <dt data-count={String(figure)}>{figure}</dt>
                   <dd>{caption}</dd>
-                  {index === null ? (
-                    <a href="https://github.com/karthik1122-code/evalkit">
-                      evalkit ↗
-                    </a>
-                  ) : (
+                  {typeof index === "number" ? (
                     <button type="button" onClick={() => open(index)}>
                       {projects[index].name} ↗
                     </button>
-                  )}
+                  ) : null}
                 </div>
               ))}
             </dl>
@@ -535,6 +543,69 @@ export default function Home() {
                 </svg>
                 Project index
               </button>
+            </div>
+            <div className="fx" data-lean aria-label="Featured project">
+              <button
+                className="fx-art"
+                data-wipe
+                data-parallax
+                onTouchStart={e => {
+                  touchStart.current = e.touches.length === 1 ? e.touches[0] : null;
+                }}
+                onTouchCancel={() => { touchStart.current = null; }}
+                onTouchEnd={e => {
+                  const start = touchStart.current;
+                  touchStart.current = null;
+                  if (!start) return;
+                  const end = e.changedTouches[0];
+                  const dx = end.clientX - start.clientX;
+                  if (Math.abs(dx) > Math.max(48, 2 * Math.abs(end.clientY - start.clientY))) {
+                    step(dx < 0 ? 1 : -1);
+                  }
+                }}
+                aria-label={`Open ${project.name} case study`}
+                aria-haspopup="dialog"
+                onClick={() => open(feature.id)}
+              >
+                {/* Responsive sources kept: the full cover is ~200KB and a
+                    phone paints this at 92vw, so srcset is the difference
+                    between 200KB and 40KB on the slowest connection. */}
+                <img
+                  alt=""
+                  width="1200"
+                  height="800"
+                  src={`/art/${project.slug}.webp`}
+                  srcSet={`/art/${project.slug}-480.webp 480w, /art/${project.slug}-800.webp 800w, /art/${project.slug}.webp 1200w`}
+                  sizes="(max-width: 860px) 92vw, 46vw"
+                />
+              </button>
+              <div className="fx-copy">
+                <div className="fx-tags">
+                  <span className="fx-brand">{project.name}</span>
+                  {project.stack.split(",").map(tag => (
+                    <span key={tag}>{tag.trim()}</span>
+                  ))}
+                </div>
+                <div className="fx-pages">
+                  {featured.map(item => (
+                    <div key={item.id} aria-hidden={feature.id !== item.id}>
+                      <h3 data-lines>{item.note}</h3>
+                      <p><em>{item.result}</em></p>
+                    </div>
+                  ))}
+                </div>
+                <div className="fx-actions">
+                  <button className="hx-solid" onClick={() => open(feature.id)}>
+                    Read the case study →
+                  </button>
+                  <a className="hx-outline" href={project.live}>Live demo ↗</a>
+                </div>
+                <div className="fx-controls">
+                  <span aria-live="polite">0{slide + 1} / 03　{project.name}</span>
+                  <button aria-label="Previous project" onClick={() => step(-1)}>←</button>
+                  <button aria-label="Next project" onClick={() => step(1)}>→</button>
+                </div>
+              </div>
             </div>
             <Gallery open={open} />
             <Pointer projects={projects} />
@@ -605,6 +676,9 @@ export default function Home() {
               </svg>
               {copied}
             </button>
+          </div>
+          <div className="closemark" aria-hidden="true">
+            <span data-lines>Karthik Uppari</span>
           </div>
           <div className="links footerlinks">
             <Clock />

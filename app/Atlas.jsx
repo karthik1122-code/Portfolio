@@ -48,8 +48,11 @@ export function Navigation({ index, go, openMenu }) {
       setExpanded(true);
     } else go.current?.(targets[i]);
   }
-  const links = ["Home", "Projects", "About me", "AI Labs", "Contact me"];
-  const targets = [0, 1, 4, 3, 6];
+  // Panel indices, not nav order. "Contact me" pointed at panel 6, which
+  // stopped existing when the duplicate AI-labs chapter was cut, so the
+  // button did nothing at all.
+  const links = ["Home", "Projects", "About me", "Retrieval", "Contact me"];
+  const targets = [0, 1, 3, 2, 5];
   return (
     <>
       <nav ref={bar} className="mast" aria-label="Main navigation">
@@ -76,7 +79,7 @@ export function Navigation({ index, go, openMenu }) {
               aria-expanded={i === 1 ? expanded : undefined}
               aria-label={label}
               aria-current={
-                targets[i] === (index === 5 ? 4 : index === 2 ? 3 : index)
+                targets[i] === (index === 4 ? 3 : index)
                   ? "location"
                   : undefined
               }
