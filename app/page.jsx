@@ -587,24 +587,6 @@ export default function Home() {
               {copied}
             </button>
           </div>
-          <div className="signature circuit" aria-hidden="true">
-            <svg viewBox="0 0 1000 180" preserveAspectRatio="xMidYMid meet">
-              <defs>
-                <g id="ku-traces" fill="none" stroke="currentColor" strokeWidth="2">
-                  {Array.from({length: 9}, (_, i) => (
-                    <path key={i} d={`M0 ${10+i*20} H${122+Math.abs(4-i)*28} l${Math.abs(4-i)*10} ${(4-i)*10} H377`} />
-                  ))}
-                  <path strokeWidth="17" d="M407 26v128m88-128-78 67 80 61m24-128v81a40 40 0 0 0 80 0V26"/>
-                  {Array.from({length: 9}, (_, i) => (
-                    <path key={i} d={`M1000 ${10+i*20} H${878-Math.abs(4-i)*28} l${-Math.abs(4-i)*10} ${(4-i)*10} H631`} />
-                  ))}
-                </g>
-              </defs>
-              <use href="#ku-traces" className="outline" />
-              <use href="#ku-traces" className="fillEdge" />
-              <use href="#ku-traces" className="ink" />
-            </svg>
-          </div>
           <div className="links footerlinks">
             <Clock />
             <button onClick={() => setOpened("index")}>
