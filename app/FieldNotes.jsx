@@ -116,6 +116,8 @@ export function Experience() {
                 <img
                   key={slug}
                   src={`/art/${slug}.webp`}
+                  srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`}
+                  sizes="(max-width: 860px) 44vw, 300px"
                   alt=""
                   width="1200"
                   height="800"
@@ -140,6 +142,8 @@ export function Experience() {
                 <img
                   className="skill-still"
                   src={`/art/${slug}.webp`}
+                  srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`}
+                  sizes="(max-width: 860px) 44vw, 300px"
                   width="1200"
                   height="800"
                   loading="lazy"

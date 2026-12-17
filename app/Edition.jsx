@@ -1,4 +1,10 @@
 import { useRef, useEffect } from "react";
+import {
+  CONDITIONS,
+  media,
+  onMedia,
+  prefersReducedMotion,
+} from "./motion";
 import { projects, details } from "./projects";
 import { order } from "./Console";
 
@@ -63,8 +69,12 @@ function Plate({ id = undefined, lab = undefined }) {
     const el = frame.current,
       button = el.parentElement,
       video = el.querySelector("video");
-    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
-    const touch = matchMedia("(hover:none), (max-width:759px)");
+    const motion = { get matches() { return !prefersReducedMotion(); } };
+    const touch = { get matches() { return media(CONDITIONS.touch); } };
+    const stopMedia = [
+      onMedia(CONDITIONS.reduce, () => update()),
+      onMedia(CONDITIONS.touch, () => update()),
+    ];
     let visible = false,
       hover = false,
       active = false,
@@ -122,13 +132,12 @@ function Plate({ id = undefined, lab = undefined }) {
     listen(button, "focus");
     listen(button, "blur");
     listen(document, "visibilitychange");
-    listen(motion, "change");
-    listen(touch, "change");
     if (video)
       listen(video, "playing", () => video.classList.toggle("playing", active));
     return () => {
       clearTimeout(timer);
       controller.abort();
+      stopMedia.forEach((stop) => stop());
       observer.disconnect();
       show(false);
     };
@@ -136,10 +145,21 @@ function Plate({ id = undefined, lab = undefined }) {
   return (
     <div ref={frame} className="cover" data-product={lab ? undefined : slug} aria-hidden="true">
       <div className="scene">
-        <div
-          className="artwork"
-          style={{ backgroundImage: "url(/art/" + slug + ".webp)" }}
-        />
+        <div className="artwork">
+          {/* A real image rather than a CSS background, so the browser can
+              pick a width. As a background it always fetched the 1200px file,
+              which was 1.37MB across the seven covers on first view. */}
+          <img
+            alt=""
+            loading="lazy"
+            decoding="async"
+            width="1200"
+            height="800"
+            src={`/art/${slug}-800.webp`}
+            srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`}
+            sizes="(max-width: 860px) 100vw, 55vw"
+          />
+        </div>
         <div className="project-reel">
           {lab ? (
             <LabFilm lab={lab} />

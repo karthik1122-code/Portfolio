@@ -213,7 +213,7 @@
   display: block;
   height: 100%;
   background: var(--accent);
-  transition: background 0.2s;
+  transition: background 0.15s;
 }
 .row[aria-pressed="true"] .track span {
   background: var(--mint);
@@ -320,7 +320,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .drawer[open][data-quiet="false"]::backdrop {
-    animation: fade 0.36s both;
+    animation: fade 0.3s both;
   }
 }
 @keyframes enter {
@@ -460,7 +460,7 @@
 .drawer .nextArt img {display:block;width:100%;height:auto;margin:0}
 @media (prefers-reduced-motion: no-preference) {
   .nextStudy span:last-child, .nextArt img {
-    transition: transform .55s cubic-bezier(.22,1,.36,1);
+    transition: transform 0.6s var(--ease-enter);
   }
   .nextStudy:is(:hover,:focus-visible) img {transform:scale(1.12)}
   .nextStudy:is(:hover,:focus-visible) span:last-child {transform:rotate(45deg)}

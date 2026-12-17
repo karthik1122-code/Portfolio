@@ -1,12 +1,12 @@
 @media (prefers-reduced-motion: no-preference) {
   #trace details[open] .evidence > div {
-    animation: evidence-in 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation: evidence-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   }
   #trace .evidence > :nth-child(2) {
-    animation-delay: 0.06s;
+    animation-delay: 0.15s;
   }
   #trace .evidence > :nth-child(3) {
-    animation-delay: 0.12s;
+    animation-delay: 0.15s;
   }
   @keyframes evidence-in {
     from {
@@ -19,9 +19,9 @@
   .choice span,
   #swap {
     transition:
-      translate 0.24s,
-      color 0.24s,
-      rotate 0.36s;
+      translate 0.3s,
+      color 0.3s,
+      rotate 0.3s;
   }
   #tokens span:is(:hover, :focus-visible) {
     translate: 0 -3px;

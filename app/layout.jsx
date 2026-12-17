@@ -1,9 +1,5 @@
 import Script from "next/script";
-import "@fontsource/anton/latin.css";
-import "@fontsource-variable/archivo/index.css";
-import "@fontsource-variable/jetbrains-mono/index.css";
-import "@fontsource/instrument-serif/latin-400.css";
-import "@fontsource/instrument-serif/latin-400-italic.css";
+import "./fonts.css";
 import "./style.css";
 import "./edition.css";
 export const metadata = {
@@ -17,6 +13,22 @@ export default function Layout({ children }) {
   return (
     <html lang="en">
       <head>
+        {/* Only the two faces that render above the fold, latin subset.
+            Preloading more would compete with them for the first connections. */}
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          href="/fonts/instrument-serif-latin-400-normal.woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          href="/fonts/archivo-latin-wght-normal.woff2"
+          crossOrigin="anonymous"
+        />
         <link rel="stylesheet" href="/cues.css" />
       </head>
       <body>

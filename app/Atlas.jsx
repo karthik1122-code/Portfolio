@@ -2,6 +2,7 @@ import Hyderabad from "./Hyderabad";
 import { projects } from "./projects";
 import { order } from "./Console";
 import { useEffect, useRef, useState } from "react";
+import { CONDITIONS, media, onMedia } from "./motion";
 
 export function Navigation({ index, go, openMenu }) {
   const menu = useRef(null);
@@ -9,14 +10,14 @@ export function Navigation({ index, go, openMenu }) {
   const bar = useRef(null);
   const [expanded, setExpanded] = useState(false);
   useEffect(() => {
-    const narrow = matchMedia("(max-width:759px)");
+
     let previous = window.scrollY;
     const dock = bar.current;
     function track() {
       const y = Math.max(window.scrollY, 0);
       if (Math.abs(y - previous) < 10) return;
       dock.dataset.away = String(
-        narrow.matches &&
+        media(CONDITIONS.phone) &&
           y > 100 &&
           y > previous &&
           y - previous < innerHeight &&
@@ -30,14 +31,14 @@ export function Navigation({ index, go, openMenu }) {
       dock.dataset.away = "false";
     }
     window.addEventListener("scroll", track, { passive: true });
-    narrow.addEventListener("change", reset);
+    const stopNarrow = onMedia(CONDITIONS.phone, reset);
     return () => {
       window.removeEventListener("scroll", track);
-      narrow.removeEventListener("change", reset);
+      stopNarrow();
     };
   }, []);
   function navigate(i) {
-    if (i === 1 && matchMedia("(max-width:759px)").matches) {
+    if (i === 1 && media(CONDITIONS.phone)) {
       const rect = trigger.current.getBoundingClientRect();
       menu.current.style.left =
         Math.max(

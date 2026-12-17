@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { CONDITIONS, media, prefersReducedMotion } from "./motion";
+import gsap from "gsap";
 
 // Three pointer behaviours that belong to the same hand.
 //
@@ -12,12 +14,9 @@ import { useEffect, useRef } from "react";
 export default function Pointer({ projects }) {
   const peek = useRef(null);
   const tag = useRef(null);
-  const frame = useRef(null);
 
   useEffect(() => {
-    const fine = matchMedia("(hover: hover) and (pointer: fine)");
-    const still = matchMedia("(prefers-reduced-motion: reduce)");
-    if (!fine.matches || still.matches) return;
+    if (!media(CONDITIONS.fine) || prefersReducedMotion()) return;
 
     const card = peek.current;
     const label = tag.current;
@@ -30,19 +29,45 @@ export default function Pointer({ projects }) {
 
     let target = { x: 0, y: 0 };
     let at = null;
+    let running = false;
+    let event = null;
 
-    function follow() {
+    // One pass per frame on GSAP's ticker: ease the preview towards the
+    // pointer, lean the hero buttons, then sleep once everything has settled.
+    function frame() {
+      // Read every button box first, then write, so the frame lays out once.
+      if (event) {
+        const { clientX, clientY } = event;
+        const boxes = magnets.map((element) => element.getBoundingClientRect());
+        magnets.forEach((element, i) => lean(element, boxes[i], clientX, clientY));
+        event = null;
+      }
       const now = at || (at = { ...target });
-      now.x += (target.x - now.x) * 0.17;
-      now.y += (target.y - now.y) * 0.17;
+      const ease = 1 - Math.pow(1 - 0.17, gsap.ticker.deltaRatio());
+      now.x += (target.x - now.x) * ease;
+      now.y += (target.y - now.y) * ease;
       const position = `${now.x}px ${now.y}px`;
       card.style.translate = position;
       label.style.translate = position;
-      frame.current = requestAnimationFrame(follow);
+      if (Math.abs(target.x - now.x) < 0.1 && Math.abs(target.y - now.y) < 0.1) {
+        gsap.ticker.remove(frame);
+        running = false;
+      }
     }
-    function move(event) {
-      target = { x: event.clientX, y: event.clientY };
-      if (!frame.current) frame.current = requestAnimationFrame(follow);
+    function lean(element, box, x, y) {
+      const dx = x - (box.left + box.width / 2);
+      const dy = y - (box.top + box.height / 2);
+      const reach = Math.max(box.width, 120) * 1.5;
+      const pull = Math.max(0, 1 - Math.hypot(dx, dy) / reach);
+      element.style.translate = `${dx * pull * 0.3}px ${dy * pull * 0.34}px`;
+    }
+    function move(pointer) {
+      target = { x: pointer.clientX, y: pointer.clientY };
+      event = pointer;
+      if (!running) {
+        running = true;
+        gsap.ticker.add(frame);
+      }
     }
     addEventListener("pointermove", move, { passive: true });
 
@@ -89,22 +114,15 @@ export default function Pointer({ projects }) {
 
     // 3. Hero and contact buttons lean towards the cursor.
     const magnetOff = magnets.map((element) => {
-      const lean = (event) => {
-        const box = element.getBoundingClientRect();
-        const dx = event.clientX - (box.left + box.width / 2);
-        const dy = event.clientY - (box.top + box.height / 2);
-        const reach = Math.max(box.width, 120) * 1.5;
-        const pull = Math.max(0, 1 - Math.hypot(dx, dy) / reach);
-        element.style.translate = `${dx * pull * 0.3}px ${dy * pull * 0.34}px`;
-      };
       const release = () => {
         element.style.translate = "0px 0px";
       };
-      element.style.transition = "translate .5s cubic-bezier(.22,.9,.24,1)";
-      addEventListener("pointermove", lean, { passive: true });
+      // The settle back to rest uses the shared state duration and the enter
+      // curve rather than a one-off 0.5s and a curve of its own, so these
+      // buttons move at the same speed as every other state change.
+      element.style.transition = "translate 0.3s var(--ease-enter)";
       element.addEventListener("pointerleave", release);
       return () => {
-        removeEventListener("pointermove", lean);
         element.removeEventListener("pointerleave", release);
         release();
       };
@@ -112,8 +130,8 @@ export default function Pointer({ projects }) {
 
     return () => {
       removeEventListener("pointermove", move);
-      cancelAnimationFrame(frame.current);
-      frame.current = null;
+      gsap.ticker.remove(frame);
+      running = false;
       [...plateOff, ...rowOff, ...magnetOff].forEach((off) => off());
     };
   }, [projects]);
@@ -125,6 +143,8 @@ export default function Pointer({ projects }) {
           <img
             key={project.slug}
             src={`/art/${project.slug}.webp`}
+                srcSet={`/art/${project.slug}-480.webp 480w, /art/${project.slug}-800.webp 800w, /art/${project.slug}.webp 1200w`}
+                sizes="280px"
             alt=""
             width="1200"
             height="800"

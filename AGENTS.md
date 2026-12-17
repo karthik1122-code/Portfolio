@@ -6,6 +6,7 @@ Hard cap of 45 lines forever. Merge and prune before adding.
 - Treat supplied metrics as historical until reproduced. Label their runs and flag discrepancies before publishing.
 - Banned AI Slop: NO purple/indigo/pink gradients, NO soft drop shadows (`shadow-md/lg/xl`), NO generic SaaS 3-column icon cards, NO fake metrics, NO lorem/placeholder text, NO mismatched border radii.
 - Free Stack Only: React Bits (`npx shadcn@latest add @react-bits/...`), EvilCharts, Three.js, GSAP ScrollTrigger, Lenis, Lucide (`1.5px` stroke).
+- Motion: read `.claude/motion-reference.md` before any motion change and use its two eases and three durations. No one-off curves or durations.
 - Token Hygiene: Read only target files. Output max 6 lines (changed files, gate results, blockers). Run `scripts/audit.sh && npx tsc --noEmit && npm run build` BEFORE opening Playwright MCP.
 - Learned Rules (Max 8 bullets — refine/deduplicate instead of appending endlessly):
   - Use natural page scrolling. Experience, education and skills belong directly in the homepage scroll. Header links are shortcuts.

@@ -1,8 +1,14 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 
-import { choreograph } from "./motion";
+import {
+  choreograph,
+  onReducedMotion,
+  prefersReducedMotion,
+  T,
+} from "./motion";
 import { projects } from "./projects";
 
 import { Navigation, Clock } from "./Atlas";
@@ -77,78 +83,115 @@ export default function Home() {
   const [copied, setCopied] = useState("Copy email");
 
   useEffect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => setReduced(media.matches);
-    change();
-    media.addEventListener("change", change);
-    return () => {
-      media.removeEventListener("change", change);
-    };
+    setReduced(prefersReducedMotion());
+    return onReducedMotion(setReduced);
   }, []);
-  useEffect(() => {
-    const curtain = document.querySelector(".curtain");
-    if (location.pathname !== "/" || location.hash || window.scrollY) {
-      curtain?.setAttribute("hidden", "");
-      return;
-    }
-    if (quiet) return;
-    const ctx = gsap.context(() => {
+  // The page-load sequence: one orchestrated moment, scoped to the page so
+  // useGSAP reverts it on unmount and re-runs it only when the reduced-motion
+  // answer changes.
+  useGSAP(
+    () => {
+      // The curtain is a sibling of <main class="world">, so it is outside
+      // this hook's scope. Resolve its parts to elements; selector strings
+      // would be looked up inside the scope and silently match nothing.
+      const curtain = document.querySelector(".curtain");
+      if (location.pathname !== "/" || location.hash || window.scrollY) {
+        curtain?.setAttribute("hidden", "");
+        return;
+      }
+      // The hero reveal is its own timeline so it can run whether or not the
+      // curtain plays. It keeps the `hero` duration from the motion reference;
+      // the curtain is a brief overlay on top of it rather than a queue the
+      // hero waits behind, which is what the old 1.38s delay made it.
+      const heroIn = () =>
+        gsap
+          .timeline({ defaults: { ease: "enter" } })
+          .from(".engineer h1 b", {
+            yPercent: 110,
+            duration: T.hero,
+            stagger: 0.1,
+          })
+          .from(".pitch p", { yPercent: 105, duration: T.hero }, 0.32)
+          .from(
+            ".engineer .role,.engineer .quick,.engineer aside",
+            { opacity: 0, y: 22, stagger: 0.1, duration: T.reveal },
+            0.25,
+          );
+      // Once per session. A second page view in the same tab goes straight to
+      // the page; sessionStorage, not localStorage, so a new visit still gets
+      // the opening.
+      let seen = false;
+      try {
+        seen = sessionStorage.getItem("opened") === "1";
+        sessionStorage.setItem("opened", "1");
+      } catch {
+        // Private mode or a blocked store: play the curtain as usual.
+      }
+      if (quiet || !curtain || seen) {
+        curtain?.setAttribute("hidden", "");
+        heroIn();
+        return;
+      }
+      const dial = curtain.querySelector(".opening-name .dial");
+      const letters = curtain.querySelectorAll(".opening-name b");
+      const caption = curtain.querySelector("small");
+      heroIn();
+      // The whole opening is 0.7s. Both words are in by 0.34, which is when
+      // the exit starts, so nothing is still arriving as it leaves.
       gsap
-        .timeline({ defaults: { ease: "power3.out" } })
+        .timeline({ defaults: { ease: "enter" } })
         .fromTo(
-          ".opening-name .dial",
+          dial,
           { rotation: -180, scale: 0 },
-          { rotation: 90, scale: 1, duration: 0.83, ease: "power4.out" },
+          { rotation: 90, scale: 1, duration: T.state },
+          0,
         )
         .fromTo(
-          ".opening-name b",
+          letters,
           { y: 0, yPercent: 112 },
-          { yPercent: 0, duration: 0.66, stagger: 0.09, ease: "power4.out" },
-          0.18,
+          { yPercent: 0, duration: T.state, stagger: 0.04 },
+          0,
         )
         .fromTo(
-          ".curtain small",
+          caption,
           { opacity: 0, y: 9 },
-          { opacity: 1, y: 0, duration: 0.4 },
-          0.5,
+          { opacity: 1, y: 0, duration: T.hover },
+          0.15,
         )
-        .to(".curtain small", { opacity: 0, duration: 0.2 }, 1)
+        .to(caption, { opacity: 0, duration: T.hover, ease: "leave" }, 0.34)
         .to(
-          ".opening-name b",
-          { yPercent: -110, stagger: 0.05, duration: 0.42, ease: "power3.in" },
-          0.97,
-        )
-        .to(
-          ".opening-name .dial",
-          { rotation: 270, scale: 0, duration: 0.5, ease: "power3.inOut" },
-          1,
+          letters,
+          { yPercent: -110, stagger: 0.03, duration: T.state, ease: "leave" },
+          0.34,
         )
         .to(
-          ".curtain",
+          dial,
+          { rotation: 270, scale: 0, duration: T.state, ease: "leave" },
+          0.34,
+        )
+        .to(
+          curtain,
           {
             yPercent: -101,
-            duration: 0.67,
-            ease: "power4.inOut",
+            duration: T.state,
+            ease: "leave",
             onComplete: () => curtain?.setAttribute("hidden", ""),
           },
-          1.18,
+          0.4,
         );
-      gsap
-        .timeline({ delay: 1.38, defaults: { ease: "power3.out" } })
-        .from(".engineer h1 b", { yPercent: 110, duration: 0.8, stagger: 0.1 })
-        .from(".pitch p", { yPercent: 105, duration: 0.8 }, 0.32)
-        .from(
-          ".engineer .role,.engineer .quick,.engineer aside",
-          { opacity: 0, y: 22, stagger: 0.1, duration: 0.65 },
-          0.25,
-        );
-    });
-    return () => ctx.revert();
-  }, [quiet]);
-  useLayoutEffect(() => {
-    if (reduced === null) return;
-    return choreograph(world.current, setIndex, go, quiet);
-  }, [reduced]);
+    },
+    { scope: world, dependencies: [quiet], revertOnUpdate: true },
+  );
+
+  // choreograph() keeps its own cleanup; useGSAP scopes it and reverts the
+  // whole thing when the reduced-motion answer changes.
+  useGSAP(
+    () => {
+      if (reduced === null) return;
+      return choreograph(world.current, setIndex, go, quiet);
+    },
+    { scope: world, dependencies: [reduced], revertOnUpdate: true },
+  );
   useEffect(() => {
     if (!loaded) return;
     const hash = () => {
@@ -268,6 +311,9 @@ export default function Home() {
   }
   return (
     <>
+      <a className="skip" href="#work">
+        Skip to the work
+      </a>
       <Navigation index={index} go={go} openMenu={() => setOpened("index")} />
       <div aria-hidden="true" className="curtain">
         <div className="opening-name">
@@ -285,7 +331,7 @@ export default function Home() {
         </div>
         <small>AI &amp; systems engineer</small>
       </div>
-      <main ref={world} className="world">
+      <main ref={world} className="world" id="work" tabIndex={-1}>
         <div className="passage" aria-hidden="true">
           <div>
             <Dial />
@@ -328,7 +374,20 @@ export default function Home() {
                 aria-label={`Open ${project.name} case study`} aria-haspopup="dialog" onClick={() => open(feature.id)}>
                 {[2,1,0].map(offset => {
                   const { slug } = projects[featured[(slide + offset) % featured.length].id];
-                  return <img key={slug} alt="" width="1200" height="800" src={`/art/${slug}.webp`} />;
+                  // Keep the responsive sources: the full cover is ~200KB and
+                  // this stack shows three of them, so without srcset a phone
+                  // downloads 600KB for images it paints at 46vw.
+                  return (
+                    <img
+                      key={slug}
+                      alt=""
+                      width="1200"
+                      height="800"
+                      src={`/art/${slug}.webp`}
+                      srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`}
+                      sizes="(max-width: 860px) 46vw, 36vw"
+                    />
+                  );
                 })}
               </button>
               <div className="proof">
@@ -465,6 +524,8 @@ export default function Home() {
                     <div>
                       <img
                         src={`/art/${id}.webp`}
+                        srcSet={`/art/${id}-480.webp 480w, /art/${id}-800.webp 800w, /art/${id}.webp 1200w`}
+                        sizes="(max-width: 860px) 88vw, 34vw"
                         width="1200"
                         height="800"
                         alt=""
