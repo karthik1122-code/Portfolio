@@ -28,6 +28,8 @@ if(!mobile){
  await scroll('.skills')
  await loc('.skill-line').hover();await wait(600)
  await shot('hover')
+ console.log('HOVER',await loc('.peek').evaluate(n=>[n.getBoundingClientRect().toJSON(),getComputedStyle(n).opacity]))
+ if(!quiet){await scroll(".history-band",300);await shot("marquee")}
  console.log(id,'preview',await loc('.peek').getAttribute('data-shown'),'band',await read())
 }
 await p.mouse.move(1,1)
@@ -44,7 +46,7 @@ for(const e of document.querySelectorAll('body *')){
  ;(sizes[size]??=new Set()).add(key)
  }}
 const ax=await axe.run({runOnly:['color-contrast']})
-return [document.documentElement.scrollWidth,tiny,Object.fromEntries(Object.entries(sizes).map(([k,v])=>[k,[...v].slice(0,15)])),ax.violations.flatMap(v=>v.nodes.map(n=>n.target))]})
+return [document.documentElement.scrollWidth,tiny,Object.fromEntries(Object.entries(sizes).map(([k,v])=>[k,[...v].slice(0,15)])),ax.violations.flatMap(v=>v.nodes.map(n=>[n.target,n.failureSummary]))]})
 fs.writeFileSync('captures/'+id+'.json',JSON.stringify(report))
 console.log(id,report[0],report[1].length,Object.keys(report[2]).length,report[3].length)
 await p.keyboard.press('Control+k');await wait(650)

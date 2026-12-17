@@ -17,7 +17,7 @@ jobs:
           node-version: 22
       - uses: actions/checkout@v4
         with:
-          ref: 2f113cca5ce4bafa67c5b13ec1935aca09129974
+          ref: c246e514ba07bfd3dbccee60d57a6ef6acc498c2
           path: candidate
           persist-credentials: false
       - run: npm install --prefix /tmp/check playwright-core@1.56.1 axe-core
