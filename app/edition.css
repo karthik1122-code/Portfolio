@@ -5446,21 +5446,21 @@ html {
 .world .chapter :is(.hx-eyebrow,.hx-chips li,.hx-figures dd,.hx-figures button,
   .browse-work button,.fx-tags span,.fx-controls span,.story-stack li,.story-path li,
   .story-kicker,.systems small,.systems h3 em,.systems-proof,.more small,.personal-label,
-  .trace span,.timeline-year,.record small,.work-row small,.lab-film > div:first-child) {
+  .trace span,.timeline-year,.record small,.lab-film > div:first-child) {
   font-size: var(--type-label);
 }
 .world .chapter :is(.sheet-head p,.sheet-head a,.work-row small,.links a,.links button,
-  .record div p,.timeline p,.results,.copy-contact,.shortcut,.story-actions a,.story-actions button),
+  .record div p,.results,.shortcut,.story-actions a,.story-actions button),
 .skip { font-size: var(--type-meta); }
 .world .chapter :is(.hx-solid,.hx-outline,.fx-controls button,.fx-pages p,.story-text,
   .systems a,.systems-lede,.systems-result,.record > p,.education,.work-row span,.answer code) {
   font-size: var(--type-body);
 }
-.world .chapter :is(.hx-lede,.story-question,.answer,.personal-copy p,.timeline h4),
+.world .chapter :is(.hx-lede,.story-question,.answer,.personal-copy p),
 .world .folio .work-story .story-question { font-size: var(--type-lead); }
 .world .chapter :is(.fx-pages h3,.address a,.history-band i,.fx-pages em),
 .world .folio .work-story h3 { font-size: var(--type-title); }
-.world .chapter :is(.hx-figures dt,.statement,.systems h3,.story-result em,.record strong,
+.world .chapter :is(.hx-figures dt,.systems h3,.story-result em,.record strong,
   .work-row strong,.endcard,.weather), .world .folio .work-story:last-of-type h3 {
   font-size: var(--type-figure);
 }
@@ -5468,8 +5468,17 @@ html {
 .world .chapter .browse-work > span { font-size: var(--type-display); }
 .world .history .history-band > div, .world .history .personal-copy h3,
 .world .folio .more > a > span, .world .terminal h2.mask { font-size: var(--type-banner); }
-/* Offstage repetitions still need the same opaque ink ground as the section. */
-.world .history .history-band > div { background: var(--paper); }
+/* Keep the effective size on the element that owns the text, including
+   the narrow footer and the project links when their labels shrink. */
+.world .history .sheet h3, .world .terminal.chapter small,
+.world .terminal .footerlinks small { font-size: var(--type-label); }
+.world .bio.personal .timeline p, .world .terminal .address .copy-contact {
+  font-size: var(--type-meta);
+}
+.world .bio.personal .timeline h4,
+.world .terminal .footerlinks button:last-child span { font-size: var(--type-lead); }
+.world .architecture .manifesto .statement { font-size: var(--type-figure); }
+.world .work-story .story-actions :is(a,button) { min-width: 44px; }
 @media (max-width: 759px) {
   .world .chapter .trace span { font-size: var(--type-label); letter-spacing: -.04em; }
   .world .chapter .trace { grid-template-columns: 1fr 1fr 1.6fr 1fr 1.2fr; }
