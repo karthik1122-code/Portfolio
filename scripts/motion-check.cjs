@@ -28,6 +28,16 @@ if(!mobile){
  await scroll('.skills')
  await loc('.skill-line').hover();await wait(600)
  await shot('hover')
+ for(const row of await p.locator('.skill-line').all()){
+   await row.hover()
+   await wait(360)
+   const slug=await row.getAttribute('data-preview')
+   const match=await p.locator('.world .peek').evaluate((n,slug)=>{
+     const img=n.querySelector('[data-cover="'+slug+'"]')
+     return n.dataset.shown==='true'&&img.naturalWidth>0&&Number(getComputedStyle(img).opacity)>.9
+   },slug)
+   if(match===quiet)throw Error('skill preview '+slug)
+ }
  console.log('HOVER',await loc('.peek').evaluate(n=>[n.getBoundingClientRect().toJSON(),getComputedStyle(n).opacity]))
  if(!quiet){await scroll(".history-band",300);await shot("marquee")}
  console.log(id,'preview',await loc('.peek').getAttribute('data-shown'),'band',await read())
@@ -52,6 +62,12 @@ console.log(id,report[0],report[1].length,Object.keys(report[2]).length,report[3
 await p.keyboard.press('Control+k');await wait(650)
 if(!mobile)await loc('.entry').hover()
 await wait(550);await shot('index')
-await b.close().catch(()=>{})
+if(!mobile&&!quiet){
+ await loc('.directory input').fill('tinygpt')
+ await p.mouse.move(1,1); await loc('.entry').hover();await wait(500)
+ await shot('filtered')
+ if(await loc('.directory .peek').getAttribute('data-shown')!=='true')throw Error('filtered preview')
+}
+if(report[0]!==width||report[1].length)throw Error('responsive checks failed')
 }
 Promise.all([1440,390,1440].map(async(w,i)=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});try{await scan(b,w,i===2)}finally{await b.close()}})).catch(e=>{console.error(e);process.exitCode=1})
