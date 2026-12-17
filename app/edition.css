@@ -4473,3 +4473,105 @@ html {
     order: 7;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   The greeting cycle carries the opening now, so it is sized to be read
+   rather than to sit under the wordmark as a status. Dennis Snellenberg's
+   greetings are the whole of his opening; here they share it with the name.
+
+   A fixed min-height keeps the line from reflowing as the scripts change
+   width - Telugu and Japanese set much wider than "Hola" - which would
+   otherwise nudge the rule below it on every swap.
+--------------------------------------------------------------------------- */
+.curtain .opening-status {
+  margin-top: 20px;
+  min-height: 1.6em;
+  display: grid;
+  place-items: center;
+  font: 400 clamp(17px, 1.7vw, 24px) / 1.5 "Instrument Serif", serif;
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--signal);
+}
+
+/* ---------------------------------------------------------------------------
+   The dated strip, after adikrz.netlify.app.
+
+   A row of years read left to right, each a small mono date, a name, and one
+   italic line. It gives the story section a spine the prose alone did not
+   have, and it puts the dates where someone scanning can find them.
+
+   Five columns at 861px and up, each with a hairline over it so the row reads
+   as a ruled table; a stacked list below that, where five columns would be
+   40px wide.
+--------------------------------------------------------------------------- */
+.world .timeline {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 26px;
+  margin: clamp(44px, 6vw, 86px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.world .timeline li {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.timeline-year {
+  font: 450 11px/1 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.world .bio.personal .timeline h4 {
+  margin: 0;
+  font: 500 clamp(17px, 1.5vw, 21px) / 1.15 "Archivo Variable", sans-serif;
+  letter-spacing: -0.025em;
+}
+.world .bio.personal .timeline p {
+  margin: 0;
+  font:
+    italic 400 clamp(13px, 1.05vw, 15px) / 1.45 "Instrument Serif",
+    serif;
+  color: var(--muted);
+}
+@media (min-width: 861px) {
+  .timeline {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(18px, 2.2vw, 40px);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The dark close, centred, after vaibhaverma.netlify.app.
+
+   His closing section centres everything on the dark ground: the sentence,
+   the two actions, the links, and one quiet availability line. Centring it
+   makes the footer read as an ending rather than as another left-aligned
+   section that happens to be dark.
+
+   861px and up only. On a phone the column is already the width of the
+   screen, so centring there just makes the ragged edges worse.
+--------------------------------------------------------------------------- */
+@media (min-width: 861px) {
+  .world .terminal {
+    text-align: center;
+    justify-items: center;
+  }
+  .world .terminal h2 {
+    margin-inline: auto;
+  }
+  .world .terminal .address {
+    justify-content: center;
+  }
+  .world .terminal .footerlinks {
+    justify-content: center;
+    width: 100%;
+  }
+  .world .terminal small {
+    justify-content: center;
+  }
+}

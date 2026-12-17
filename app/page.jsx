@@ -145,6 +145,19 @@ export default function Home() {
       }
       // The quiet first pass hid it; this pass is the one that plays.
       curtain.removeAttribute("hidden");
+
+      // Dennis Snellenberg's opening cycles a greeting in a new language every
+      // few hundred milliseconds. These are the languages actually spoken
+      // around Hyderabad first - Telugu, then Hindi - rather than his list.
+      const greetings = [
+        "Hello",
+        "\u0c28\u0c2e\u0c38\u0c4d\u0c15\u0c3e\u0c30\u0c02",
+        "\u0928\u092e\u0938\u094d\u0924\u0947",
+        "Hola",
+        "Bonjour",
+        "\u3053\u3093\u306b\u3061\u306f",
+        "Ciao",
+      ];
       const dial = curtain.querySelector(".opening-name .dial");
       const letters = curtain.querySelectorAll(".opening-name b");
       const caption = curtain.querySelector("small");
@@ -177,20 +190,30 @@ export default function Home() {
           { opacity: 1, y: 0, duration: T.hover },
           0.15,
         )
-        .fromTo(
-          status,
-          { opacity: 0 },
-          { opacity: 1, duration: T.hover },
-          0.45,
-        )
+        .add(() => {
+          // Each greeting fades through at its own small horizontal offset, so
+          // the line reads as a sequence of arrivals rather than one element
+          // swapping its text.
+          greetings.forEach((word, i) => {
+            gsap.to(status, {
+              duration: T.hover,
+              delay: 0.45 + i * 0.3,
+              opacity: 0,
+              onComplete: () => {
+                status.textContent = word;
+                gsap.set(status, { x: (i % 2 ? 1 : -1) * (4 + (i % 3) * 5) });
+                gsap.to(status, { opacity: 1, x: 0, duration: T.hover });
+              },
+            });
+          });
+        }, 0)
         .fromTo(
           rule,
           { scaleX: 0 },
           { scaleX: 1, duration: 2.3, ease: "none" },
           0.45,
         )
-        .set(status, { textContent: "Almost there" }, 1.35)
-        .set(status, { textContent: "Hi there" }, 2.2)
+        .add(() => {}, 0)
         .to(status, { opacity: 0, duration: T.hover, ease: "leave" }, 2.55)
         .to(caption, { opacity: 0, duration: T.hover, ease: "leave" }, 2.55)
         .to(
@@ -364,7 +387,7 @@ export default function Home() {
           </span>
         </div>
         <small>AI &amp; systems engineer</small>
-        <p className="opening-status">Hold tight</p>
+        <p className="opening-status">Hello</p>
         <div className="opening-rule">
           <i />
         </div>
