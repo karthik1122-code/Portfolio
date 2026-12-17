@@ -18,6 +18,7 @@ import { Experience, Replay } from "./FieldNotes";
 import { Directory, LabLinks, Shortcut, experiments } from "./Console";
 import { ScrollProgress } from "./Progress";
 import { Smooth } from "./Smooth";
+import { Field } from "./Field";
 import { effects } from "./effects";
 import { mount } from "./play";
 import Pointer from "./Pointer";
@@ -469,7 +470,10 @@ export default function Home() {
         </div>
         <div className="chapter signal ink" aria-label="Introduction">
           <div className="hx" data-lean>
-            <div className="hx-eyebrow"><i aria-hidden="true" />Software engineer · AI &amp; systems</div>
+            <div className="hx-eyebrow">
+              <i aria-hidden="true" />
+              <span data-reveal="scramble">Software engineer · AI &amp; systems</span>
+            </div>
             <h1
               className="hx-claim"
               aria-label="I build AI products and test them until the numbers hold up."
@@ -496,6 +500,31 @@ export default function Home() {
                 Résumé ↗
               </a>
             </div>
+            {/* The folder. A back panel, four project covers standing in
+                it, and a frosted front that the covers show through - the
+                shape adikrz uses for his atelier. The covers lift out of the
+                pocket on hover. Decorative: every project in it is named
+                again, with its case study, one screen below. */}
+            <div className="hx-folder" aria-hidden="true">
+              <div className="hx-folder-back" />
+              <div className="hx-folder-items">
+                {["documind", "agentgate", "kvstore", "nanoscope"].map((slug, i) => (
+                  <figure
+                    key={slug}
+                    style={/** @type {React.CSSProperties} */ ({ "--i": i })}
+                  >
+                    <img
+                      alt=""
+                      width="480"
+                      height="320"
+                      loading="lazy"
+                      src={`/art/${slug}-480.webp`}
+                    />
+                  </figure>
+                ))}
+              </div>
+              <div className="hx-folder-front" />
+            </div>
             <dl className="hx-figures" aria-label="Measured results">
               {[
                 ["85.7%", "recall@3 · DocuMind", 2],
@@ -518,7 +547,7 @@ export default function Home() {
         </div>
         <div className="chapter artifacts">
           <div className="catalog">
-            <h2 className="mask">
+            <h2 className="mask" data-reveal="chars">
               <b>
                 Selected <i>work</i>
                 <em>.</em>
@@ -653,10 +682,11 @@ export default function Home() {
         </div>
         <Experience />
         <footer className="chapter terminal" aria-label="Contact">
+          <Field />
           <small>
-            <i /> Available for internships
+            <i /> <span data-reveal="scramble">Available for internships</span>
           </small>
-          <h2 className="mask">
+          <h2 className="mask" data-reveal="chars">
             <b>
               Build with
               <br />

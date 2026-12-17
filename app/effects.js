@@ -20,12 +20,13 @@
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 
 import { CONDITIONS, T } from "./motion";
 
 // motion.js registers these on import, but this module is imported on its own
 // by page.jsx and must not depend on load order to work.
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin);
 
 /**
  * Lines rise out of a mask as the block scrolls in — the single most common
@@ -65,6 +66,93 @@ function lineMasks(root) {
               duration: T.reveal,
               ease: "enter",
               stagger: 0.07,
+            },
+          ),
+      }),
+    );
+  });
+  return () => {
+    triggers.forEach((t) => t.kill());
+    splits.forEach((s) => s.revert());
+  };
+}
+
+/**
+ * Mono labels resolve out of noise instead of fading in. Only ever used on
+ * the small set-in-mono labels - an eyebrow, a kicker, a shelf heading -
+ * where the look belongs; running it on a sentence would be unreadable while
+ * it settles, which is the usual way this effect is misused.
+ *
+ * The element's own text is the target, so what lands is always what is in
+ * the markup.
+ *
+ * @param {Element} root
+ * @returns {() => void} cleanup
+ */
+function scrambleLabels(root) {
+  /** @type {ScrollTrigger[]} */
+  const triggers = [];
+  root.querySelectorAll('[data-reveal="scramble"]').forEach((el) => {
+    if (!(el instanceof HTMLElement)) return;
+    const text = el.textContent || "";
+    if (!text.trim() || text.length > 48) return;
+    triggers.push(
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 92%",
+        once: true,
+        onEnter: () =>
+          gsap.to(el, {
+            duration: 0.9,
+            ease: "none",
+            scrambleText: {
+              text,
+              chars: "01",
+              speed: 0.5,
+              revealDelay: 0.12,
+            },
+          }),
+      }),
+    );
+  });
+  return () => triggers.forEach((t) => t.kill());
+}
+
+/**
+ * Characters arrive one after another, each from a slightly different offset,
+ * so the line assembles rather than slides. Reserved for the two display
+ * headings that carry a section on their own.
+ *
+ * @param {Element} root
+ * @returns {() => void} cleanup
+ */
+function charCascade(root) {
+  /** @type {Array<{ revert: () => void }>} */
+  const splits = [];
+  /** @type {ScrollTrigger[]} */
+  const triggers = [];
+  root.querySelectorAll('[data-reveal="chars"]').forEach((el) => {
+    if (!(el instanceof HTMLElement) || !el.textContent?.trim()) return;
+    const split = new SplitText(el, { type: "chars,lines", charsClass: "fx-char" });
+    splits.push(split);
+    triggers.push(
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 86%",
+        once: true,
+        onEnter: () =>
+          gsap.fromTo(
+            split.chars,
+            {
+              yPercent: (i) => 24 + (i % 3) * 14,
+              opacity: 0,
+            },
+            {
+              yPercent: 0,
+              opacity: 1,
+              duration: T.reveal,
+              ease: "enter",
+              stagger: { each: 0.016, from: "start" },
             },
           ),
       }),
@@ -271,6 +359,8 @@ export function effects(root, media) {
   media.add(CONDITIONS.noPreference, () => {
     const off = [
       lineMasks(root),
+      scrambleLabels(root),
+      charCascade(root),
       counters(root),
       parallaxCovers(root),
       wipeIn(root),

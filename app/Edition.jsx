@@ -218,7 +218,7 @@ export function Gallery({ open }) {
         return (
           <article className="work-story" key={project.slug} data-slug={project.slug} aria-labelledby={project.slug + "-title"}>
             <div className="story-copy">
-              <div className="story-kicker">0{i + 1} / 05　{details[id].kind}</div>
+              <div className="story-kicker" data-reveal="scramble">0{i + 1} / 05　{details[id].kind}</div>
               <h3 id={project.slug + "-title"}><span>{project.name}</span></h3>
               <p className="story-question">{story.question}</p>
               <p className="story-text">{story.text}</p>

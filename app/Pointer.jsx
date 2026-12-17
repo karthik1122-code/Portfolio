@@ -24,7 +24,9 @@ export default function Pointer({ projects }) {
     const rows = [...document.querySelectorAll(".story-demo")];
     const plates = [...document.querySelectorAll(".folio .project-window[data-slug]")];
     const magnets = /** @type {HTMLElement[]} */ ([
-      ...document.querySelectorAll(".engineer .quick a, .engineer .quick button, .copy-contact"),
+      // .engineer .quick went with the hero rewrite, so the magnet had no
+      // targets at all and the third behaviour above silently did nothing.
+      ...document.querySelectorAll(".hx-pills a, .hx-pills button, .fx-actions a, .fx-actions button, .copy-contact"),
     ]);
 
     let target = { x: 0, y: 0 };
