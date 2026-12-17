@@ -1,4 +1,3 @@
-import Hyderabad from "./Hyderabad";
 import { projects } from "./projects";
 import { order } from "./Console";
 import { useEffect, useRef, useState } from "react";
@@ -153,7 +152,6 @@ export function Navigation({ index, go, openMenu }) {
 export function About() {
   return (
     <section className="bio personal" aria-labelledby="story-title">
-      <Hyderabad />
       <div className="personal-copy">
         <div className="personal-label">Karthik Uppari　/　My story</div>
         <h3 id="story-title">From streetlights<br />to <i>search.</i></h3>

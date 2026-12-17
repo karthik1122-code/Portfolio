@@ -580,51 +580,6 @@ export default function Home() {
             </div>
           </div>
         </div>
-        <div className="chapter experiments">
-          <div className="research">
-            <h2 className="mask">
-              <b>
-                Laboratory<em>.</em>
-              </b>
-            </h2>
-            <div className="lab-stage">
-              <div className="lab-title">
-                AI <i>Labs</i>
-                <em>.</em>
-              </div>
-              <div className="lab-pair">
-                {experiments.map(({ id, name }, i) => (
-                  <a className="lab-print" key={id} href={`/labs/${id}/`}>
-                    <div>
-                      <img
-                        src={`/art/${id}.webp`}
-                        srcSet={`/art/${id}-480.webp 480w, /art/${id}-800.webp 800w, /art/${id}.webp 1200w`}
-                        sizes="(max-width: 860px) 88vw, 34vw"
-                        width="1200"
-                        height="800"
-                        alt=""
-                        loading="lazy"
-                      />
-                    </div>
-                    <span>
-                      {name} <i>↗</i>
-                    </span>
-                    <small>
-                      {i ? "Compare saved runs" : "Generate a poem"}
-                    </small>
-                  </a>
-                ))}
-              </div>
-            </div>
-            <div className="comparison">
-              <h3>Does retrieval help?</h3>
-              <Replay />
-            </div>
-            <div className="tools">
-              <LabLinks active={index >= 1} quiet={quiet} />
-            </div>
-          </div>
-        </div>
         <Experience />
         <footer className="chapter terminal" aria-label="Contact">
           <small>
