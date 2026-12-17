@@ -5231,83 +5231,134 @@ html {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Hero: the glass folder
+   Hero: the folder
 
    Three of the four references run a type-only hero, so the right side is a
-   composition rather than a hole. This fills it with work instead of
-   decoration: four cards, each carrying the one number that settles the
-   project, stacked like a folder and fanning open on hover.
+   composition rather than a hole. This fills it with work rather than
+   decoration, in the shape adikrz uses for his atelier: a back panel, the
+   project covers standing in it, and a frosted front they show through.
 
-   Positioned over the hero rather than placed in a grid with it: making .hx
-   a two-column grid re-flowed the claim into a narrow column and scrambled
-   the row order, because the content is a flex column whose children are
-   meant to stack. The copy just yields width instead.
+   Positioned over the hero rather than placed in a grid with it - making .hx
+   a two-column grid re-flowed the claim into five lines and scrambled the
+   row order, because its children are a flex column meant to stack. The copy
+   yields width instead.
 
-   Hidden from assistive tech - every project on it is named again with its
-   full case study one screen below, so reading it twice would be noise.
+   Hidden from assistive tech: every project in it is named again, with its
+   full case study, one screen below.
    ───────────────────────────────────────────────────────────────────────── */
 
 .hx-folder { display: none; }
 
 @media (min-width: 1140px) {
   .world .signal.ink { position: relative; }
-  .world .signal.ink .hx > :not(.hx-figures) { max-width: 60%; }
-  /* The claim sizes off the viewport, so in 60% of the width it wrapped to
+  .world .signal.ink .hx > :not(.hx-figures) { max-width: 58%; }
+  /* The claim sizes off the viewport, so in 58% of the width it wrapped to
      five lines. Capped to the measure it now has. */
   .world .signal .hx-claim { font-size: clamp(40px, 5.1vw, 78px); }
 
   .hx-folder {
     display: block;
     position: absolute;
-    right: var(--gutter);
+    right: calc(var(--gutter) + 10px);
     top: 50%;
-    width: 348px;
-    height: 400px;
-    margin-top: -210px;
-    pointer-events: auto;
+    width: 386px;
+    height: 330px;
+    margin-top: -175px;
   }
-  .hx-folder article {
+
+  /* The back of the folder, with its tab. */
+  .hx-folder-back {
     position: absolute;
-    inset: 0 0 auto;
-    padding: 22px 24px 20px;
-    border-radius: 14px;
-    border: 1px solid rgba(253, 252, 248, 0.18);
-    /* At .07 the cards below showed their text through the ones above. */
-    background: rgba(28, 28, 26, 0.74);
-    -webkit-backdrop-filter: blur(16px) saturate(1.3);
-    backdrop-filter: blur(16px) saturate(1.3);
-    display: grid;
-    gap: 6px;
-    /* Far enough apart that each card's name reads; the rotation alternates
-       so the pile looks set down rather than aligned. */
-    transform:
-      translateY(calc(var(--i) * 74px))
-      rotate(calc((var(--i) - 1.5) * 1.8deg));
-    z-index: calc(10 - var(--i));
+    inset: 84px 0 0;
+    border-radius: 6px 16px 16px 16px;
+    background: #1b1b19;
+    border: 1px solid rgba(253, 252, 248, 0.1);
   }
+  .hx-folder-back::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -17px;
+    width: 132px;
+    height: 20px;
+    border-radius: 6px 10px 0 0;
+    background: #1b1b19;
+    border: 1px solid rgba(253, 252, 248, 0.1);
+    border-bottom: 0;
+  }
+
+  /* The covers, standing in the pocket. */
+  .hx-folder-items {
+    position: absolute;
+    inset: 0;
+  }
+  .hx-folder-items figure {
+    position: absolute;
+    left: 50%;
+    top: 58px;
+    width: 178px;
+    margin: 0 0 0 -89px;
+    padding: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #10100f;
+    border: 1px solid rgba(253, 252, 248, 0.14);
+    transform:
+      translateX(calc((var(--i) - 1.5) * 44px))
+      translateY(calc(var(--i) * 7px))
+      rotate(calc((var(--i) - 1.5) * 4deg));
+    transform-origin: 50% 150%;
+    z-index: calc(4 - var(--i));
+  }
+  .hx-folder-items img {
+    display: block;
+    width: 100%;
+    height: 118px;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+
+  /* The frosted front. The covers behind it stay visible and go soft, which
+     is the whole trick: it reads as a pocket rather than a card stack. */
+  .hx-folder-front {
+    position: absolute;
+    inset: 136px 0 0;
+    border-radius: 4px 4px 16px 16px;
+    background: rgba(240, 239, 233, 0.09);
+    border: 1px solid rgba(253, 252, 248, 0.17);
+    border-top-color: rgba(253, 252, 248, 0.26);
+    -webkit-backdrop-filter: blur(9px) saturate(1.2);
+    backdrop-filter: blur(9px) saturate(1.2);
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    .hx-folder article {
+    .hx-folder-items figure {
       transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .hx-folder:hover article {
+    .hx-folder:hover .hx-folder-items figure {
       transform:
-        translateY(calc(var(--i) * 112px - 56px))
-        rotate(calc((var(--i) - 1.5) * 0.7deg));
+        translateX(calc((var(--i) - 1.5) * 76px))
+        translateY(-34px)
+        rotate(calc((var(--i) - 1.5) * 7deg));
     }
   }
-  .hx-folder-name {
-    font: 400 11px/1 var(--mono);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #8e99ff;
+}
+
+/* The product sat 4% inside its cover, so the cover was a 26px rim and the
+   card read as a screenshot in a box. adikrz floats the product in the field
+   with room around it, which is what makes his grid look composed rather than
+   captured. Same here: the cover becomes the ground, the product sits on it. */
+@media (min-width: 900px) {
+  /* .folio .cover[data-product] .project-reel sets 4% at four classes, so a
+     three-class rule never reached it. */
+  .folio .work-story .cover[data-product] .project-reel {
+    inset: 11% 12%;
+    border-radius: 5px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(16, 16, 15, 0.14);
   }
-  .hx-folder strong {
-    font: italic 400 32px/1 "Instrument Serif", serif;
-    color: #fdfcf8;
-    font-variant-numeric: tabular-nums;
-  }
-  .hx-folder-cap {
-    font: 400 12px/1.4 var(--mono);
-    color: #a3a39c;
+  .folio .work-story .cover[data-product] .artwork img {
+    object-fit: cover;
   }
 }
