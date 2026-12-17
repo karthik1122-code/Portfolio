@@ -161,6 +161,24 @@ export function About() {
         <p>Now I study AI at NIAT in Hyderabad. When I built DocuMind, I started with a question about trust again. <i>Could I trace an answer back to the right passage?</i></p>
         <p>I wrote 50 test questions before building the search pipeline. That gave me a way to tell whether a change actually helped.</p>
       </div>
+      {/* The dated strip is adikrz.netlify.app's device: a row of years, each
+          with a place and one italic line, read left to right. Every entry
+          below is from the record - nothing is rounded up or invented. */}
+      <ol className="timeline" aria-label="Where I have worked and studied">
+        {[
+          ["2024", "Airbac Labs", "Student intern. Modelled stock prices in Python."],
+          ["2024", "T-Works", "Prototype developer. Sensors for an AI streetlight."],
+          ["2024", "Rubaroo", "STEM volunteer. Ran sessions for 100+ students."],
+          ["2025\u201329", "NIAT", "B.Tech CS, AI and ML. Hyderabad."],
+          ["2026", "Now", "Retrieval, agent policy, and a storage engine."],
+        ].map(([year, place, line]) => (
+          <li key={year + place}>
+            <span className="timeline-year">{year}</span>
+            <h4>{place}</h4>
+            <p>{line}</p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
