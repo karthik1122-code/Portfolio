@@ -637,7 +637,6 @@ export default function Home() {
               </div>
             </div>
             <Gallery open={open} />
-            <Pointer projects={projects} />
           </div>
         </div>
         <div className="chapter architecture">
@@ -733,6 +732,8 @@ export default function Home() {
             </button>
           </div>
         </footer>
+        {/* Keep the fixed preview clear of the clipped project gallery. */}
+        <Pointer projects={projects} />
       </main>
       {opened === "index" ? (
         <Directory

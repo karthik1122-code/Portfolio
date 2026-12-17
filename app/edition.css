@@ -5426,3 +5426,54 @@ html {
     justify-self: start;
   }
 }
+
+/* Eight reading sizes. The closing wordmark fits the available width like
+   an illustration, independent of the text scale. */
+:root {
+  --type-label: 12px;
+  --type-meta: clamp(12px, 1vw, 15px);
+  --type-body: 16px;
+  --type-lead: clamp(18px, 1.4vw, 21px);
+  --type-title: clamp(22px, 2.5vw, 36px);
+  --type-figure: clamp(30px, 3.2vw, 52px);
+  --type-display: clamp(42px, 5.1vw, 90px);
+  --type-banner: clamp(48px, 6.4vw, 112px);
+}
+.mast button[data-sound] { min-width: 44px; min-height: 44px; }
+.mast .markword .markword-name, .mast button.mobile-menu { font-size: var(--type-body); }
+.mast > div button span i { font-size: var(--type-lead); }
+.mast :is(.navnum, .markword-name small), .shortcut,
+.world .chapter :is(.hx-eyebrow,.hx-chips li,.hx-figures dd,.hx-figures button,
+  .browse-work button,.fx-tags span,.fx-controls span,.story-stack li,.story-path li,
+  .story-kicker,.systems small,.systems h3 em,.systems-proof,.more small,.personal-label,
+  .trace span,.timeline-year,.record small,.work-row small,.lab-film > div:first-child) {
+  font-size: var(--type-label);
+}
+.world .chapter :is(.sheet-head p,.sheet-head a,.work-row small,.links a,.links button,
+  .record div p,.timeline p,.results,.copy-contact,.shortcut,.story-actions a,.story-actions button),
+.skip { font-size: var(--type-meta); }
+.world .chapter :is(.hx-solid,.hx-outline,.fx-controls button,.fx-pages p,.story-text,
+  .systems a,.systems-lede,.systems-result,.record > p,.education,.work-row span,.answer code) {
+  font-size: var(--type-body);
+}
+.world .chapter :is(.hx-lede,.story-question,.answer,.personal-copy p,.timeline h4),
+.world .folio .work-story .story-question { font-size: var(--type-lead); }
+.world .chapter :is(.fx-pages h3,.address a,.history-band i,.fx-pages em),
+.world .folio .work-story h3 { font-size: var(--type-title); }
+.world .chapter :is(.hx-figures dt,.statement,.systems h3,.story-result em,.record strong,
+  .work-row strong,.endcard,.weather), .world .folio .work-story:last-of-type h3 {
+  font-size: var(--type-figure);
+}
+.world .signal .hx-claim, .world .signal .hx-claim em,
+.world .chapter .browse-work > span { font-size: var(--type-display); }
+.world .history .history-band > div, .world .history .personal-copy h3,
+.world .folio .more > a > span, .world .terminal h2.mask { font-size: var(--type-banner); }
+/* Offstage repetitions still need the same opaque ink ground as the section. */
+.world .history .history-band > div { background: var(--paper); }
+@media (max-width: 759px) {
+  .world .chapter .trace span { font-size: var(--type-label); letter-spacing: -.04em; }
+  .world .chapter .trace { grid-template-columns: 1fr 1fr 1.6fr 1fr 1.2fr; }
+  .world .chapter .browse-work > span { font-size: var(--type-figure); }
+  .world .terminal h2.mask { font-size: 18.4vw; }
+  .world .chapter .hx-chips li { padding-inline: 8px; }
+}
