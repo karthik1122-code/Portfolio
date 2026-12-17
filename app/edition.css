@@ -4180,3 +4180,25 @@ html {
     order: 6;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   The Cmd+K hint. The index dialog has had the shortcut bound since it was
+   built, but nothing on the page said so, so it was only ever found by
+   accident. This marks it on the footer button and again in the dialog's own
+   head, where someone who opened it by clicking learns the key for next time.
+
+   Quiet by design: it is a hint, not a control. Hidden from assistive tech,
+   which gets the shortcut from the button it sits in, and never rendered on
+   touch, where there is no key to press.
+--------------------------------------------------------------------------- */
+.shortcut {
+  font: 450 10.5px/1 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 3px 5px;
+  margin-inline-start: 6px;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
