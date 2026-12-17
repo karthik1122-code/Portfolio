@@ -1,39 +1,55 @@
-const {chromium}=require('playwright-core')
-const assert=require('node:assert/strict')
-require('fs').mkdirSync('captures',{recursive:true})
+const {chromium}=require('playwright-core'),fs=require('fs')
+fs.mkdirSync('captures',{recursive:true})
 async function scan(b,width,quiet=false){
-const mobile=width<=390,id=width+(quiet?'-quiet':'')
-const p=await b.newPage({viewport:{width,height:mobile?844:820},isMobile:mobile,hasTouch:mobile,reducedMotion:quiet?'reduce':'no-preference'})
-p.setDefaultTimeout(8500)
-const wait=ms=>p.waitForTimeout(ms),shot=k=>p.screenshot({path:'captures/'+id+'-'+k+'.jpg',quality:91})
-const act=async el=>mobile?el.tap():el.click()
-const loc=s=>p.locator(s)
-try{
-for(let i=0;i<30;i++){
-await p.goto('https://karthikuppari.vercel.app/',{waitUntil:'domcontentloaded',timeout:30000})
-if(await loc('.story-link').count())break
-await wait(3500)
+const mobile=width===390,id=width+(quiet?'-quiet':'')
+const p=await b.newPage({viewport:{width,height:mobile?844:900},isMobile:mobile,hasTouch:mobile,reducedMotion:quiet?'reduce':'no-preference'})
+p.setDefaultTimeout(4000)
+const wait=ms=>p.waitForTimeout(ms),shot=k=>p.screenshot({path:'captures/'+id+'-'+k+'.jpg',quality:82})
+p.on('pageerror',e=>console.log('ERROR',e.message))
+await p.goto('http://localhost:4495/')
+await wait(4600)
+await shot('hero')
+const loc=s=>p.locator(s).first()
+const scroll=async(s,y=140)=>{await loc(s).evaluate((n,y)=>scrollBy(0,n.getBoundingClientRect().top-y),y);await wait(1300)}
+const band=loc('.history-band > div')
+const read=()=>band.evaluate(n=>getComputedStyle(n).transform)
+if(!mobile&&!quiet){
+ await scroll('.history-band',710)
+ const start=await read()
+ await p.mouse.wheel(0,550);await wait(1700);const mid=await read()
+ await p.mouse.wheel(0,600);await wait(1700);const end=await read()
+ await p.mouse.wheel(0,-570);await wait(1700)
+ console.log('WHEEL',start,mid,end,await read())
 }
-p.on('pageerror',e=>{console.log(id,e.message);process.exitCode=1})
-await wait(4100);await shot('hero')
-await act(loc('.story-link'));await wait(2600);await shot('story')
-const fig=loc('.city-print')
-const box=await fig.boundingBox()
-console.log(id,box,await p.evaluate(()=>[document.body.scrollWidth,document.querySelector('.quick').offsetHeight,scrollY]))
-assert(box.y>=0&&box.y<400)
-assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
-const light=p.getByRole('button',{name:'Streetlight'})
-await act(light);await wait(500)
-assert.equal(await light.getAttribute('aria-pressed'),'false')
-assert.equal(await loc('.light-beam').evaluate(e=>getComputedStyle(e).opacity),'0')
-await shot('off')
-await act(light);await wait(500)
-assert.equal(await loc('.light-beam').evaluate(e=>getComputedStyle(e).opacity),'1')
-await loc('.personal').screenshot({path:'captures/'+id+'-full.jpg',quality:94})
-await act(loc('.mast .markword'));await wait(1800)
-assert(await p.evaluate(()=>scrollY<5))
-console.log(id,'pass')
-}catch(e){console.log(id,e.stack.slice(0,700));await shot('failure');process.exitCode=1}
-finally{await p.close()}
+for(const s of ['.fx','.work-story','.systems','.architecture','.history','.skills','.terminal']){
+ await scroll(s); await shot(s.slice(1))
 }
-;(async()=>{const b=await chromium.launch({channel:'chrome'});try{await Promise.all([360,390,1024,1280].map(w=>scan(b,w)).concat(scan(b,390,true)))}finally{await b.close()}})()
+if(!mobile){
+ await scroll('.skills')
+ await loc('.skill-line').hover();await wait(600)
+ await shot('hover')
+ console.log(id,'preview',await loc('.peek').getAttribute('data-shown'),'band',await read())
+}
+await p.mouse.move(1,1)
+await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')})
+const report=await p.evaluate(async()=>{
+const sizes={},tiny=[]
+for(const e of document.querySelectorAll('body *')){
+ const r=e.getBoundingClientRect()
+ if(!r.width||!r.height||getComputedStyle(e).visibility==='hidden')continue
+ if(e.matches('a,button,summary')&&(r.width<43.9||r.height<43.9))tiny.push([e.className,e.innerText.slice(0,24),Math.round(r.width),Math.round(r.height)])
+ if([...e.childNodes].some(t=>t.nodeType===3&&t.textContent.trim())){
+ const size=getComputedStyle(e).fontSize
+ const key=(e.closest('[class]')?.className||'')+' '+e.tagName+' '+e.innerText.slice(0,12)
+ ;(sizes[size]??=new Set()).add(key)
+ }}
+const ax=await axe.run({runOnly:['color-contrast']})
+return [document.documentElement.scrollWidth,tiny,Object.fromEntries(Object.entries(sizes).map(([k,v])=>[k,[...v].slice(0,15)])),ax.violations.flatMap(v=>v.nodes.map(n=>n.target))]})
+fs.writeFileSync('captures/'+id+'.json',JSON.stringify(report))
+console.log(id,report[0],report[1].length,Object.keys(report[2]).length,report[3].length)
+await p.keyboard.press('Control+k');await wait(650)
+if(!mobile)await loc('.entry').hover()
+await wait(550);await shot('index')
+await b.close().catch(()=>{})
+}
+Promise.all([1440,390,1440].map(async(w,i)=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});try{await scan(b,w,i===2)}finally{await b.close()}})).catch(e=>{console.error(e);process.exitCode=1})
