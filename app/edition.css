@@ -4070,67 +4070,7 @@ html {
   }
 }
 
-/* ---------------------------------------------------------------------------
-   SpotlightCard (app/Spotlight.jsx). The hairline gains ink density toward
-   the cursor rather than glowing: a glow is a dark-surface idiom and reads as
-   haze on paper, so this is pressure on a nib instead.
 
-   One ring, not two. An earlier version put a grey border on the element and
-   a cobalt ring just outside it, which read as a doubled 2px line wherever it
-   lit. Here a single masked ring carries both states and --lit interpolates
-   its colour between --line at rest and --signal under the cursor. --lit is
-   registered with @property so it animates as a number; without that it would
-   be an unanimatable custom property and the colour would snap.
-
-   Only --mx/--my and --lit change on pointer move, and a custom-property
-   write costs no layout. The card's fill never changes, so text contrast is
-   untouched.
---------------------------------------------------------------------------- */
-@property --lit {
-  syntax: "<number>";
-  initial-value: 0;
-  inherits: false;
-}
-.spotlight {
-  position: relative;
-  --mx: 50%;
-  --my: 50%;
-  --lit: 0;
-}
-.spotlight::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px solid transparent;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(
-      11rem circle at var(--mx) var(--my),
-      color-mix(in srgb, var(--signal) calc(var(--lit) * 100%), var(--line)),
-      var(--line) 42%
-    )
-    border-box;
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  transition: --lit 0.3s var(--ease-enter);
-}
-.spotlight[data-lit] {
-  --lit: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .spotlight {
-    --lit: 0;
-  }
-  .spotlight::after {
-    transition: none;
-  }
-}
 
 /* ---------------------------------------------------------------------------
    Technical pills on each story. Every project already carried a `stack`
@@ -4201,4 +4141,14 @@ html {
   margin-inline-start: 6px;
   vertical-align: 1px;
   white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   The margin rule's tick masks the tick-marks behind it with its right
+   border, but that border was pure white against a #fdfcf8 ground. Measured
+   at 4x on the live page: 40px of cobalt, then 16px of #ffffff, then cream -
+   a 4px seam of the wrong white. The mask should be the ground it sits on.
+--------------------------------------------------------------------------- */
+.ruler i {
+  border-right-color: var(--base);
 }

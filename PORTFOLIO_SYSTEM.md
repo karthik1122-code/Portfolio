@@ -120,17 +120,24 @@ To make a control magnetic, add its selector to the `magnets` query. Do not
 attach a `pointermove` listener per element — that reads layout inside the
 handler, which is what the batched pass exists to avoid.
 
-### `SpotlightProjectCard` — **to build**
+### Cards — there are none, and that is the design
 
-A glow spotlight is a dark-surface idiom and reads as haze on paper. The
-equivalent here is **ink density**: the card's hairline darkens and turns
-toward `--signal` nearest the cursor, like pressure on a nib, and returns to
-`--line` as the cursor leaves.
+The brief this system was written against called for a `SpotlightProjectCard`
+with a cursor-tracking border. One was built and wired onto the project
+plates, then removed: screenshotting a plate with the class applied and again
+with it removed gives identical pixels. The ring was painted and invisible.
 
-Mechanics: the existing ticker writes `--mx`/`--my` on the hovered card; the
-border is painted by a `radial-gradient` at those coordinates behind a
-`border-box` mask. No per-card listener, no layout read in a handler, nothing
-animated but a custom property.
+This site has no bordered card anywhere. Projects and labs alike are
+full-bleed plates with their own mats, separated by hairline rules and
+vertical space. A spotlight border is a dark-surface, bordered-card idiom and
+there is nothing here for it to light. The blue frame that first looked like
+an over-bright spotlight turned out to be part of the artwork.
+
+If a bordered surface is ever added, the treatment for it on paper is ink
+density rather than glow - a single masked ring whose colour interpolates
+from `--line` to `--signal` toward the cursor, driven by a `@property`
+registered number so it animates. That version worked; it is in the history
+at the Pass 1 commit rather than carried here as dead code.
 
 ### `ScrollProgress` — **to build**, replacing `SmoothScrollWrapper`
 
