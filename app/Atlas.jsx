@@ -83,6 +83,9 @@ export function Navigation({ index, go, openMenu }) {
               }
               onClick={() => navigate(i)}
             >
+              <em className="navnum" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}.
+              </em>
               <span>
                 {Array.from(label, (char, j) => (
                   <i

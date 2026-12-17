@@ -352,11 +352,14 @@ export default function Home() {
           <div className="engineer">
             <div>
               <div className="role"><Dial /> Software engineer · AI &amp; systems</div>
-              <h1 aria-label="Karthik Uppari">
-                <span><b>Karthik</b></span>{" "}
-                <span><b>Uppari<em>.</em></b></span>
+              <h1 aria-label="I build AI products and test them until the numbers hold up.">
+                <span><b>I build AI products</b></span>{" "}
+                <span><b>and test them until</b></span>{" "}
+                <span><b>the <em>numbers hold up.</em></b></span>
               </h1>
-              <div className="pitch"><p>I build AI products and test them until the numbers hold up.</p></div>
+              <div className="pitch">
+                <p>Karthik Uppari — Hyderabad, India</p>
+              </div>
               <div className="quick">
                 <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
                 <a href="https://github.com/karthik1122-code">GitHub ↗</a>
