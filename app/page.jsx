@@ -496,6 +496,30 @@ export default function Home() {
                 Résumé ↗
               </a>
             </div>
+            {/* The glass folder. adikrz keeps a ticker of cards beside his
+                copy; this is the same idea carrying work rather than taste -
+                four projects by name and field. The numbers are already in
+                the band below, so putting them here as well would read as a
+                duplication rather than a second thought. It is
+                decorative in the accessibility sense: every project here is
+                named again, with its full case study, a screen below. */}
+            <div className="hx-folder" aria-hidden="true">
+              {[
+                ["01", "DocuMind", "Retrieval and evaluation"],
+                ["02", "AgentGate", "Agent policy and audit"],
+                ["03", "kvstore", "Crash-safe storage engine"],
+                ["04", "nanoscope", "Interpretability"],
+              ].map(([name, figure, caption], i) => (
+                <article
+                  key={name}
+                  style={/** @type {React.CSSProperties} */ ({ "--i": i })}
+                >
+                  <span className="hx-folder-name">{name}</span>
+                  <strong>{figure}</strong>
+                  <span className="hx-folder-cap">{caption}</span>
+                </article>
+              ))}
+            </div>
             <dl className="hx-figures" aria-label="Measured results">
               {[
                 ["85.7%", "recall@3 · DocuMind", 2],
