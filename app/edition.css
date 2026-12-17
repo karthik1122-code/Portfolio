@@ -4231,3 +4231,43 @@ html {
     grid-column: 1/-1;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   One gesture on the first screen.
+
+   The hero put six blocks in one 900px viewport: the eyebrow at 134, the name
+   from 188 to 559, the pitch, four actions, a 553px carousel filling the right
+   column, and a three-figure row ending at 850 of 900. Nothing led, because
+   everything arrived at once.
+
+   The type scale was never the problem - the name is 168px against a 12px
+   eyebrow, a 14:1 range - so it is untouched. What changes is density: the
+   name takes the first screen alone, and the work stack and the figures take
+   the second. Both are still above the project stories, and the scroll cue in
+   the actions row still points at them.
+--------------------------------------------------------------------------- */
+@media (min-width: 861px) {
+  .world .engineer {
+    align-items: start;
+    row-gap: clamp(60px, 9vh, 130px);
+  }
+  .world .engineer > div:first-child {
+    grid-column: 1 / -1;
+    min-height: calc(100svh - 190px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  /* An earlier rule pins both the copy and the aside to grid-row 1, which is
+     what put them on the same screen; the row has to be overridden too, not
+     just the column. */
+  .world .engineer aside {
+    grid-row: 2;
+    grid-column: 1 / 2;
+  }
+  .world .engineer .evidence {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    align-self: center;
+  }
+}
