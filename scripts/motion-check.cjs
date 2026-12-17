@@ -5,19 +5,23 @@ const mobile=width===390,id=width+(quiet?'-quiet':'')
 const p=await b.newPage({viewport:{width,height:mobile?844:900},isMobile:mobile,hasTouch:mobile,reducedMotion:quiet?'reduce':'no-preference'})
 p.setDefaultTimeout(4000)
 const wait=ms=>p.waitForTimeout(ms),shot=k=>p.screenshot({path:'captures/'+id+'-'+k+'.jpg',quality:82})
-p.on('pageerror',e=>console.log('ERROR',e.message))
-await p.goto('http://localhost:4495/')
+const errors=[];p.on('pageerror',e=>errors.push(e.message))
+const r=await p.goto('https://karthikuppari.vercel.app/',{waitUntil:'domcontentloaded'})
+if(!r.ok()||!p.url().startsWith('https://karthikuppari.vercel.app/'))throw Error(p.url())
+console.log('LIVE',p.url(),id,r.status())
 await p.evaluate(()=>{
 window.trace=[]
 const measure=()=>{
  const el=document.querySelector('.hx-claim em')
- if(el)window.trace.push(getComputedStyle(el).transform)
+ if(el)window.trace.push([getComputedStyle(el).transform,getComputedStyle(el.closest('b')).transform,getComputedStyle(document.querySelector('.opening-panels i')).transform])
  if(window.trace.length<360)requestAnimationFrame(measure)
 }
 measure()
 })
-await wait(4700)
-console.log('JITTER',id,await p.evaluate(()=>new Set(window.trace).size))
+await wait(5500)
+const frames=await p.evaluate(()=>[0,1,2].map(i=>new Set(window.trace.map(t=>t[i])).size))
+console.log('JITTER LIFT CURTAIN',id,frames)
+if(frames.some(v=>quiet?v>1:v<2))throw Error('opening motion '+frames)
 await shot('hero')
 const loc=s=>p.locator(s).first()
 const scroll=async(s,y=140)=>{await loc(s).evaluate((n,y)=>scrollBy(0,n.getBoundingClientRect().top-y),y);await wait(1300)}
@@ -26,7 +30,17 @@ const read=()=>band.evaluate(n=>getComputedStyle(n).transform)
 const folder=loc('.hx-folder')
 const pos=()=>folder.evaluate(n=>n.getBoundingClientRect().top)
 const y=await pos();await wait(650)
-console.log('FLOAT',id,y,await pos())
+const y2=await pos()
+console.log('FLOAT',id,y,y2)
+if(quiet?y!==y2:y===y2)throw Error('folder motion')
+if(!mobile&&!quiet){
+ const insert=loc('.hx-folder figure')
+ const angle=()=>insert.evaluate(n=>getComputedStyle(n).transform)
+ const initial=await angle()
+ await folder.hover();await wait(700)
+ if(initial===await angle())throw Error('folder hover')
+ await shot('fan');await p.mouse.move(2,2)
+}
 if(!quiet){
  await scroll('.history-band',300)
  const before=await read()
@@ -45,6 +59,16 @@ if(!mobile&&!quiet){
 }
 for(const s of ['.fx','.work-story','.systems','.architecture','.history','.skills','.terminal']){
  await scroll(s); await shot(s.slice(1))
+ if(s==='.fx'){
+   const art=loc('.fx-art img')
+   const src=await art.getAttribute('src')
+   for(const action of ['Next','Previous']){
+     const button=loc('button[aria-label="'+action+' project"]')
+     if(mobile)await button.tap();else await button.click()
+     await wait(550)
+     if(!await art.evaluate(n=>n.naturalWidth>0)||((src===await art.getAttribute('src'))!==(action==='Previous')))throw Error('featured '+action)
+   }
+ }
 }
 if(!mobile){
  await scroll('.skills')
@@ -90,6 +114,7 @@ if(!mobile&&!quiet){
  await shot('filtered')
  if(await loc('.directory .peek').getAttribute('data-shown')!=='true')throw Error('filtered preview')
 }
+if(errors.length)throw Error(errors.join(' '))
 if(report[0]!==width||report[1].length||report[3].length)throw Error('responsive checks failed')
 }
-Promise.all([1440,390,1440].map(async(w,i)=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});try{await scan(b,w,i===2)}finally{await b.close()}})).catch(e=>{console.error(e);process.exitCode=1})
+Promise.all([1440,390,1440,390].map(async(w,i)=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});try{await scan(b,w,i>=2)}finally{await b.close()}})).catch(e=>{console.error(e);process.exitCode=1})
