@@ -605,7 +605,16 @@ function researchMotion(root) {
   }
   function follow() {
     const center = innerHeight * .52;
+    // Mobile transfers one image slot between rows. Use stable text heights
+    // to avoid feedback from the animated row changing its own midpoint.
+    const phone = innerWidth < 760;
+    let slot = rows[0].getBoundingClientRect().top + list.clientWidth / 3;
     const distances = rows.map(row => {
+      if (phone) {
+        const distance = Math.abs(slot - center);
+        slot += row.querySelector(".work-caption").offsetHeight + 52;
+        return distance;
+      }
       const rect = row.getBoundingClientRect();
       return Math.abs(rect.top + rect.height / 2 - center);
     });
