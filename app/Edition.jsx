@@ -110,80 +110,70 @@ const stories = {
 
 };
 
+const labs = [
+  { slug: "tinygpt", name: "TinyGPT", kind: "Transformer / Inference" },
+  { slug: "evalkit", name: "evalkit", kind: "Evaluation / Retrieval" },
+];
+
+function Caption({ name }) {
+  return <span className="work-caption"><span className="work-name">{name}</span><i aria-hidden="true">↗</i></span>;
+}
+
 export function Gallery({ open }) {
   return (
-    <div className="folio stories">
-      {order.map((id, i) => {
+    <div className="folio work-edition">
+      {order.map(id => {
         const project = projects[id];
         const story = stories[project.slug];
         return (
-          <article className="work-story" key={project.slug} data-slug={project.slug} aria-labelledby={project.slug + "-title"}>
-            <div className="story-copy">
-              <div className="story-kicker" data-reveal="scramble">0{i + 1} / 0{order.length}　{details[id].kind}</div>
-              <h3 id={project.slug + "-title"}><span>{project.name}</span></h3>
-              <p className="story-question">{story.question}</p>
-              <p className="story-text">{story.text}</p>
-              <p className="story-result">
-                <em>{project.result}</em>
-              </p>
-              <ul className="story-stack" aria-label={`${project.name} is built with`}>
-                {project.stack.split(",").map((part) => (
-                  <li key={part}>{part.trim()}</li>
-                ))}
-              </ul>
-              <div className="story-actions">
-                <button onClick={() => open(id)} aria-haspopup="dialog">Case study →</button>
-                <a className="story-demo" href={project.live}>Live demo ↗</a>
-                <a href={project.repo}>Code ↗</a>
-              </div>
+          <article className="work-entry" key={project.slug} aria-label={project.name}>
+            <button className="project-window" data-slug={project.slug} aria-label={`Open ${project.name} case study`} aria-haspopup="dialog" onClick={() => open(id)}>
+              <Plate id={id} />
+              <Caption name={project.name} />
+            </button>
+            <div className="work-meta">
+              <span>{details[id].kind}</span>
+              <a href={project.live}>Demo ↗</a><a href={project.repo}>Code ↗</a>
             </div>
-            <div className="story-visual">
-              <button className="project-window" data-slug={project.slug} aria-label={`Open ${project.name} case study`} aria-haspopup="dialog" onClick={() => open(id)}>
-                <Plate id={id} />
-              </button>
-              <ol className="story-path" aria-label="System flow">
-                {story.path.map(node => <li key={node}>{node}</li>)}
-              </ol>
-            </div>
+            <details className="work-notes">
+              <summary>{project.result}</summary>
+              <strong>{story.question}</strong>
+              <p>{story.text}</p>
+              <p>{story.path.join(" → ")}</p>
+              <small>{project.stack}</small>
+            </details>
           </article>
         );
       })}
-      <div className="more">
-        <small>( Interactive labs )</small>
-        <a href="/labs/tinygpt/">
-          <div className="cover lab-still"><img alt="" src="/art/tinygpt.webp" srcSet="/art/tinygpt-480.webp 480w, /art/tinygpt-800.webp 800w, /art/tinygpt.webp 1200w" sizes="(max-width: 960px) 100vw, 960px" width="1200" height="800" loading="lazy" /></div>
-          <span>TinyGPT</span>
-          <i className="lab-arrow" aria-hidden="true">↗</i>
-        </a>
-        <a href="/labs/evalkit/">
-          <div className="cover lab-still"><img alt="" src="/art/evalkit.webp" srcSet="/art/evalkit-480.webp 480w, /art/evalkit-800.webp 800w, /art/evalkit.webp 1200w" sizes="(max-width: 960px) 100vw, 960px" width="1200" height="800" loading="lazy" /></div>
-          <span>evalkit</span>
-          <i className="lab-arrow" aria-hidden="true">↗</i>
-        </a>
-      </div>
-      <div className="systems">
-        <small>( Systems &amp; research )</small>
-        {systems.map((s) => (
-          <article key={s.id}>
-            <a className="system-film" href={s.live || s.repo} aria-label={`Explore ${s.name}`}>
-              <Plate lab={s.id} />
-            </a>
-            <h3>
-              {s.name} <em>{s.kind}</em>
-            </h3>
-            <p className="systems-lede">{s.lede}</p>
-            <ul className="story-stack" aria-label={`${s.name} is built with`}>
-              {s.stack.map((part) => (
-                <li key={part}>{part}</li>
-              ))}
-            </ul>
-            <p className="systems-result">{s.result}</p>
-            <p className="systems-proof">{s.proof}</p>
-            {s.live && <a href={s.live}>Explore features ↗</a>}
+      {labs.map(({ slug, name, kind }) => (
+        <article className="work-entry" key={slug} aria-label={name}>
+          <a href={`/labs/${slug}/`}>
+            <div className="cover lab-still">
+              <img alt="" src={`/art/${slug}.webp`} srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`} sizes="(max-width: 759px) 100vw, 50vw" width="1200" height="800" loading="lazy" />
+            </div>
+            <Caption name={name} />
+          </a>
+          <div className="work-meta"><span>{kind}</span><a href={`/labs/${slug}/`}>Open lab ↗</a></div>
+        </article>
+      ))}
+      {systems.map(s => (
+        <article className="work-entry" key={s.id} aria-label={s.name}>
+          <a href={s.live || s.repo}>
+            <Plate lab={s.id} />
+            <Caption name={s.name} />
+          </a>
+          <div className="work-meta">
+            <span>{s.kind}</span>
+            {s.live && <a href={s.live}>Demo ↗</a>}
             <a href={s.repo}>Code ↗</a>
-          </article>
-        ))}
-      </div>
+          </div>
+          <details className="work-notes">
+            <summary>Engineering notes</summary>
+            <p>{s.lede}</p><p>{s.result}</p><p>{s.proof}</p>
+            <small>{s.stack.join(" / ")}</small>
+          </details>
+        </article>
+      ))}
     </div>
   );
 }

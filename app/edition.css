@@ -5738,41 +5738,94 @@ html {
   filter: brightness(2.15) contrast(1.18);
 }
 
-.world .more .lab-still { overflow: hidden; }
-.world :is(.work-story, .more) .project-letter { display: inline-block; }
-@media (prefers-reduced-motion: no-preference) {
-  .world :is(.work-story, .more > a):is(:hover, :focus-within) .project-letter {
-    animation: letter-jitter .3s var(--ease-enter) calc(var(--letter) * 26ms) both;
+/* Alternating large and small prints share a baseline in each pair. */
+.world .artifacts .folio.work-edition {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(60px, 8vw, 144px) 0;
+  width: 100%;
+  margin: 0;
+  padding: clamp(36px, 5vw, 80px) 0;
+  align-items: start;
+  justify-items: stretch;
+}
+.work-entry { min-width: 0; width: 100%; }
+@media (min-width: 760px) {
+  .world .artifacts .folio.work-edition { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .work-entry:is(:nth-child(4n+1),:nth-child(4n)) {
+    width: 75%;
+    margin-top: 16.6667%;
   }
-  .world .more > a .lab-still img { transition: scale .6s var(--ease-enter); }
-  .world .more > a:is(:hover, :focus-visible) .lab-still img { scale: 1.045; }
+  .work-entry:nth-child(4n) { justify-self: end; }
 }
-@keyframes letter-jitter {
-  0% { translate: 0 0; }
-  22% { translate: -1px -.13em; color: var(--accent, #2536f6); }
-  42% { translate: 2px .04em; }
-  68% { translate: -1px -.04em; color: #2536f6; }
-  100% { translate: 0 0; }
-}
-
-.world .folio .more > a {
+.world .work-entry > :is(a,button) {
+  display: block;
   position: relative;
-  padding-bottom: 14px;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  text-decoration: none;
+}
+.world .chapter .work-entry .cover {
+  display: grid;
+  position: relative;
+  aspect-ratio: 3/2;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+.world .work-entry .lab-still img { width: 100%; height: 100%; object-fit: contain; }
+.world .work-entry img[src="/art/evalkit.webp"] { filter: brightness(2.15) contrast(1.18); }
+.work-caption {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .45em 0;
+  font: 400 clamp(36px, 3.45vw, 72px)/1 var(--serif);
+  letter-spacing: -.045em;
   border-bottom: 1px solid var(--line);
 }
-.world .more > a::after {
+.work-caption i { font: 400 .58em/1 system-ui; color: #2536f6; padding-right: .1em; }
+.work-caption::after {
   content: "";
   position: absolute;
   inset: auto 0 -1px;
-  height: 2px;
+  height: 1px;
   background: #2536f6;
   transform: scaleX(var(--sweep, 1));
   transform-origin: left;
 }
-.world .more .lab-arrow {
-  position: absolute;
-  right: 0;
-  bottom: 14px;
-  font: 400 var(--type-figure)/1 system-ui, sans-serif;
-  color: #2536f6;
+.work-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  font: 450 clamp(10px,.85vw,14px)/1.5 var(--mono);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.work-meta span { margin-right: auto; padding-block: 14px; }
+.work-meta a { padding-block: 14px; text-decoration: none; color: var(--ink,#10100f); }
+.work-notes { font: 400 16px/1.5 "Archivo Variable", sans-serif; }
+.work-notes summary { cursor: pointer; color: #2536f6; font-size: 14px; padding-bottom: 10px; }
+.work-notes p { margin: 10px 0; max-width: 55ch; }
+.work-name .project-letter { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .work-entry > :is(a,button):is(:hover,:focus-visible) .project-letter {
+    animation: letter-jitter .3s var(--ease-enter) calc(var(--letter) * 26ms);
+  }
+  .work-entry .lab-still img { transition: scale .6s var(--ease-enter); }
+  .work-entry a:is(:hover,:focus-visible) .lab-still img { scale: 1.045; }
+}
+@keyframes letter-jitter {
+  0%,100% { translate: 0 0; }
+  22% { translate: -1px -.13em; color: #2536f6; }
+  42% { translate: 2px .04em; }
+  68% { translate: -1px -.04em; color: #2536f6; }
 }

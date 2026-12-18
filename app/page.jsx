@@ -66,20 +66,7 @@ function Playground({ close }) {
   );
 }
 
-const featured = [
-  { id: 1, result: "200 deliveries → 1 record", note: "I used a Postgres transaction to deduplicate 200 concurrent copies of one payment webhook in a sandbox test." },
-  { id: 2, result: "85.7% recall@3", note: "BM25 and LSA ranked the right passage in the top three for 30 of 35 questions I wrote." },
-  { id: 3, result: "0 of 44 attacks executed", note: "My policy engine blocked 37 scripted attacks and held seven for review in a simulation I designed." },
-];
-
 export default function Home() {
-  const [slide, setSlide] = useState(0);
-  const touchStart = useRef(null);
-  const feature = featured[slide];
-  const project = projects[feature.id];
-  function step(delta) {
-    setSlide(i => (i + delta + featured.length) % featured.length);
-  }
   const world = useRef(null),
     go = useRef(null);
   const [index, setIndex] = useState(0),
@@ -337,11 +324,6 @@ export default function Home() {
       )
         return;
       const directions = { ArrowRight: 1, ArrowLeft: -1 };
-      if (directions[e.key] && e.target.closest?.(".engineer aside")) {
-        e.preventDefault();
-        step(directions[e.key]);
-        return;
-      }
       if (directions[e.key])
         go.current?.(
           Math.max(0, Math.min(sections.length - 1, index + directions[e.key])),
@@ -542,58 +524,6 @@ export default function Home() {
                 </svg>
                 Project index
               </button>
-            </div>
-            <div className="fx" data-lean aria-label="Featured project">
-              <button
-                className="fx-art"
-                data-wipe
-                onTouchStart={e => {
-                  touchStart.current = e.touches.length === 1 ? e.touches[0] : null;
-                }}
-                onTouchCancel={() => { touchStart.current = null; }}
-                onTouchEnd={e => {
-                  const start = touchStart.current;
-                  touchStart.current = null;
-                  if (!start) return;
-                  const end = e.changedTouches[0];
-                  const dx = end.clientX - start.clientX;
-                  if (Math.abs(dx) > Math.max(48, 2 * Math.abs(end.clientY - start.clientY))) {
-                    step(dx < 0 ? 1 : -1);
-                  }
-                }}
-                aria-label={`Open ${project.name} case study`}
-                aria-haspopup="dialog"
-                onClick={() => open(feature.id)}
-              >
-                <Plate key={project.slug} id={feature.id} />
-              </button>
-              <div className="fx-copy">
-                <div className="fx-tags">
-                  <span className="fx-brand">{project.name}</span>
-                  {project.stack.split(",").map(tag => (
-                    <span key={tag}>{tag.trim()}</span>
-                  ))}
-                </div>
-                <div className="fx-pages">
-                  {featured.map(item => (
-                    <div key={item.id} aria-hidden={feature.id !== item.id}>
-                      <h3 data-lines>{item.note}</h3>
-                      <p><em>{item.result}</em></p>
-                    </div>
-                  ))}
-                </div>
-                <div className="fx-actions">
-                  <button className="hx-solid" onClick={() => open(feature.id)}>
-                    Read the case study →
-                  </button>
-                  <a className="hx-outline" href={project.live}>Live demo ↗</a>
-                </div>
-                <div className="fx-controls">
-                  <span aria-live="polite">0{slide + 1} / 03　{project.name}</span>
-                  <button aria-label="Previous project" onClick={() => step(-1)}>←</button>
-                  <button aria-label="Next project" onClick={() => step(1)}>→</button>
-                </div>
-              </div>
             </div>
             <Gallery open={open} />
           </div>
