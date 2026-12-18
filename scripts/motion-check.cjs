@@ -20,13 +20,17 @@ async function test(b,width){
  stats.push(pos)
  if(pos[2][0]-pos[0][0]<10||Math.abs(pos[0][0]-pos[3][0])>4)throw Error('motion '+JSON.stringify(pos))
  if(width===390&&pos[1][1]===0)throw Error('touch playback '+JSON.stringify(pos))
- for(const i of [1,2,5,6,4]){
+ for(let i=0;i<8;i++){
  const entry=entries.nth(i)
  await entry.evaluate(n=>n.scrollIntoView({block:'center'}))
- await wait(1550);await shot('card'+i)
- if(width===1440 && i<4){
- await entry.locator('button').hover();await wait(1250);await shot('hover'+i)
- stats.push(await entry.locator('video').evaluate(v=>v.currentTime));await p.mouse.move(0,0)}
+ await wait(1650)
+ const frame=entry.locator('.cover')
+ await frame.screenshot({path:'captures/'+width+'print'+i+'.jpg',quality:92})
+ if(width===1440){await frame.hover();await wait(1100)}
+ const result=await frame.evaluate(n=>[n.dataset.film,n.querySelector('video').currentTime,n.querySelector('img').naturalWidth,n.querySelector('.print-art')?.getBoundingClientRect().width])
+ stats.push(result)
+ await shot('hover'+i)
+ await p.mouse.move(0,0)
  }
  stats.push(await p.evaluate(()=>[document.body.scrollWidth,...Array.from(document.querySelectorAll('.work-entry')).map(n=>[n.offsetWidth,n.querySelector('img').naturalWidth])]))
  fs.writeFileSync('captures/'+width+'.json',JSON.stringify(stats))
