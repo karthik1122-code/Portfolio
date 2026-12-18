@@ -5742,7 +5742,7 @@ html {
 .world .artifacts .folio.work-edition {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(60px, 8vw, 144px) 0;
+  gap: clamp(44px, 6vw, 108px) 0;
   width: 100%;
   margin: 0;
   padding: clamp(36px, 5vw, 80px) 0;
@@ -5836,21 +5836,55 @@ html {
 .world .chapter .work-entry .cover.exhibit {
   background: #2536f6;
   isolation: isolate;
+  container-type: inline-size;
 }
+.exhibit[data-film="play"] .device { display: contents; }
 .work-entry .print-art {
   position: absolute;
   inset: -5%;
-  width: 110%;
-  height: 110%;
-  max-width: none;
+  background-image: url("/previews/studio-surfaces.webp");
+  background-size: 202% 202%;
+  background-position: var(--surface);
   pointer-events: none;
 }
+.research-row .print-art { background-image: url("/previews/lab-surfaces.webp"); }
 .work-entry .print-travel { position: relative; }
+.work-entry .device {
+  box-sizing: content-box;
+  position: relative;
+  width: var(--screen, 73%);
+  padding: var(--rim, 1.65cqw);
+  background: #101113;
+  border-radius: 3.1cqw;
+  border: .26cqw solid var(--metal, #acafb4);
+  rotate: var(--angle, 0deg);
+  translate: var(--shift, 0) 0;
+  box-shadow: inset 0 .18cqw .2cqw #ffffff52, 0 .42cqw 0 #272828,
+    .35cqw .95cqw 1.15cqw #07091466, 1.25cqw 2.7cqw 4cqw #08080b59;
+}
+.work-entry .device::before {
+  content: "";
+  position: absolute;
+  top: .55cqw;
+  left: 50%;
+  width: .55cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #172141;
+  box-shadow: inset .08cqw .09cqw .14cqw #7795c1;
+}
+.work-entry .device::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(118deg, #ffffff20, #fff1 28%, transparent 28.2%);
+  pointer-events: none;
+}
 .world .chapter .work-entry .exhibit .scene {
-  width: var(--screen, 78%);
+  width: 100%;
   border: 0;
-  border-radius: var(--corner, 0);
-  box-shadow: 0 0 0 1px #10100f30;
+  border-radius: 1.35cqw;
   background: #fdfcf8;
 }
 .world .chapter .work-entry .exhibit .scene img {
@@ -5858,30 +5892,53 @@ html {
   transform-origin: var(--focus, center);
 }
 .work-entry [data-film="documind"] {
-  --screen: 73%; --crop: 1.84; --focus: 0% 4%;
+  --surface: .5% .5%; --angle: -5deg; --shift: 4%; --crop: 1.95; --focus: 0% 5%;
 }
 .work-entry [data-film="agentgate"] {
-  --screen: 85%; --crop: 1.48; --focus: 87% 42%;
+  --surface: 99.5% .5%; --angle: 3deg; --screen: 78%; --rim: 2cqw;
+  --metal: #606875; --crop: 1.52; --focus: 87% 42%;
 }
 .work-entry [data-film="recoverflow"] {
-  --screen: 76%; --crop: 1.52; --focus: 0% 64%; --corner: 3% / 5%;
+  --surface: .5% 99.5%; --angle: -3deg; --screen: 75%; --crop: 1.52; --focus: 0% 64%;
 }
 .work-entry [data-film="cognispace"] {
-  --screen: 80%; --crop: 1.35; --focus: 84% 28%;
+  --surface: 99.5% 99.5%; --angle: 6deg; --shift: -3%; --crop: 1.35; --focus: 84% 28%;
 }
-.work-entry [data-film="tinygpt"] {
-  --screen: 72%; --crop: 1.13; --focus: 25% 73%;
-}
-.work-entry [data-film="evalkit"] { --screen: 79%; --crop: 1.07; --focus: 40% 80%; }
+.work-entry [data-film="tinygpt"] { --surface: .5% .5%; --angle: -4deg; }
+.work-entry [data-film="evalkit"] { --surface: 99.5% .5%; --angle: 4deg; }
 .work-entry [data-film="kvstore"] {
-  --screen: 70%; --crop: 1.5; --focus: 0% 100%;
+  --surface: .5% 99.5%; --shift: 6%; --metal: #545861; --crop: 1.5; --focus: 0% 100%;
 }
-.work-entry [data-film="nanoscope"] {
-  --screen: 74%; --crop: 1.28; --focus: 72% 60%; --corner: 2% / 3%;
+.work-entry [data-film="nanoscope"] { --surface: 99.5% 99.5%; --angle: -4deg; }
+@media(max-width:759px) {
+  .work-entry .device { width: 77%; }
 }
-@media (max-width: 759px) {
-  .world .chapter .work-entry .exhibit .scene { width: 82%; }
+.work-edition > .work-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
+.work-edition > .work-entry > :is(.work-links,.work-notes) {
+  grid-area: 2 / 1;
+  align-self: start;
+}
+.work-edition > .work-entry > .work-links {
+  position: relative;
+  z-index: 1;
+  margin-left: auto;
+  width: fit-content;
+  display: flex;
+  gap: 14px;
+  font: 450 12px/1.4 var(--mono);
+}
+.work-links a { padding-block: 14px; color: inherit; text-decoration: none; }
+.work-links a:hover { color: #2536f6; }
+.work-edition > .work-entry > .work-notes summary {
+  width: fit-content;
+  max-width: calc(100% - 120px);
+  padding-block: 13px;
+}
+.work-edition > .work-entry > .work-notes small { display: block; color: var(--muted); }
+.work-edition > .work-entry > .work-notes strong { display: block; margin-top: .75em; }
 
 /* A separate, directional list for interactive experiments and systems. */
 .research-list { grid-column: 1/-1; min-width: 0; overflow-anchor: none; }

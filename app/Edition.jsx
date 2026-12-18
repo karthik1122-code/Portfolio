@@ -1,4 +1,3 @@
-import PrintArt from "./PrintArt";
 import gsap from "gsap";
 import { useRef, useEffect } from "react";
 import {
@@ -44,7 +43,7 @@ export function Plate({ id = undefined, lab = undefined }) {
         (row ? row.hasAttribute("data-current") : media(CONDITIONS.fine) ? hovering || focused : slug !== "play");
       if (play === active) return;
       active = play;
-      gsap.to(surface, {scale: play && media(CONDITIONS.fine) ? 1.055 : 1, duration: prefersReducedMotion() ? 0 : T.state,
+      gsap.to(slug === "play" ? surface : el.querySelector(".device"), {scale: play && media(CONDITIONS.fine) ? 1.055 : 1, duration: prefersReducedMotion() ? 0 : T.state,
         ease: play ? "enter" : "leave", overwrite: true});
       if (play) {
         // Touch previews load only while the frame is in view.
@@ -75,17 +74,19 @@ export function Plate({ id = undefined, lab = undefined }) {
       controller.abort();
       observer.disconnect();
       stop.forEach(off => off());
-      gsap.killTweensOf(surface);
+      gsap.killTweensOf([surface, el.querySelector(".device")]);
       video.pause();
     };
   }, [slug]);
   return (
     <div className="cover exhibit" data-film={slug} ref={frame} aria-hidden="true">
-      {slug !== "play" && <PrintArt slug={slug} />}
+      {slug !== "play" && <div className="print-art" />}
       <div className="print-travel">
-        <div className="scene">
-          <img src={`/previews/${slug}.webp`} alt="" loading="lazy" width="1200" height="750" />
-          <video muted loop playsInline preload="none" />
+        <div className="device">
+          <div className="scene">
+            <img src={`/previews/${slug}.webp`} alt="" loading="lazy" width="1200" height="750" />
+            <video muted loop playsInline preload="none" />
+          </div>
         </div>
       </div>
     </div>
@@ -117,8 +118,8 @@ const stories = {
 };
 
 const labs = [
-  { slug: "tinygpt", name: "TinyGPT", kind: "Transformer / Inference" },
-  { slug: "evalkit", name: "evalkit", kind: "Evaluation / Retrieval" },
+  { slug: "tinygpt", name: "TinyGPT", kind: "Text generation" },
+  { slug: "evalkit", name: "evalkit", kind: "Retrieval evaluation" },
 ];
 
 function Caption({ name }) {
@@ -137,12 +138,12 @@ export function Gallery({ open }) {
               <Plate id={id} />
               <Caption name={project.name} />
             </button>
-            <div className="work-meta">
-              <span>{details[id].kind}</span>
+            <div className="work-links">
               <a href={project.live}>Demo ↗</a><a href={project.repo}>Code ↗</a>
             </div>
             <details className="work-notes">
               <summary>{project.result}</summary>
+              <small>{details[id].kind}</small>
               <strong>{story.question}</strong>
               <p>{story.text}</p>
               <p>{story.path.join(" → ")}</p>
