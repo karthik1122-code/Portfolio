@@ -5884,7 +5884,7 @@ html {
 }
 
 /* A separate, directional list for interactive experiments and systems. */
-.research-list { grid-column: 1/-1; min-width: 0; }
+.research-list { grid-column: 1/-1; min-width: 0; overflow-anchor: none; }
 .world .artifacts .research-list h3 {
   font: 400 clamp(40px,5vw,84px)/1 var(--serif);
   letter-spacing: -.04em;
@@ -5933,7 +5933,7 @@ html {
 .research-row .work-meta a { pointer-events: auto; }
 .research-row .work-notes { position: relative; padding: 0 1vw 10px; }
 .research-row .work-notes:not([open]) { position: absolute; bottom: 0; left: 0; padding-bottom: 0; }
-.research-row .work-notes summary { font-size: 12px; padding-bottom: 5px; }
+.research-row .work-notes summary { font: 400 12px/1.25 "Archivo Variable", sans-serif; margin: 0; padding: 0 0 4px; }
 .research-row .work-notes p { max-width: 55ch; }
 .research-row::before {
   content: "";
@@ -5961,7 +5961,10 @@ html {
 .research-row[data-current]::before { transform: scaleY(1); }
 .research-row[data-current] .work-name { color: #2536f6; }
 @media(min-width:760px) {
-  .research-list { padding-bottom: 6vw; }
+  .research-list { padding-block: 1vw 6vw; }
+  .research-row:has(.work-notes) .work-caption { transform: translateY(-10px); }
+  .research-row .work-meta { left: 30%; width: 43%; justify-content: space-between; }
+  .research-row .work-meta span { margin-right: auto; }
   .research-list:not([data-ready]) .research-row > a { min-height: 18vw; }
 }
 @media(max-width:759px) {
@@ -5997,7 +6000,8 @@ html {
     top: auto; bottom: 0; left: 0; width: 100%;
     justify-content: center; transform: none;
   }
-  .research-row .work-notes:not([open]) { bottom: 35px; width: 100%; text-align: center; }
+  .research-row .work-notes:not([open]) { bottom: 29px; width: 100%; text-align: center; }
+  .research-row:has(.work-notes) .work-caption { transform: translateY(-9px); }
   .research-row .work-notes[open] { padding-bottom: 54px; }
   .research-row .work-notes summary { font-size: 12px; padding-bottom: 2px; }
   .research-row { overflow: clip; }

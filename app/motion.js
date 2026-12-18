@@ -612,7 +612,8 @@ function researchMotion(root) {
     const distances = rows.map(row => {
       if (phone) {
         const distance = Math.abs(slot - center);
-        slot += row.querySelector(".work-caption").offsetHeight + 52;
+        const notes = row.querySelector("details[open]");
+        slot += row.querySelector(".work-caption").offsetHeight + 52 + (notes?.offsetHeight || 0);
         return distance;
       }
       const rect = row.getBoundingClientRect();
