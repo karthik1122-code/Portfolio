@@ -7,9 +7,9 @@ const wait=t=>p.waitForTimeout(t),shot=l=>p.screenshot({path:'captures/'+id+'-'+
 const stats=[]
 try{
 await p.goto('https://'+name+'/',{waitUntil:'domcontentloaded',timeout:45000})
-await wait(6500);await shot('hero')
+await wait(6500);await shot('hero');stats.push(await p.evaluate(()=>[document.documentElement.scrollWidth,getComputedStyle(document.querySelector('.more')).paddingTop,getComputedStyle(document.querySelector('.more a:last-child img')).filter]))
 const ku=name.startsWith('karthik')
-const steps=ku?['.fx','.work-story','.more','.systems','.skills']:Array.from({length:4},(_,i)=>i)
+const steps=[]
 for(let i of steps){
 await p.mouse.move(2,2)
 if(ku)await p.locator(i).first().evaluate(n=>n.scrollIntoView({block:'center'}))
@@ -35,4 +35,4 @@ if(ku){
 }catch(e){console.log(id,e.message.slice(0,200))}
 fs.writeFileSync('captures/'+id+'.json',JSON.stringify(stats));await p.close()
 }
-;(async()=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});await Promise.all(['karthikuppari.vercel.app','dennissnellenberg.com','rekhchandsahu.com'].flatMap(n=>[1440,390].map(w=>visit(b,n,w))));await b.close()})()
+;(async()=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});await Promise.all(['karthikuppari.vercel.app'].flatMap(n=>[1440,390].map(w=>visit(b,n,w))));await b.close()})()
