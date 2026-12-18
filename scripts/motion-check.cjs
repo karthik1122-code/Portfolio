@@ -10,6 +10,16 @@ async function test(b,width){
  if(await entries.count()!==8)throw Error('missing entries')
  const labs=entries.nth(4)
  const stats=[]
+ const target=entries.nth(1).locator('.cover')
+ const pos=[]
+ for(const [j,f] of [0.77,0.5,0.23,0.77].entries()){
+ await target.evaluate((n,f)=>{const r=n.getBoundingClientRect();window.scrollBy(0,r.top+r.height/2-innerHeight*f)},f)
+ await wait(1550);await shot('motion'+j)
+ pos.push(await target.evaluate(n=>[new DOMMatrix(getComputedStyle(n.querySelector('.print-travel')).transform).m42,n.querySelector('video').currentTime]))
+ }
+ stats.push(pos)
+ if(pos[2][0]-pos[0][0]<10||Math.abs(pos[0][0]-pos[3][0])>4)throw Error('motion '+JSON.stringify(pos))
+ if(width===390&&pos[1][1]===0)throw Error('touch playback '+JSON.stringify(pos))
  for(const i of [1,2,5,6,4]){
  const entry=entries.nth(i)
  await entry.evaluate(n=>n.scrollIntoView({block:'center'}))
