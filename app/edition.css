@@ -5733,3 +5733,34 @@ html {
 
 /* The original lab illustrations use a 3:2 canvas. */
 .world .folio .more > a .lab-still { aspect-ratio: 3/2; }
+
+/* Keep the introduction beside the claim on wide screens. */
+@media (min-width: 1140px) {
+  .world .signal.ink .hx {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+    column-gap: 4vw;
+    align-content: center;
+  }
+  .world .signal.ink .hx > :not(.hx-figures) { max-width: none; }
+  .hx-eyebrow, .hx-figures { grid-column: 1 / -1; }
+  .world .signal.ink .hx > .hx-claim {
+    grid-area: 2 / 1 / 5 / 2;
+    align-self: center;
+    font-size: min(var(--type-banner), 6.2vw);
+  }
+  .hx-lede, .hx-chips, .hx-pills { grid-column: 2; }
+  .hx-lede { align-self: end; }
+  .hx-chips { align-self: center; }
+  .hx-pills { align-self: start; }
+}
+
+.world .folio.stories .more {
+  margin-top: 0;
+  padding-block: clamp(48px, 6vw, 96px);
+}
+.world .folio .more > a { margin-bottom: 0; }
+.world .folio .more:not([data-archive]) { row-gap: clamp(32px, 4vw, 56px); }
+.lab-still img[src="/art/evalkit.webp"] {
+  filter: brightness(2.15) contrast(1.18);
+}
