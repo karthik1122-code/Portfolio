@@ -17,7 +17,10 @@ async function test(b,width){
  await wait(700)
  }
  await shot('start')
- for(const d of [680,-680]){await p.mouse.wheel(0,d);await wait(1500)}
+ await p.mouse.wheel(0,1000);await wait(1600)
+ await labs.evaluate(n=>n.scrollIntoView({block:'center'}))
+ await wait(165);await shot('return');await wait(1500)
+ if(await labs.locator('.lab-arrow').count()!==2)throw Error('missing arrows')
  await shot('back')
  for(const [slug,sel] of [['tinygpt','#facts dd'],['evalkit','#result .summary']]){
  const link=p.locator('.more a[href*="'+slug+'"]')
