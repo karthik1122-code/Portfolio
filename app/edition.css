@@ -5962,7 +5962,12 @@ html {
 .research-row[data-current] .work-name { color: #2536f6; }
 @media(min-width:760px) {
   .research-list { padding-block: 1vw 6vw; }
-  .research-row:has(.work-notes) .work-caption { transform: translateY(-10px); }
+  .research-row .work-notes:not([open]) {
+    inset: auto auto 2px 30%;
+    padding: 0;
+    line-height: 1;
+  }
+  .research-row:has(.work-notes) .work-meta { margin-top: -10px; }
   .research-row .work-meta { left: 30%; width: 43%; justify-content: space-between; }
   .research-row .work-meta span { margin-right: auto; }
   .research-list:not([data-ready]) .research-row > a { min-height: 18vw; }
