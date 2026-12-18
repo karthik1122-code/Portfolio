@@ -248,14 +248,18 @@ export function choreograph(root, active, go, reduced) {
         if (letter instanceof HTMLElement) letter.style.setProperty("--letter", String(i));
       });
       // Move the print inside its stationary frame. The nested scene owns hover zoom.
-      gsap.fromTo(project.querySelector(".print-travel"),
-        { y: () => -frame.clientHeight * 0.105 },
-        { y: () => frame.clientHeight * 0.105, ease: "none",
-          scrollTrigger: {
-            trigger: frame, start: "top bottom", end: "bottom top",
-            scrub: true, invalidateOnRefresh: true,
-          },
+      const travel = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: frame, start: "top bottom", end: "bottom top",
+          scrub: true, invalidateOnRefresh: true,
         },
+      });
+      travel.fromTo(project.querySelector(".print-travel"),
+        { y: () => -frame.clientHeight * 0.105 },
+        { y: () => frame.clientHeight * 0.105 }, 0,
+      ).fromTo(project.querySelector(".print-art"),
+        { yPercent: 4 }, { yPercent: -4 }, 0,
       );
       gsap.timeline({
         defaults: { ease: "enter", duration: T.reveal },

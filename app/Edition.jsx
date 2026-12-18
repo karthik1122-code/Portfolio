@@ -1,3 +1,4 @@
+import PrintArt from "./PrintArt";
 import gsap from "gsap";
 import { useRef, useEffect } from "react";
 import {
@@ -78,6 +79,7 @@ export function Plate({ id = undefined, lab = undefined }) {
   }, [slug]);
   return (
     <div className="cover exhibit" data-film={slug} ref={frame} aria-hidden="true">
+      {slug !== "play" && <PrintArt slug={slug} />}
       <div className="print-travel">
         <div className="scene">
           <img src={`/previews/${slug}.webp`} alt="" loading="lazy" width="1200" height="750" />
@@ -150,9 +152,7 @@ export function Gallery({ open }) {
       {labs.map(({ slug, name, kind }) => (
         <article className="work-entry" key={slug} aria-label={name}>
           <a href={`/labs/${slug}/`}>
-            <div className="cover lab-still" data-lab={slug}>
-              <img className="print-travel" alt="" src={`/art/${slug}.webp`} srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`} sizes="(max-width: 759px) 100vw, 50vw" width="1200" height="800" loading="lazy" />
-            </div>
+            <Plate lab={slug} />
             <Caption name={name} />
           </a>
           <div className="work-meta"><span>{kind}</span><a href={`/labs/${slug}/`}>Open lab ↗</a></div>
