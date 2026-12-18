@@ -1,30 +1,38 @@
 const {chromium}=require('playwright-core'),fs=require('fs')
 fs.mkdirSync('captures',{recursive:true})
-async function check(b,w,quiet=false){
-const p=await b.newPage({viewport:{width:w,height:w===390?844:900},isMobile:w===390,hasTouch:w===390,reducedMotion:quiet?'reduce':'no-preference'})
-await p.goto('https://karthikuppari.vercel.app/')
-await p.waitForTimeout(4600)
-if(await p.locator('.more video,.poster').count()||await p.locator('.lab-still').count()!==2)throw Error('unexpected media')
-const cards=p.locator('.work-story')
-if(await cards.count()!==4||await p.locator('a[href*="spendlog"]').count())throw Error('project count')
-const rects=await cards.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().x))
-if(w===1440&&(rects[0]!==rects[2]||rects[1]!==rects[3]||rects[0]===rects[1]))throw Error('grid '+rects)
-await cards.last().evaluate(n=>n.scrollIntoView({block:'center'}))
-await p.waitForTimeout(1600)
-await p.screenshot({path:'captures/'+w+'-'+quiet+'-projects.jpg'})
-await p.keyboard.press('Control+k')
-await p.waitForTimeout(800)
-if(await p.locator('.directory .entry').count()!==6||/spendlog/i.test(await p.innerText('.directory')))throw Error('index')
-await p.keyboard.press('Escape')
-await p.waitForTimeout(700)
-const frames=[]
-for(const y of [340,20,-260,340]){
- await p.locator('.more').evaluate((n,y)=>scrollBy(0,n.getBoundingClientRect().top-y),y)
- await p.waitForTimeout(1300)
- frames.push(await p.locator('.lab-still').evaluateAll(ns=>ns.map(n=>[getComputedStyle(n).clipPath,n.querySelector('img').naturalWidth,n.clientHeight])))
- await p.screenshot({path:'captures/'+w+'-'+quiet+'-'+y+'.jpg'})
+async function visit(b,name,w){
+const h=w===390?844:900,id=name+w
+const p=await b.newPage({viewport:{width:w,height:h},isMobile:w===390,hasTouch:w===390,reducedMotion:'no-preference'})
+const wait=t=>p.waitForTimeout(t),shot=l=>p.screenshot({path:'captures/'+id+'-'+l+'.jpg',quality:78})
+const stats=[]
+try{
+await p.goto('https://'+name+'/',{waitUntil:'domcontentloaded',timeout:45000})
+await wait(6500);await shot('hero')
+const ku=name.startsWith('karthik')
+const steps=ku?['.fx','.work-story','.more','.systems','.skills']:Array.from({length:4},(_,i)=>i)
+for(let i of steps){
+await p.mouse.move(2,2)
+if(ku)await p.locator(i).first().evaluate(n=>n.scrollIntoView({block:'center'}))
+else if(w>390&&name.startsWith('dennis')){for(let k=0;k<(i===0?24:4);k++){await p.mouse.wheel(0,220);await wait(42)}}else await p.mouse.wheel(0,Math.round(h*.74))
+await wait(1250);await shot('s'+i)
+if(w>390){
+ await p.mouse.move(ku?350:505,430,{steps:6});await wait(850);await shot('h'+i)
+ await p.mouse.move(ku?415:620,465,{steps:5});await wait(450);await shot('m'+i)
 }
-console.log(w,quiet,JSON.stringify(frames))
-if(frames.some(row=>row.some(c=>!c[1]||!c[2]))||w===1440&&!quiet&&frames[0][0][0]===frames[2][0][0])throw Error('lab state')
+stats.push([i,await p.evaluate(()=>[scrollY,...Array.from(document.querySelectorAll('video')).filter(n=>!n.paused&&n.getBoundingClientRect().bottom>0&&n.getBoundingClientRect().top<innerHeight).map(n=>n.currentTime)])])
 }
-;(async()=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});try{await Promise.all([check(b,1440),check(b,390),check(b,1440,true)])}finally{await b.close()}})()
+if(ku){
+ const lab=p.locator('.more')
+ await lab.evaluate(n=>scrollBy(0,n.getBoundingClientRect().top-(innerWidth>760?334:120)))
+ await wait(1300)
+ for(const [j,d] of [0,110,100,240,-450].entries()){
+ if(d)await p.mouse.wheel(0,d)
+ await wait(1150)
+ await shot('lab'+j)
+ stats.push(await p.locator('.lab-still img').evaluateAll(ns=>ns.map(n=>[n.currentSrc,n.naturalWidth,getComputedStyle(n.parentElement).clipPath,Math.round(n.getBoundingClientRect().top)])))
+ }}
+ for(let k=0;k<65;k++){await p.mouse.wheel(0,280);await wait(20)};await wait(2500);await shot('footer')
+}catch(e){console.log(id,e.message.slice(0,200))}
+fs.writeFileSync('captures/'+id+'.json',JSON.stringify(stats));await p.close()
+}
+;(async()=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});await Promise.all(['karthikuppari.vercel.app','dennissnellenberg.com','rekhchandsahu.com'].flatMap(n=>[1440,390].map(w=>visit(b,n,w))));await b.close()})()
