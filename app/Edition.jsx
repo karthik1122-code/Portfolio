@@ -1,4 +1,3 @@
-import Poster from "./Poster";
 import gsap from "gsap";
 import { useRef, useEffect } from "react";
 import {
@@ -80,7 +79,7 @@ export function Plate({ id = undefined, lab = undefined }) {
   return (
     <div className="cover exhibit" data-film={slug} ref={frame} aria-hidden="true">
       <div className="scene">
-        <Poster slug={slug} />
+        <img src={`/previews/${slug}.webp`} alt="" loading="lazy" width="1200" height="750" />
         <video muted loop playsInline preload="none" />
       </div>
     </div>
@@ -156,11 +155,11 @@ export function Gallery({ open }) {
       <div className="more">
         <small>( Interactive labs )</small>
         <a href="/labs/tinygpt/">
-          <Plate lab="tinygpt" />
+          <div className="cover lab-still"><img alt="" src="/previews/tinygpt.webp" width="1200" height="750" loading="lazy" /></div>
           <span>TinyGPT</span>
         </a>
         <a href="/labs/evalkit/">
-          <Plate lab="evalkit" />
+          <div className="cover lab-still"><img alt="" src="/previews/evalkit.webp" width="1200" height="750" loading="lazy" /></div>
           <span>evalkit</span>
         </a>
       </div>
