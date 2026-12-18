@@ -15,8 +15,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/checkout@v4
+        with:
+          ref: 475a702f826d22194c6e77750a55b477d660e4cf
+          path: candidate
+          persist-credentials: false
       - run: npm install --prefix /tmp/check playwright-core@1.56.1 axe-core
+      - run: cd candidate && npm ci --no-audit && npm run build
       - run: |
+          python3 -m http.server 4495 -d candidate/out &
           cp scripts/motion-check.cjs /tmp/check/
           node /tmp/check/motion-check.cjs
       - uses: actions/upload-artifact@v4

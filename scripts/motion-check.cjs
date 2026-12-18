@@ -1,28 +1,33 @@
 const {chromium}=require('playwright-core'),fs=require('fs')
 fs.mkdirSync('captures',{recursive:true})
-async function visit(b,name,w){
-const h=w===390?844:900,id=name+w
-const p=await b.newPage({viewport:{width:w,height:h},isMobile:w===390,hasTouch:w===390,reducedMotion:'no-preference'})
-const wait=t=>p.waitForTimeout(t),shot=l=>p.screenshot({path:'captures/'+id+'-'+l+'.jpg',quality:78})
-const stats=[]
-try{
-await p.goto('https://'+name+'/',{waitUntil:'domcontentloaded',timeout:45000})
-await wait(6500);await shot('hero')
-const ku=name.startsWith('karthik')
-const steps=ku?['.fx','.work-story','.more','.systems','.skills']:Array.from({length:12},(_,i)=>i)
-for(let i of steps){
-await p.mouse.move(2,2)
-if(ku)await p.locator(i).first().evaluate(n=>n.scrollIntoView({block:'center'}))
-else for(let k=0;k<(i===0?24:4);k++){await p.mouse.wheel(0,220);await wait(42)}
-await wait(800);await shot('s'+i)
-if(w>390){
- await p.mouse.move(ku?350:505,430,{steps:6});await wait(550);await shot('h'+i)
- await p.mouse.move(ku?415:620,465,{steps:5});await wait(450);await shot('m'+i)
+async function run(b,w,reduce=false){
+const p=await b.newPage({viewport:{width:w,height:w===390?844:900},isMobile:w===390,hasTouch:w===390,reducedMotion:reduce?'reduce':'no-preference'})
+p.setDefaultTimeout(4200)
+p.on('pageerror',e=>console.log('ERROR',e.message))
+await p.goto('http://localhost:4495/')
+const wait=ms=>p.waitForTimeout(ms)
+await wait(4600)
+await p.screenshot({path:'captures/'+w+'-hero.jpg'})
+const cards=await p.locator('.exhibit').all()
+if(cards.length!==11)throw Error('card count '+cards.length)
+for(const [i,c] of cards.entries()){
+ const slug=await c.getAttribute('data-film')
+ await c.evaluate(n=>n.scrollIntoView({block:'center'}))
+ await wait(1100)
+ try{
+ if(!reduce) await c.screenshot({path:"captures/"+w+"-crop"+i+".jpg"})
+ if(w!==390)await c.hover()
+ await wait(800)
+ const result=await c.evaluate(n=>{
+ const v=n.querySelector('video'),r=n.getBoundingClientRect()
+ return [Math.round(r.width),Math.round(r.height),Math.min(...Array.from(n.querySelectorAll('img')).filter(x=>x.offsetWidth).map(x=>x.naturalWidth)),v.currentTime,v.paused,document.documentElement.scrollWidth]})
+ console.log('CHECK',w,reduce,slug,...result)
+ if(!reduce)await p.screenshot({path:'captures/'+w+'-'+i+'.jpg'})
+ if(result[1]<100||!result[2]||result[5]>w||((w===390||reduce)?!result[4]:!result[3]))process.exitCode=1
+ await p.mouse.move(1,1);await wait(120)
+ if(!await c.locator('video').evaluate(v=>v.paused))throw Error('did not pause')
+ }catch(e){console.log('ERROR',slug,e.message.slice(0,120));process.exitCode=1}
 }
-stats.push([i,await p.evaluate(()=>[scrollY,...Array.from(document.querySelectorAll('video')).filter(n=>!n.paused&&n.getBoundingClientRect().bottom>0&&n.getBoundingClientRect().top<innerHeight).map(n=>n.currentTime)])])
+await p.close()
 }
-for(let k=0;k<70;k++){await p.mouse.wheel(0,240);await wait(32)};await wait(2500);await shot('footer')
-}catch(e){console.log(id,e.message.slice(0,200))}
-fs.writeFileSync('captures/'+id+'.json',JSON.stringify(stats));await p.close()
-}
-;(async()=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});await Promise.all(['dennissnellenberg.com'].flatMap(n=>[1440].map(w=>visit(b,n,w))));await b.close()})()
+;(async()=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});try{await Promise.all([run(b,1440),run(b,390),run(b,1440,true)])}finally{await b.close()}})()
