@@ -5810,7 +5810,7 @@ html {
 }
 .work-meta span { margin-right: auto; padding-block: 14px; }
 .work-meta a { padding-block: 14px; text-decoration: none; color: var(--ink,#10100f); }
-.work-notes { font: 400 16px/1.5 "Archivo Variable", sans-serif; }
+.work-notes { margin: 0; font: 400 16px/1.5 "Archivo Variable", sans-serif; }
 .work-notes summary { cursor: pointer; color: #2536f6; font-size: 14px; padding-bottom: 10px; }
 .work-notes p { margin: 10px 0; max-width: 55ch; }
 .work-name .project-letter { display: inline-block; }
@@ -6020,7 +6020,7 @@ html {
 @media(min-width:760px) {
   .research-list { padding-block: 1vw 6vw; }
   .research-row .work-notes:not([open]) {
-    inset: auto auto 2px 30%;
+    inset: auto auto 14px 30%;
     padding: 0;
     line-height: 1;
   }
@@ -6062,7 +6062,7 @@ html {
     top: auto; bottom: 0; left: 0; width: 100%;
     justify-content: center; transform: none;
   }
-  .research-row .work-notes:not([open]) { bottom: 29px; width: 100%; text-align: center; }
+  .research-row .work-notes:not([open]) { bottom: 42px; width: 100%; text-align: center; }
   .research-row:has(.work-notes) .work-caption { transform: translateY(-9px); }
   .research-row .work-notes[open] { padding-bottom: 54px; }
   .research-row .work-notes summary { font-size: 12px; padding-bottom: 2px; }
