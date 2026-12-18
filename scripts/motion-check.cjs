@@ -4,7 +4,7 @@ async function run(b,w,reduce=false){
 const p=await b.newPage({viewport:{width:w,height:w===390?844:900},isMobile:w===390,hasTouch:w===390,reducedMotion:reduce?'reduce':'no-preference'})
 p.setDefaultTimeout(4200)
 p.on('pageerror',e=>console.log('ERROR',e.message))
-await p.goto('http://localhost:4495/')
+await p.goto('https://karthikuppari.vercel.app/')
 const wait=ms=>p.waitForTimeout(ms)
 await wait(4600)
 await p.screenshot({path:'captures/'+w+'-hero.jpg'})
