@@ -151,11 +151,11 @@ export function Gallery({ open }) {
       <div className="more">
         <small>( Interactive labs )</small>
         <a href="/labs/tinygpt/">
-          <div className="cover lab-still"><img alt="" src="/previews/tinygpt.webp" width="1200" height="750" loading="lazy" /></div>
+          <div className="cover lab-still"><img alt="" src="/art/tinygpt.webp" srcSet="/art/tinygpt-480.webp 480w, /art/tinygpt-800.webp 800w, /art/tinygpt.webp 1200w" sizes="(max-width: 960px) 100vw, 960px" width="1200" height="800" loading="lazy" /></div>
           <span>TinyGPT</span>
         </a>
         <a href="/labs/evalkit/">
-          <div className="cover lab-still"><img alt="" src="/previews/evalkit.webp" width="1200" height="750" loading="lazy" /></div>
+          <div className="cover lab-still"><img alt="" src="/art/evalkit.webp" srcSet="/art/evalkit-480.webp 480w, /art/evalkit-800.webp 800w, /art/evalkit.webp 1200w" sizes="(max-width: 960px) 100vw, 960px" width="1200" height="800" loading="lazy" /></div>
           <span>evalkit</span>
         </a>
       </div>

@@ -5730,3 +5730,6 @@ html {
   }
   .folio.stories .work-story:last-of-type .story-visual { order: -1; }
 }
+
+/* The original lab illustrations use a 3:2 canvas. */
+.world .folio .more > a .lab-still { aspect-ratio: 3/2; }

@@ -325,7 +325,7 @@ export function choreograph(root, active, go, reduced) {
     const open = Object.fromEntries(items.map((_, i) => ["p" + i, i ? 0 : 1]));
     let tall = 0;
     const measure = () => {
-      tall = items[0].clientWidth / 1.6;
+      tall = previews[0].offsetHeight;
       archiveBox.style.setProperty("--more-h", tall + "px");
     };
     const paint = () => {
