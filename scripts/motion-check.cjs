@@ -6,24 +6,25 @@ async function test(b,width){
  const wait=t=>p.waitForTimeout(t)
  await p.goto('https://karthikuppari.vercel.app/',{waitUntil:'domcontentloaded'})
  await wait(6000)
- const labs=p.locator('.more')
- await labs.evaluate(n=>n.scrollIntoView({block:'center'}));await wait(170);await shot('opening');await wait(1500)
- if(await labs.locator('.project-letter').count()!==14)throw Error('lab letters missing')
- if(width===1440){
- await labs.locator('a').first().hover()
- await wait(90)
- await shot('jitter')
- await p.mouse.move(0,0)
- await wait(700)
+ const entries=p.locator('.work-entry')
+ if(await entries.count()!==8)throw Error('missing entries')
+ const labs=entries.nth(4)
+ const stats=[]
+ for(const i of [1,2,5,6,4]){
+ const entry=entries.nth(i)
+ await entry.evaluate(n=>n.scrollIntoView({block:'center'}))
+ await wait(1550);await shot('card'+i)
+ if(width===1440 && i<4){
+ await entry.locator('button').hover();await wait(1250);await shot('hover'+i)
+ stats.push(await entry.locator('video').evaluate(v=>v.currentTime));await p.mouse.move(0,0)}
  }
- await shot('start')
- await p.mouse.wheel(0,1000);await wait(1600)
- await labs.evaluate(n=>n.scrollIntoView({block:'center'}))
- await wait(165);await shot('return');await wait(1500)
- if(await labs.locator('.lab-arrow').count()!==2)throw Error('missing arrows')
- await shot('back')
+ stats.push(await p.evaluate(()=>[document.body.scrollWidth,...Array.from(document.querySelectorAll('.work-entry')).map(n=>[n.offsetWidth,n.querySelector('img').naturalWidth])]))
+ fs.writeFileSync('captures/'+width+'.json',JSON.stringify(stats))
+ await entries.first().locator('button').click();await wait(1300);await shot('case')
+ await p.keyboard.press('Escape');await wait(1400)
+ await p.goto('https://karthikuppari.vercel.app/',{waitUntil:'domcontentloaded'});await wait(5500)
  for(const [slug,sel] of [['tinygpt','#facts dd'],['evalkit','#result .summary']]){
- const link=p.locator('.more a[href*="'+slug+'"]')
+ const link=p.locator('.work-entry > a[href*="'+slug+'"]')
  if(width===390)await link.tap();else await link.click()
  await p.waitForSelector(sel,{timeout:15000})
  await wait(900)
