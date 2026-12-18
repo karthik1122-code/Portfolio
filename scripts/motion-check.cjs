@@ -13,7 +13,7 @@ try{
  first=await text()
  if(i===1){
  await p.click('[data-case="2"]')
- await p.waitForFunction(()=>document.querySelector('#verdict').innerText.includes('DUPLICATE'))
+ await p.waitForFunction(()=>document.querySelector('#verdict').innerText.includes('EXCEPTION QUEUE'))
  }
  if(i===8){
  const before=await p.innerText('#detail')
@@ -38,7 +38,7 @@ try{
  await wait(5000)
 }catch(e){logs.push(e.message.slice(0,120))}
 const last=await text()
-console.log('RESULT',i,p.url(),JSON.stringify(logs).slice(0,300),last.includes('QA chai'),last.includes('DUPLICATE'))
+console.log('RESULT',i,p.url(),JSON.stringify(logs).slice(0,300),last.includes('QA chai'),last.includes('EXCEPTION QUEUE'))
 if(logs.some(l=>typeof l==='string'))process.exitCode=1
 fs.writeFileSync('captures/'+i+'.json',JSON.stringify({first,last,logs,url:p.url()}))
 await p.screenshot({path:'captures/'+i+'.jpg'})
