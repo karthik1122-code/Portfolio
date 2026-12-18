@@ -242,8 +242,8 @@
   .print em,
   .matrix .dial {
     transition:
-      translate 0.35s ease,
-      scale 0.35s ease;
+      translate 0.3s ease,
+      scale 0.3s ease;
   }
   .print:is(:hover, :focus-visible) em {
     translate: 0 -0.15em;
@@ -524,8 +524,8 @@
   .plate video {
     transform: translateY(25%) scale(0.95);
     transition:
-      transform 0.5s cubic-bezier(0.2, 1, 0.36, 1),
-      opacity 0.2s;
+      transform 0.6s var(--ease-enter),
+      opacity 0.15s;
   }
   .plate video.playing {
     opacity: 1;
@@ -616,7 +616,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .mast i {
-    transition: transform 0.36s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: transform 0.3s var(--ease-enter);
   }
   .mast button:is(:hover, :focus-visible) i {
     transform: translateY(-100%);
@@ -631,7 +631,7 @@
     background: #fdfcf8;
     color: #141412;
     border-bottom: 4px solid var(--signal);
-    animation: release-cover 0s 3s forwards;
+    animation: release-cover 0s 4.5s forwards;
   }
   @keyframes release-cover {
     to {
@@ -670,9 +670,6 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     opacity: 0;
-  }
-  .more > a .cover {
-    height: 0;
   }
 }
 .world .intro.matrix {
@@ -1332,10 +1329,10 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .mast {
-    transition: transform 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition: transform 0.3s var(--ease-enter);
   }
   .mast button[aria-current]::after {
-    animation: dotIn 0.35s both;
+    animation: dotIn 0.3s both;
   }
   @keyframes dotIn {
     from {
@@ -1343,7 +1340,7 @@
     }
   }
   .matrix :is(.network b, .mailcell svg, .gitcell svg, .jump svg) {
-    transition: transform 0.5s cubic-bezier(0.2, 1.5, 0.3, 1);
+    transition: transform 0.6s var(--ease-enter);
   }
   .matrix :is(.network, .mailcell, .gitcell):is(:hover, :focus-visible) > * {
     transform: rotate(-12deg) scale(1.2);
@@ -1361,17 +1358,17 @@
   }
   .plate img {
     transition:
-      scale 0.8s cubic-bezier(0.22, 0.61, 0.36, 1),
-      opacity 0.5s;
+      scale 0.9s var(--ease-enter),
+      opacity 0.6s;
   }
   .print:hover img {
     scale: 1.045;
   }
   .plate video {
     transition:
-      opacity 0.35s,
-      clip-path 0.63s cubic-bezier(0.19, 1, 0.22, 1),
-      transform 0.5s;
+      opacity 0.3s,
+      clip-path 0.6s var(--ease-enter),
+      transform 0.6s;
     clip-path: inset(100% 0 0);
   }
   .plate video.playing {
@@ -1388,7 +1385,7 @@
     transition:
       color 0.3s,
       background-color 0.3s,
-      translate 0.38s;
+      translate 0.3s;
   }
   .skill-line:is(:hover, :focus-visible),
   .experiment > a:hover {
@@ -1502,25 +1499,25 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .projectPicker[open]::backdrop {
-    animation: fog 0.32s both;
+    animation: fog 0.3s both;
   }
   .projectPicker[open] section > * {
-    animation: rise 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    animation: rise 0.6s var(--ease-enter) both;
   }
   .projectPicker section > :nth-child(2) {
-    animation-delay: 0.035s;
+    animation-delay: 0.15s;
   }
   .projectPicker section > :nth-child(3) {
-    animation-delay: 0.07s;
+    animation-delay: 0.15s;
   }
   .projectPicker section > :nth-child(4) {
-    animation-delay: 0.105s;
+    animation-delay: 0.15s;
   }
   .projectPicker section > :nth-child(5) {
-    animation-delay: 0.14s;
+    animation-delay: 0.15s;
   }
   .projectPicker section > :nth-child(6) {
-    animation-delay: 0.175s;
+    animation-delay: 0.15s;
   }
   @keyframes fog {
     from {
@@ -2069,8 +2066,8 @@ dialog:not(.trail) :is(p, li) {
 @media (prefers-reduced-motion: no-preference) {
   .artwork {
     transition:
-      transform 0.9s cubic-bezier(0.2, 0.65, 0.2, 1),
-      filter 0.42s;
+      transform 0.9s var(--ease-enter),
+      filter 0.3s;
   }
   .screening .artwork {
     transform: scale(1.045);
@@ -2078,14 +2075,14 @@ dialog:not(.trail) :is(p, li) {
   .project-reel {
     transform: scale(0.76);
     transition:
-      opacity 0.28s,
-      transform 0.52s cubic-bezier(0.19, 1, 0.22, 1);
+      opacity 0.3s,
+      transform 0.6s var(--ease-enter);
   }
   .screening .project-reel {
     transform: none;
   }
   .project-reel video {
-    transition: opacity 0.2s;
+    transition: opacity 0.15s;
   }
   .screening .project-reel :is(video, img) {
     animation: detail-cut 7s infinite;
@@ -2100,7 +2097,7 @@ dialog:not(.trail) :is(p, li) {
     animation: measure-run 7s both infinite;
   }
   .print:has(.screening) > span {
-    animation: type-set 0.35s steps(2);
+    animation: type-set 0.3s steps(2);
   }
   @keyframes type-set {
     30% {
@@ -2224,8 +2221,8 @@ dialog:not(.trail) :is(p, li) {
   }
   .world .tiles span {
     transition:
-      background-color 0.28s,
-      color 0.28s;
+      background-color 0.3s,
+      color 0.3s;
   }
   .world .tiles span:hover {
     color: #fff;
@@ -2233,14 +2230,14 @@ dialog:not(.trail) :is(p, li) {
   }
   .world .record strong,
   .world .skill-line strong {
-    transition: color 0.28s;
+    transition: color 0.3s;
   }
   .world .record:hover strong {
     color: var(--signal);
   }
   .world .experiment em {
     display: inline-block;
-    transition: rotate 0.38s;
+    transition: rotate 0.3s;
   }
   .world .experiment:focus-within em,
   .world .experiment:hover em {
@@ -2266,9 +2263,9 @@ dialog:not(.trail) :is(p, li) {
     background: linear-gradient(var(--signal), var(--signal)) left bottom / 0
       1px no-repeat;
     transition:
-      background-size 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-      color 0.22s,
-      translate 0.32s;
+      background-size 0.3s var(--ease-enter),
+      color 0.15s,
+      translate 0.3s;
   }
   .world .skill-line small {
     justify-self: end;
@@ -2281,10 +2278,10 @@ dialog:not(.trail) :is(p, li) {
   }
   .world .tiles span {
     transition:
-      background-color 0.28s,
-      color 0.28s,
-      translate 0.4s,
-      rotate 0.4s;
+      background-color 0.3s,
+      color 0.3s,
+      translate 0.3s,
+      rotate 0.3s;
   }
   .world .tiles span:hover {
     translate: 0 -4%;
@@ -2292,7 +2289,7 @@ dialog:not(.trail) :is(p, li) {
     z-index: 1;
   }
   .world .replay button[aria-label="Swap runs"] {
-    transition: rotate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: rotate 0.3s var(--ease-enter);
   }
   .world .replay button[aria-label="Swap runs"]:is(:hover, :focus-visible) {
     rotate: 180deg;
@@ -2376,7 +2373,7 @@ dialog:not(.trail) :is(p, li) {
 @media (prefers-reduced-motion: no-preference) {
   .lab-print img,
   .lab-print span i {
-    transition: transform 0.75s cubic-bezier(0.19, 1, 0.22, 1);
+    transition: transform 0.6s var(--ease-enter);
   }
   .lab-print:is(:hover, :focus-visible) img {
     transform: scale(1.08);
@@ -2567,7 +2564,7 @@ dialog:not(.trail) :is(p, li) {
   .directory .entry img,
   .directory .entry > :nth-child(2),
   .browse-work button svg {
-    transition: transform 0.48s cubic-bezier(0.2, 0.85, 0.25, 1);
+    transition: transform 0.6s var(--ease-enter);
   }
   .directory .entry:is(:hover, :focus-within) img {
     transform: translateX(-12%) rotate(-5deg) scale(1.18);
@@ -2650,7 +2647,7 @@ dialog:not(.trail) :is(p, li) {
 }
 @media (prefers-reduced-motion: no-preference) {
   .work-stack img {
-    transition: transform 0.55s cubic-bezier(0.18, 0.84, 0.26, 1.15);
+    transition: transform 0.6s var(--ease-enter);
   }
   .work-stack:is(:hover, :focus-visible) img:first-child {
     transform: translate(-35%, -22%) rotate(-25deg);
@@ -2901,7 +2898,7 @@ dialog:not(.trail) :is(p, li) {
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.4s cubic-bezier(0.22, 0.9, 0.24, 1);
+  transition: transform 0.3s var(--ease-enter);
 }
 .mast > div button:is(:hover, :focus-visible, [aria-current])::after {
   transform: scaleX(1);
@@ -2974,8 +2971,8 @@ dialog:not(.trail) :is(p, li) {
   opacity: 0;
   transform: translate3d(-50%, -50%, 0) scale(0.82);
   transition:
-    opacity 0.35s ease,
-    transform 0.55s cubic-bezier(0.22, 0.9, 0.24, 1);
+    opacity 0.3s ease,
+    transform 0.6s var(--ease-enter);
   box-shadow: 0 18px 50px -24px rgba(16, 16, 15, 0.5);
   background: var(--base);
 }
@@ -2997,7 +2994,7 @@ dialog:not(.trail) :is(p, li) {
     opacity: 0.38;
   }
   .demo-links a {
-    transition: opacity 0.35s ease;
+    transition: opacity 0.3s ease;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3123,8 +3120,8 @@ dialog:not(.trail) :is(p, li) {
   opacity: 0;
   transform: translate3d(-50%, -140%, 0) scale(0.8);
   transition:
-    opacity 0.25s ease,
-    transform 0.45s cubic-bezier(0.22, 0.9, 0.24, 1);
+    opacity 0.3s ease,
+    transform 0.6s var(--ease-enter);
 }
 .cursor-tag[data-shown="true"] {
   opacity: 1;
@@ -3192,6 +3189,488 @@ dialog:not(.trail) :is(p, li) {
     max-width: 44ch;
   }
 }
+
+/* ---------------------------------------------------------------
+   Finish pass: craft only. Layout, copy, palette and type families
+   stay as they are; these rules fix seams the cascade left behind.
+   --------------------------------------------------------------- */
+
+/* Type rendering and rag. */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+}
+::selection {
+  background: var(--signal);
+  color: #fff;
+}
+.world :is(p, dd) {
+  text-wrap: pretty;
+}
+.world :is(.statement, .proof strong, .comparison h3) {
+  text-wrap: balance;
+}
+.terminal .footerlinks > small {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Masthead: the backdrop was a gutter-wide box, so it showed hard
+   edges over the tinted skills panel and let titles cut through the
+   links. Run it edge to edge, frost what passes beneath, and fade it
+   out instead of ending on a line. Desktop only: the phone dock keeps
+   its own surface. */
+@media (min-width: 760px) {
+  .mast {
+    background: none;
+    isolation: isolate;
+  }
+  .mast::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(-1 * var(--gutter)) -18px;
+    z-index: -1;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--base) 84%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-mask-image: linear-gradient(#000 62%, transparent);
+    mask-image: linear-gradient(#000 62%, transparent);
+  }
+}
+
+/* Hero: give the sentence air under the descenders of "Uppari". */
+.engineer .pitch {
+  margin-top: clamp(6px, 0.8vw, 14px);
+}
+/* Evidence row: captions wrap to one or two lines, which left the
+   three links on different baselines with their rules floating at the
+   bottom of a 44px box. Pin the links to a shared baseline and draw the
+   rule under the words; the hit area stays 44px. */
+.engineer .evidence > div > :is(a, button) {
+  margin-top: auto;
+  border-bottom: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--line);
+  text-underline-offset: 5px;
+  transition:
+    color 0.3s,
+    text-decoration-color 0.3s;
+}
+.engineer .evidence > div > :is(a, button):is(:hover, :focus-visible) {
+  color: var(--signal);
+  text-decoration-color: var(--signal);
+}
+@media (max-width: 860px) {
+  .engineer .evidence dd {
+    max-width: 38ch;
+  }
+}
+/* Phones: a later unscoped size rule shrank the name to about 10vw.
+   Restore the large setting the phone layout was drawn for. */
+@media (max-width: 759px) {
+  .world .engineer h1 {
+    font-size: 21vw;
+  }
+}
+
+/* Selected work: the heading rule and the demo row's top rule sat
+   one strip apart and read as a double line. Keep one. */
+.browse-work + .demo-links {
+  border-top: 0;
+  margin-top: 0;
+}
+
+/* Lab replay: native selects showed the operating system's chevron and
+   the answer card fell back to system fonts. Match the page. */
+.world .replay select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2310100f' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.reel,
+.reel h4 {
+  font-family: "Archivo Variable", sans-serif;
+}
+.reel :is(label, strong) {
+  font-family: var(--mono);
+}
+
+/* Contact on phones: the column flex centred "Copy email" under the
+   address instead of starting it on the same edge. */
+@media (max-width: 759px) {
+  .world .terminal .address {
+    align-items: flex-start;
+  }
+}
+
+/* Nav: on desktop the current section keeps a full underline under its
+   dark label. Hover and keyboard focus on any other item show only a faint
+   rule, so a resting pointer never reads as a second current item. */
+.mast > div button:not([aria-current]):is(:hover, :focus-visible)::after {
+  opacity: 0.32;
+}
+@media (min-width: 760px) {
+  .mast > div button[aria-current]::after {
+    display: block;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 1px;
+    bottom: 2px;
+    border-radius: 0;
+    background: currentColor;
+  }
+}
+
+/* Lab: the tool links ride beside the longer comparison column instead of
+   leaving an empty column once they end. */
+@media (min-width: 760px) {
+  .world .research .tools {
+    position: sticky;
+    top: 124px;
+  }
+}
+
+/* Phone footer: links read from the left edge, like the rest of the page. */
+@media (max-width: 759px) {
+  .world .terminal .footerlinks > * {
+    place-items: center start;
+    justify-content: start;
+    text-align: left;
+  }
+  .world .terminal .footerlinks > :is(:nth-child(3), :nth-child(5)) {
+    padding-left: 16px;
+  }
+}
+
+/* Skills sticker: start a little further in so its path crosses the empty
+   cells of each tile grid when the grid comes to rest. */
+@media (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .strip > b {
+    left: 26.5vw;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Motion grade pass. One appended block; each rule says what it beats.
+   Values come from .claude/motion-reference.md: 0.15s hover, and the
+   two eases that CustomEase registers in app/motion.js.
+   --------------------------------------------------------------- */
+
+/* Beats `.rail i { transition: 0.3s }` in app/style.css line 154, which
+   transitioned every property including height. Name the two that actually
+   change on hover so a height or layout change can never animate. */
+.world .rail i {
+  transition:
+    background-color 0.15s var(--ease-enter),
+    transform 0.15s var(--ease-enter);
+}
+
+/* Hover feedback is colour and opacity at one speed. Beats the per-rule
+   0.22s-0.4s colour transitions on the tiles, skill rows, evidence links and
+   trace labels, which each picked their own number. */
+.world .tiles span,
+.world .skill-line,
+.engineer .evidence > div > :is(a, button),
+.world .trace span {
+  transition-duration: 0.15s;
+  transition-timing-function: var(--ease-enter);
+}
+
+/* SplitText builds one wrapper per line and the mask clips it. The heading
+   already sets `white-space: nowrap` on `.mask b` (app/style.css line 183),
+   which would collapse every line into one; release it on the split copy
+   only, so a narrow screen can still break the line where it should. */
+.reveal-line {
+  display: block;
+  white-space: normal;
+}
+.mask:has(.reveal-line) b {
+  white-space: normal;
+}
+
+/* ---------------------------------------------------------------
+   Motion unify pass. The two curves from .claude/motion-reference.md,
+   mirrored from the CustomEase control points registered in
+   app/motion.js, so a transition and a tween cannot drift apart.
+   Every easing curve that used to be written out in these stylesheets
+   now points at one of these two.
+   --------------------------------------------------------------- */
+:root {
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-leave: cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+/* ---------------------------------------------------------------
+   Hero: close the band between the name and the right column.
+   The name is capped by viewport height so the evidence row stays
+   above the fold, which left it filling about half of a fractional
+   column and opened a channel of empty paper through the middle.
+   Sizing the left column to its content pulls the right column
+   across to meet it; the cap and the font size are untouched.
+   Desktop only. Beats the "Signal stage" columns and the
+   861-1180px block below it.
+   --------------------------------------------------------------- */
+@media (min-width: 861px) {
+  .world .engineer {
+    grid-template-columns: max-content minmax(0, 1fr);
+    /* column-gap, not gap: the row gap above the evidence row is tuned
+       elsewhere to keep it above the fold, and the shorthand would reset it. */
+    column-gap: clamp(48px, 5vw, 104px);
+  }
+  /* The cards are sized as a percentage of their column, so widening the
+     column would grow them, make the stack taller and push the evidence row
+     below the fold. Cap the stack at the width the column used to have, and
+     the cards keep exactly the size they had. */
+  .engineer .work-stack {
+    justify-items: start;
+    max-width: min(720px, 43vw);
+    padding-inline-start: clamp(72px, 12%, 130px);
+  }
+}
+/* Above 920px tall the cards are sized at 66% rather than 48%, so their
+   hover translate is larger in absolute terms and the start edge has to
+   move with it. */
+@media (min-width: 861px) and (min-height: 921px) {
+  .engineer .work-stack {
+    padding-inline-start: clamp(120px, 16%, 190px);
+  }
+}
+
+/* ---------------------------------------------------------------
+   Hero cards: the fan-out is a GSAP timeline now (heroStack in
+   app/motion.js), so the CSS transform transition has to go or the
+   two would fight over the same property. AGENTS.md allows CSS
+   transitions only for 150ms colour or opacity; these cards have
+   neither, so nothing else is lost. The resting and hover rules
+   stay as the no-JS fallback, and GSAP's inline transforms win
+   over them once the timeline is built.
+   --------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .work-stack img {
+    transition: none;
+  }
+}
+
+/* Hero: let the work stack fill its column.
+   The stack was capped at 720px inside a column that is 866px at 1512 and
+   1007px at 1728, and pushed off the name by a 12% indent, so it ended ~250px
+   short of the right margin. The name's ink stops at 35% of the viewport and
+   the cards began at 40%, which is not the gap that reads as empty: the empty
+   band is the unused quarter on the right. The stack now fills its column and
+   keeps a smaller indent, which closes the right-hand band and buys the
+   collage the size it wants. */
+@media (min-width: 861px) {
+  .engineer .work-stack {
+    max-width: none;
+    width: 100%;
+    padding-inline-start: clamp(20px, 3.5%, 60px);
+  }
+}
+@media (min-width: 861px) and (min-height: 921px) {
+  .engineer .work-stack {
+    padding-inline-start: clamp(28px, 4.5%, 76px);
+  }
+}
+
+/* Eyebrow parentheses belong to the heading, not to the split element.
+   SplitText wraps the contents of `.mask b` in block line wrappers, so the
+   ::before and ::after generated on that same `b` were pushed out into
+   anonymous blocks of their own and every eyebrow rendered as three lines:
+   "(", the words, ")". Drawing them on the h2 and laying the heading out as a
+   baseline row keeps them beside the text whatever SplitText does inside. */
+.world .chapter:not(.signal, .terminal) h2 b:before,
+.world .chapter:not(.signal, .terminal) h2 b:after {
+  content: none;
+}
+.world .chapter:not(.signal, .terminal) h2.mask {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+}
+.world .chapter:not(.signal, .terminal) h2.mask:before {
+  content: "(";
+  margin-right: 0.1em;
+}
+.world .chapter:not(.signal, .terminal) h2.mask:after {
+  content: ")";
+  margin-left: 0.1em;
+}
+
+/* The skills journey held the reader pinned for three viewport heights of
+   scrolling (400vh section over a 100vh sticky pane) to show twelve tags.
+   250vh leaves 150vh of pinned travel, which is the cap the review set. The
+   timeline is mapped across whatever that distance is, so every tile still
+   plays; it simply stops asking for four screens of scrolling. Phones and
+   reduced motion are already outside this query and get no pin. */
+@media (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .journey {
+    height: 250vh;
+  }
+}
+
+/* Type peaks.
+   Stepping the closing wordmark down to sit under the hero was tried and
+   reverted. Its ruled panel runs the full content width and the wordmark is
+   sized to fill it; at 110px the letters covered 40% of the panel and floated
+   in the middle of a frame built for them. Filling that panel needs about
+   268px, well above the hero, so the two cannot both hold.
+
+   It stays as designed. It is the last thing on the page and never shares a
+   view with the hero, while the two headings below did compete with it in the
+   same screen. */
+
+/* "AI Labs." was set larger than the hero name (196px against 120px at 1440),
+   so the lab section, not the opening, was the biggest type a reader met.
+   One clear step down puts it below the hero at every width. */
+.world .research .lab-stage .lab-title {
+  font-size: clamp(48px, 6.4vw, 112px);
+}
+
+/* The Experience/Education marquee ran at 10vw (144px at 1440), above the
+   hero name's 120px, so a decorative band was the largest type in view. One
+   step down, matching the other secondary display headings. */
+.history-band > div {
+  font-size: clamp(48px, 6.4vw, 112px);
+}
+
+/* Phone dock: fit the bar, and give every control a real tap target.
+   At 390 the bar overflowed — "Contact me" ran to 403px against a 390px
+   viewport — and the sound toggle was a 34px square sitting on top of it.
+   The dock is fixed to the bottom, so the page also needs to end above it
+   rather than under it. */
+@media (max-width: 759px) {
+  .mast button[data-sound] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .world {
+    padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-width: 440px) {
+  .mast {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .mast > div {
+    gap: 5px;
+    min-width: 0;
+  }
+  .mast span {
+    font-size: 11.5px;
+  }
+}
+
+/* The evidence row began 39px inside the dock's band, so at rest the first
+   figure sat half under the bar. Clearing the fold means the row is either
+   fully out of the way or fully scrolled into view, never sliced by it. */
+@media (max-width: 440px) {
+  .engineer .evidence {
+    margin-top: 34px;
+  }
+}
+
+/* Selected work on a phone: one column, full width, even spacing.
+   The desktop stagger carried over — odd cards at 74% pinned left, even cards
+   at 94% pinned right — so on a 390px screen the covers sat at two different
+   widths and two different left edges with 93px bands between them. There is
+   no second column on a phone for a stagger to play against, so it only read
+   as misalignment. */
+@media (max-width: 759px) {
+  .world .artifacts .folio {
+    gap: 48px;
+  }
+  .world .folio .print:nth-child(odd),
+  .world .folio .print:nth-child(even) {
+    width: 100%;
+    align-self: stretch;
+  }
+}
+
+/* Inside a request is the strongest engineering proof on the page and it was
+   the quietest thing on it: the question sat at 37px while a decorative
+   marquee ran at 144px. The question steps up one clear step.
+
+   Running the pipeline across the full content width was tried and reverted:
+   the stage labels float apart with nothing between them, and the SVG carries
+   preserveAspectRatio="none", so widening it stretches the travelling dot into
+   an ellipse. The compact pipeline reads better. */
+.world .architecture .manifesto .statement {
+  font-size: clamp(28px, 3vw, 52px);
+}
+
+/* One continuous size for the hero name while the hero is a single column.
+   The name was 21vw up to 759px and min(10.6vw, 16.4svh) from 760px, so
+   crossing that one pixel halved it: 160px at 759 against 80px at 760, with no
+   layout change to justify the drop. 768 and 860 are the widths an iPad and a
+   small laptop window land on, and both showed a phone-sized name sitting in
+   the left third of the screen.
+
+   The curve runs from 76px at 360 to 130px at 860. The step at 861 stays,
+   because that is where the hero becomes two columns and the name genuinely
+   gets a narrower one. */
+@media (max-width: 860px) {
+  .world .engineer h1 {
+    font-size: clamp(76px, calc(37px + 10.8vw), 132px);
+  }
+}
+
+/* The cover artwork is an <img> now rather than a CSS background, so that it
+   can carry a srcset. It still fills the frame the same way center/cover did,
+   and the brightness filter on .screening .artwork still applies, because it
+   is inherited by the child. */
+.artwork img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------------------------------------------------------------------------
+   Skip link. Nine masthead stops - the wordmark, five section buttons, the
+   sound toggle, the resume and GitHub links - stood between a keyboard user
+   and the first word of the work, on every visit. This is the way past them.
+   Cobalt on paper, the same pair the links in the body use. The target carries
+   tabIndex={-1} because Safari does not move focus to a fragment target by
+   itself; without it the link scrolls and the next Tab returns to the mast.
+--------------------------------------------------------------------------- */
+.skip {
+  position: fixed;
+  left: 12px;
+  top: -64px;
+  z-index: 2000;
+  background: var(--signal);
+  color: #fdfcf8;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font: 500 14px/1 "Archivo Variable", sans-serif;
+  text-decoration: none;
+  transition: top 0.3s var(--ease-enter);
+}
+.skip:focus {
+  top: 12px;
+}
+.world:focus {
+  outline: none;
+}
+
+/* ===========================================================================
+   Everything below this line came in with the hero and masthead redesign on
+   main. It is placed after the polish block above so that where the two
+   touch the same selector - .mast, .mast > div, .engineer .work-stack,
+   .world .engineer h1 - the redesign wins, which is what should happen: the
+   rules above were tuned for the hero and five-button masthead that this
+   replaced.
+   =========================================================================== */
 
 @media (min-width: 861px) {
   .world .engineer {
@@ -3293,23 +3772,6 @@ dialog:not(.trail) :is(p, li) {
   box-shadow: none;
 }
 .folio .cover[data-product].screening .project-reel { transform: scale(1.07); }
-.world .terminal .signature.circuit {
-  display: block;
-  height: auto;
-  aspect-ratio: auto;
-  padding: 0;
-  margin: 2vw 0;
-  border: none;
-  background: none;
-}
-.circuit svg { display: block; width: 100%; }
-.world .terminal .circuit .outline { color: #d8dcfa; }
-.world .terminal .circuit .fillEdge { color: #141416; }
-.world .terminal .circuit .ink { color: var(--signal); }
-@media (max-width:759px) {
-  .world .terminal .signature.circuit { margin: 28px 0; }
-  .circuit svg { width: 165%; margin-left: -32.5%; }
-}
 .world .bio p {
   max-width: 30em;
   margin-inline: auto;
@@ -3413,7 +3875,6 @@ dialog:not(.trail) :is(p, li) {
   .world .chapter.terminal { gap: 16px; padding-bottom: max(24px,env(safe-area-inset-bottom)); }
   .world .terminal .address { width: 100%; flex-direction: row; justify-content: space-between; }
   .world .terminal .address a { font-size: clamp(19px,5.8vw,35px); }
-  .world .terminal .signature.circuit { margin: 12px 0; }
 }
 
 /* One engineering decision and its working interface per story. */
@@ -3563,4 +4024,2036 @@ dialog:not(.trail) :is(p, li) {
   .engineer .quick { gap: 0 9px; }
   .engineer .quick :is(a,button) { font-size: 13px; }
   .engineer .quick a:first-child { padding-inline: 11px; }
+}
+
+/* ---------------------------------------------------------------------------
+   One target in the redesigned phone masthead came out at 41px wide against
+   the 44px minimum. This sits after the redesign block deliberately: the
+   phone-dock rules further up were written for the five-button masthead and
+   no longer reach this button.
+--------------------------------------------------------------------------- */
+@media (max-width: 759px) {
+  .mast > div button[aria-label="Projects"] {
+    min-width: 44px;
+  }
+}
+
+
+
+/* ---------------------------------------------------------------------------
+   Technical pills on each story. Every project already carried a `stack`
+   string, but it was only rendered inside the case-study dialog, so someone
+   scanning the page saw no technology at all without opening something.
+
+   All of them, not a slice. Truncating to the first four dropped DocuMind's
+   "Evaluation harness" and SSE - the harness being the thing its 85.7% claim
+   rests on - and which part lands fifth is an accident of how the string was
+   written, not a measure of what matters. Seven is the longest, and they wrap
+   to two rows at 390 inside a block that is already a screen tall.
+   Mono, because this is checkable reference text, not atmosphere.
+--------------------------------------------------------------------------- */
+.story-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.story-stack li {
+  font: 450 11.5px/1 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   Phone ordering for the technical pills.
+
+   At 759px and below .story-copy is display:contents, so each of its children
+   becomes a direct child of .work-story and is placed by an explicit order.
+   A new element defaults to order 0, which tied the pills with the kicker and
+   put them above the project's name, before the reader knows what the project
+   is. They belong after the prose, with the actions, so the actions move to 6.
+--------------------------------------------------------------------------- */
+@media (max-width: 759px) {
+  .story-stack {
+    order: 5;
+    margin-top: 2px;
+  }
+  .story-actions {
+    order: 6;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The Cmd+K hint. The index dialog has had the shortcut bound since it was
+   built, but nothing on the page said so, so it was only ever found by
+   accident. This marks it on the footer button and again in the dialog's own
+   head, where someone who opened it by clicking learns the key for next time.
+
+   Quiet by design: it is a hint, not a control. Hidden from assistive tech,
+   which gets the shortcut from the button it sits in, and never rendered on
+   touch, where there is no key to press.
+--------------------------------------------------------------------------- */
+.shortcut {
+  font: 450 10.5px/1 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 3px 5px;
+  margin-inline-start: 6px;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   The margin rule's tick masks the tick-marks behind it with its right
+   border, but that border was pure white against a #fdfcf8 ground. Measured
+   at 4x on the live page: 40px of cobalt, then 16px of #ffffff, then cream -
+   a 4px seam of the wrong white. The mask should be the ground it sits on.
+--------------------------------------------------------------------------- */
+.ruler i {
+  border-right-color: var(--base);
+}
+
+/* ---------------------------------------------------------------------------
+   Systems & research. Two repositories with no deployed surface: a C++
+   library with no interface at all, and a research project. They are not
+   project stories, because every one of those carries a live demo, a product
+   screenshot and a system flow; and they are not labs, because a lab is an
+   interactive page. Inventing a screenshot for a storage engine would be a
+   fabrication, so this shelf is text-forward by design.
+
+   Two columns at 861px and up, stacked below, on the same hairline rules and
+   mono metadata as the rest of the edition.
+--------------------------------------------------------------------------- */
+.systems {
+  grid-column: 1/-1;
+  display: grid;
+  gap: clamp(36px, 4vw, 64px);
+  padding-block: clamp(48px, 6vw, 96px);
+  border-top: 1px solid var(--line);
+}
+.systems > small {
+  font: 450 11px/1 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.systems article {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  max-width: 62ch;
+}
+.systems h3 {
+  margin: 0;
+  font: 500 clamp(30px, 3.2vw, 48px) / 1.05 "Archivo Variable", sans-serif;
+  letter-spacing: -0.045em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+}
+.systems h3 em {
+  font: 450 11px/1 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-style: normal;
+}
+.systems-lede {
+  margin: 0;
+  font: 400 clamp(15px, 1.2vw, 19px) / 1.5 "Archivo Variable", sans-serif;
+}
+.systems-result {
+  margin: 0;
+  font: 500 clamp(15px, 1.2vw, 19px) / 1.45 "Archivo Variable", sans-serif;
+  color: var(--signal);
+}
+.systems-proof {
+  margin: -6px 0 0;
+  font: 450 12px/1.5 var(--mono);
+  color: var(--muted);
+}
+.systems article > a {
+  font: 550 15px/1.2 "Archivo Variable", sans-serif;
+  color: var(--signal);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.systems article > a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (min-width: 861px) {
+  .systems {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(40px, 5vw, 90px);
+  }
+  .systems > small {
+    grid-column: 1/-1;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   One gesture on the first screen.
+
+   The hero put six blocks in one 900px viewport: the eyebrow at 134, the name
+   from 188 to 559, the pitch, four actions, a 553px carousel filling the right
+   column, and a three-figure row ending at 850 of 900. Nothing led, because
+   everything arrived at once.
+
+   The type scale was never the problem - the name is 168px against a 12px
+   eyebrow, a 14:1 range - so it is untouched. What changes is density: the
+   name takes the first screen alone, and the work stack and the figures take
+   the second. Both are still above the project stories, and the scroll cue in
+   the actions row still points at them.
+--------------------------------------------------------------------------- */
+@media (min-width: 861px) {
+  .world .engineer {
+    align-items: start;
+    row-gap: clamp(60px, 9vh, 130px);
+  }
+  .world .engineer > div:first-child {
+    grid-column: 1 / -1;
+    min-height: calc(100svh - 190px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  /* An earlier rule pins both the copy and the aside to grid-row 1, which is
+     what put them on the same screen; the row has to be overridden too, not
+     just the column. */
+  .world .engineer aside {
+    grid-row: 2;
+    grid-column: 1 / 2;
+  }
+  .world .engineer .evidence {
+    grid-row: 2;
+    grid-column: 2 / -1;
+    align-self: center;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   A quieter footer.
+
+   The copy control was a 124px solid cobalt disc beside the address. Nothing
+   in the footer competes with "Build with Karthik." except that disc, and a
+   button that large says the copying matters more than the email does. It is
+   a convenience next to a mailto link, so it is sized like one: an inline
+   control in the same cobalt the other links use, keeping a 44px target.
+
+   The sliding dark fill behind it goes with the disc - there is no circle
+   left to fill - and the label no longer needs its own measure.
+--------------------------------------------------------------------------- */
+.world .terminal .address .copy-contact {
+  width: auto;
+  aspect-ratio: auto;
+  /* The disc stacked its icon over its label because it was a circle with
+     room for both. Inline, that reads as two lines rather than one control. */
+  flex-direction: row;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  border-radius: 4px;
+  overflow: visible;
+  background: none;
+  color: var(--signal);
+  gap: 8px;
+  font: 550 15px/1.2 "Archivo Variable", sans-serif;
+}
+.copy-contact svg {
+  width: 17px;
+  height: 17px;
+}
+.copy-contact::before {
+  content: none;
+}
+.copy-contact:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+/* ---------------------------------------------------------------------------
+   The hero leads with the claim, not the name.
+
+   Every reference does this. Rekhchand Sahu, Dennis Snellenberg, Adithya
+   Krishna and Vaibhav Verma all open on a sentence about the work; none of
+   them sets their own name large, because the masthead already carries it.
+   This page was 168px of "Karthik Uppari." - a name that says nothing about
+   what is inside, above a 20px line that did.
+
+   So the line and the name swap places. The claim takes the display size, its
+   last clause goes serif italic with the verifiable half in cobalt, and the
+   name drops to the quiet line underneath.
+
+   Smaller than the name was, because three lines of sentence at 168px is a
+   wall: 84px at 1440, down to 40px on a phone.
+--------------------------------------------------------------------------- */
+.world .engineer h1 {
+  font-size: clamp(38px, 5.6vw, 84px);
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  max-width: 15ch;
+  margin-block: clamp(22px, 2.6vw, 42px) clamp(18px, 2vw, 30px);
+}
+.engineer h1 span:last-child b {
+  letter-spacing: -0.025em;
+}
+.world .engineer .pitch {
+  max-width: none;
+  font: 450 clamp(13px, 1.05vw, 15px) / 1.5 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------------------
+   Numbered italic navigation, after Rekhchand Sahu's.
+
+   A plain sans row of five words reads as chrome. A number in mono against a
+   serif italic label reads as a contents page, which is what it is, and it
+   costs nothing but two declarations. The number is decorative - the button
+   already carries its own aria-label - so it is hidden from assistive tech.
+
+   The per-letter hover stays: the label keeps its own span and the letters
+   keep their stagger. Only the face and the prefix change.
+--------------------------------------------------------------------------- */
+.mast .navnum {
+  font: 450 10px/1 var(--mono);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-inline-end: 4px;
+  vertical-align: 3px;
+}
+.mast > div button > span {
+  font:
+    italic 400 1.18em/1 "Instrument Serif",
+    serif;
+  letter-spacing: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   The footer inverts to ink, after vaibhaverma.netlify.app.
+
+   On an otherwise cream site the one dark section reads as an ending rather
+   than as more page. Everything above it stays paper; this is the only place
+   the ground flips, which is the whole point of the device.
+
+   Cobalt at #2536f6 is 1.6:1 on #10100f and unreadable there, so the accent
+   becomes #8e99ff - the same lightened cobalt the dark profile-README cards
+   already use, so this introduces no new colour to the system. Text is the
+   page's own paper; the muted tone is lifted to stay above 4.5:1 on ink.
+--------------------------------------------------------------------------- */
+.world .terminal {
+  background: #10100f;
+  color: #fdfcf8;
+  --signal: #8e99ff;
+  --muted: #a3a39c;
+  --line: rgba(253, 252, 248, 0.14);
+  border-radius: 20px 20px 0 0;
+  padding-inline: clamp(20px, 5vw, 96px);
+}
+.world .terminal h2 b {
+  color: #fdfcf8;
+}
+.world .terminal h2 i {
+  color: var(--signal);
+}
+.world .terminal .education,
+.world .terminal small {
+  color: var(--muted);
+}
+.world .terminal .address a {
+  color: #fdfcf8;
+  text-decoration-color: rgba(253, 252, 248, 0.35);
+}
+.world .terminal .address .copy-contact {
+  color: var(--signal);
+}
+.world .terminal .footerlinks :is(a, button) {
+  color: #fdfcf8;
+}
+.world .terminal .footerlinks :is(a, button):is(:hover, :focus-visible) {
+  color: var(--signal);
+}
+.world .terminal .shortcut {
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+/* ---------------------------------------------------------------------------
+   The opening's status line and progress rule.
+
+   Both reference openings narrate while they load rather than showing a bare
+   wordmark: Rekhchand's cycles "HOLD TIGHT" to "HI THERE!" over a filling
+   rule. The rule is scaled on the x axis, not animated in width, so it stays
+   on the compositor.
+--------------------------------------------------------------------------- */
+.curtain .opening-status {
+  margin: 14px 0 0;
+  font: 450 11px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(20, 20, 18, 0.55);
+}
+.curtain .opening-rule {
+  width: min(260px, 42vw);
+  height: 1px;
+  margin-top: 22px;
+  background: rgba(20, 20, 18, 0.16);
+  overflow: hidden;
+}
+.curtain .opening-rule i {
+  display: block;
+  height: 100%;
+  background: var(--signal);
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .curtain .opening-status,
+  .curtain .opening-rule {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The result, set as a figure.
+
+   Every project carried a `result` - "85.7% recall@3", "0 of 44 attacks ran",
+   "200 deliveries · 1 record" - and none of them appeared on the page; they
+   were only inside the case-study dialog. vaibhaverma.netlify.app hangs each
+   project on exactly this: two serif-italic figures beside the prose. These
+   are the numbers that were reproduced from their own commands, so they are
+   the strongest thing each row has and they were invisible.
+
+   Serif italic in cobalt, a step below the project's name so it reads as
+   evidence rather than as a second title.
+--------------------------------------------------------------------------- */
+.story-result {
+  margin: 20px 0 0;
+}
+.story-result em {
+  font:
+    italic 400 clamp(30px, 3.4vw, 54px) / 1
+    "Instrument Serif",
+    serif;
+  letter-spacing: -0.02em;
+  color: var(--signal);
+  font-style: italic;
+}
+@media (max-width: 759px) {
+  .story-result {
+    order: 5;
+  }
+  .story-stack {
+    order: 6;
+  }
+  .story-actions {
+    order: 7;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The greeting cycle carries the opening now, so it is sized to be read
+   rather than to sit under the wordmark as a status. Dennis Snellenberg's
+   greetings are the whole of his opening; here they share it with the name.
+
+   A fixed min-height keeps the line from reflowing as the scripts change
+   width - Telugu and Japanese set much wider than "Hola" - which would
+   otherwise nudge the rule below it on every swap.
+--------------------------------------------------------------------------- */
+.curtain .opening-status {
+  margin-top: 20px;
+  min-height: 1.6em;
+  display: grid;
+  place-items: center;
+  font: 400 clamp(17px, 1.7vw, 24px) / 1.5 "Instrument Serif", serif;
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--signal);
+}
+
+/* ---------------------------------------------------------------------------
+   The dated strip, after adikrz.netlify.app.
+
+   A row of years read left to right, each a small mono date, a name, and one
+   italic line. It gives the story section a spine the prose alone did not
+   have, and it puts the dates where someone scanning can find them.
+
+   Five columns at 861px and up, each with a hairline over it so the row reads
+   as a ruled table; a stacked list below that, where five columns would be
+   40px wide.
+--------------------------------------------------------------------------- */
+.world .timeline {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 26px;
+  margin: clamp(44px, 6vw, 86px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.world .timeline li {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.timeline-year {
+  font: 450 11px/1 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.world .bio.personal .timeline h4 {
+  margin: 0;
+  font: 500 clamp(17px, 1.5vw, 21px) / 1.15 "Archivo Variable", sans-serif;
+  letter-spacing: -0.025em;
+}
+.world .bio.personal .timeline p {
+  margin: 0;
+  font:
+    italic 400 clamp(13px, 1.05vw, 15px) / 1.45 "Instrument Serif",
+    serif;
+  color: var(--muted);
+}
+@media (min-width: 861px) {
+  .timeline {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(18px, 2.2vw, 40px);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The dark close, centred, after vaibhaverma.netlify.app.
+
+   His closing section centres everything on the dark ground: the sentence,
+   the two actions, the links, and one quiet availability line. Centring it
+   makes the footer read as an ending rather than as another left-aligned
+   section that happens to be dark.
+
+   861px and up only. On a phone the column is already the width of the
+   screen, so centring there just makes the ragged edges worse.
+--------------------------------------------------------------------------- */
+@media (min-width: 861px) {
+  .world .terminal {
+    text-align: center;
+    justify-items: center;
+  }
+  .world .terminal h2 {
+    margin-inline: auto;
+  }
+  .world .terminal .address {
+    justify-content: center;
+  }
+  .world .terminal .footerlinks {
+    justify-content: center;
+    width: 100%;
+  }
+  .world .terminal small {
+    justify-content: center;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Section redesign — the five artboards signed off on the design canvas.
+
+   The four reference portfolios all alternate ground rather than running one
+   colour end to end, and they open on the dark one. The page did the opposite:
+   cream throughout, with the footer the only inversion. Here the hero, the
+   story and the close sit on ink and the work and labs sections stay on
+   cream, so the page reads as five chapters instead of one long scroll.
+
+   New class names (hx-, fx-, ink) rather than overrides, so none of this
+   fights the 4,500 lines above it.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.world .chapter.ink {
+  background: var(--paper);
+  color: var(--base);
+  --line: rgba(253, 252, 248, 0.14);
+  --muted: #a3a39c;
+  /* Cobalt at 5.59:1 on cream drops to 2.1:1 on ink, so the accent lightens
+     to #8e99ff here — same hue, legible on the dark ground. */
+  --signal: #8e99ff;
+}
+.world .chapter.ink :is(a, button):focus-visible {
+  outline: 2px solid #8e99ff;
+  outline-offset: 3px;
+}
+
+/* The masthead paints a cream gradient over whatever is under it, which on an
+   ink section left a pale bar across the top. It follows the ground now. */
+:root[data-ground="ink"] .mast {
+  background: linear-gradient(
+    #10100f 46%,
+    rgba(16, 16, 15, 0.94) 74%,
+    rgba(16, 16, 15, 0)
+  );
+  color: var(--base);
+}
+:root[data-ground="ink"] .mast :is(button, a) { color: var(--base); }
+/* Above 760px the gradient above is switched off and the backdrop is drawn by
+   .mast::before, a full-bleed frosted sheet tinted with --base. That sheet is
+   what put a cream band across the top of the ink hero; the gradient rule
+   alone never touched it. */
+:root[data-ground="ink"] .mast::before {
+  background: color-mix(in srgb, #10100f 84%, transparent);
+}
+:root[data-ground="ink"] .mast .navnum,
+:root[data-ground="ink"] .mast small { color: #a3a39c; }
+/* The current item is marked with --paper, which is the ink itself, so on a
+   dark ground the section you are in was the one word you could not read. */
+:root[data-ground="ink"] .mast button:is(:hover, [aria-current]) { color: #fdfcf8; }
+:root[data-ground="ink"] .mast [aria-current] sup { color: #fdfcf8; }
+:root[data-ground="ink"] .mast button[aria-current] span { border-bottom-color: #8e99ff; }
+:root[data-ground="ink"] .ruler i { border-right-color: #10100f; }
+@media (prefers-reduced-motion: no-preference) {
+  .mast { transition: background .45s cubic-bezier(.22,1,.36,1), color .45s cubic-bezier(.22,1,.36,1); }
+}
+
+/* ── 01 Hero ─────────────────────────────────────────────────────────── */
+
+.world .signal.ink {
+  height: auto;
+  min-height: 100svh;
+  padding-block: clamp(96px, 12vh, 150px) clamp(40px, 5vh, 64px);
+  display: flex;
+  align-items: stretch;
+}
+.hx {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(22px, 2.4vh, 30px);
+  width: 100%;
+}
+.hx-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hx-eyebrow i {
+  width: 26px;
+  height: 1px;
+  background: #2536f6;
+  flex: none;
+}
+/* .world :is(h1, h2) sets Instrument Serif at weight 400 and beats a single
+   class, so the claim is scoped past it rather than marked important. */
+.world .signal .hx-claim {
+  margin: 0;
+  max-width: 17ch;
+  font:
+    600 clamp(42px, 7.4vw, 108px)/0.98 "Archivo Variable",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.045em;
+  text-transform: none;
+}
+.world .signal .hx-claim span { display: block; }
+.world .signal .hx-claim b { font-weight: inherit; }
+.world .signal .hx-claim em {
+  font:
+    italic 400 1.06em/0.96 "Instrument Serif",
+    serif;
+  letter-spacing: -0.02em;
+  color: #8e99ff;
+}
+.hx-lede {
+  margin: 0;
+  max-width: 62ch;
+  font: 400 clamp(15px, 1.25vw, 19px)/1.55 "Archivo Variable", system-ui, sans-serif;
+  color: var(--muted);
+}
+.hx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hx-chips li {
+  font: 400 12px/1 var(--mono);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 13px;
+}
+.hx-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.hx-solid,
+.hx-outline {
+  border-radius: 999px;
+  padding: 14px 27px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font: 500 15px/1 "Archivo Variable", system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.hx-solid {
+  background: #2536f6;
+  color: #fdfcf8;
+  border: 1px solid #2536f6;
+}
+.hx-outline {
+  background: none;
+  color: inherit;
+  border: 1px solid var(--line);
+}
+.chapter.ink .hx-outline { border-color: rgba(253, 252, 248, 0.3); }
+@media (prefers-reduced-motion: no-preference) {
+  .hx-solid, .hx-outline { transition: transform .15s cubic-bezier(.22,1,.36,1), background .15s, color .15s; }
+  .hx-solid:hover, .hx-outline:hover { transform: translateY(-2px); }
+}
+.hx-outline:hover { background: rgba(253, 252, 248, 0.08); }
+.chapter:not(.ink) .hx-outline:hover { background: rgba(16, 16, 15, 0.06); }
+
+.hx-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px 58px;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  margin: clamp(8px, 2vh, 22px) 0 0;
+}
+.hx-figures > div { min-width: 0; }
+.hx-figures dt {
+  font:
+    italic 400 clamp(29px, 3vw, 44px)/1 "Instrument Serif",
+    serif;
+  color: #8e99ff;
+  font-variant-numeric: tabular-nums;
+}
+.hx-figures dd {
+  margin: 7px 0 0;
+  font: 400 12px/1.5 var(--mono);
+  color: var(--muted);
+}
+.hx-figures button {
+  margin-top: 6px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  color: #8e99ff;
+  font: 400 11px/1.4 var(--mono);
+  cursor: pointer;
+}
+
+/* ── 02 Featured work ────────────────────────────────────────────────── */
+
+.fx {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: center;
+  margin: clamp(32px, 4vw, 56px) 0 clamp(48px, 6vw, 88px);
+  padding-bottom: clamp(44px, 5vw, 76px);
+  border-bottom: 1px solid var(--line);
+}
+.fx-art {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 14px;
+  overflow: hidden;
+  display: block;
+  line-height: 0;
+}
+.fx-art img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fx-art img { transition: transform .6s cubic-bezier(.22,1,.36,1); }
+  .fx-art:hover img { transform: scale(1.03); }
+}
+.fx-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.fx-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.fx-tags span {
+  font: 400 11px/1 var(--mono);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 11px;
+}
+.fx-tags .fx-brand {
+  background: #2536f6;
+  border-color: #2536f6;
+  color: #fdfcf8;
+  font-weight: 500;
+}
+.fx-pages { display: grid; }
+.fx-pages > div {
+  grid-area: 1 / 1;
+  transition: opacity .3s cubic-bezier(.22,1,.36,1);
+}
+.fx-pages > div[aria-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.world .fx-pages h3 {
+  margin: 0;
+  font: 600 clamp(24px, 2.5vw, 38px)/1.12 "Archivo Variable", system-ui, sans-serif;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  max-width: 20ch;
+}
+.fx-pages p {
+  margin: 12px 0 0;
+  font: 400 15px/1.5 "Archivo Variable", system-ui, sans-serif;
+  color: var(--muted);
+}
+.fx-pages em {
+  font:
+    italic 400 clamp(21px, 2vw, 30px)/1.1 "Instrument Serif",
+    serif;
+  color: #2536f6;
+  font-variant-numeric: tabular-nums;
+}
+.fx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.fx-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 11px/1 var(--mono);
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.fx-controls span { margin-right: auto; }
+.fx-controls button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 15px;
+}
+.fx-controls button:hover { background: rgba(16, 16, 15, 0.06); }
+
+@media (max-width: 860px) {
+  .fx { grid-template-columns: minmax(0, 1fr); }
+  .hx-figures { gap: 24px 34px; }
+}
+
+/* ── 03 Story ────────────────────────────────────────────────────────── */
+/* The dated strip and the two prose columns already exist; this is the
+   ground change and the contrast it needs. */
+.world .history.ink {
+  border-radius: 20px 20px 0 0;
+  padding-inline: clamp(20px, 5vw, 96px);
+}
+.world .history.ink + .chapter {
+  border-radius: 20px 20px 0 0;
+  background: var(--base);
+  position: relative;
+  margin-top: -20px;
+  padding-top: clamp(84px, 8vw, 160px);
+}
+
+/* ── 05 Close ────────────────────────────────────────────────────────── */
+/* Rekhchand's answer to where the name goes once the hero carries a claim:
+   enormous, at the very end, between two rules. Decorative — the name is
+   already in the masthead and the contact details, so it is hidden from
+   assistive tech and never read twice. */
+.closemark {
+  grid-column: 1 / -1;
+  border-block: 1px solid var(--line);
+  padding-block: clamp(10px, 1.6vw, 22px);
+  margin-block: clamp(26px, 4vw, 54px) clamp(18px, 2.4vw, 32px);
+  overflow: hidden;
+  line-height: 0.82;
+}
+.closemark span {
+  display: block;
+  font:
+    400 clamp(46px, 11vw, 168px)/0.82 "Instrument Serif",
+    serif;
+  letter-spacing: -0.03em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* The current nav item's label carries its own --paper colour at a higher
+   specificity than the button, so on an ink ground the one word naming where
+   you are went black on black. */
+:root[data-ground="ink"] .mast button[aria-current] span { color: #fdfcf8; }
+
+/* Story prose ran in a single 533px column with the right half of a 1440px
+   screen empty — the gap he kept pointing at. Two columns under the heading,
+   as adikrz and Vaibhav both set it. */
+@media (min-width: 900px) {
+  .world .history .personal-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(36px, 5vw, 92px);
+    align-items: start;
+  }
+  .world .history .personal-copy > :is(.personal-label, h3) {
+    grid-column: 1 / -1;
+  }
+  .world .history .personal-copy p { margin-top: 0; }
+  .world .history .personal-copy p:nth-of-type(1) { grid-column: 1; }
+  .world .history .personal-copy p:nth-of-type(2) { grid-column: 2; grid-row: 3; }
+  .world .history .personal-copy p:nth-of-type(3) {
+    grid-column: 2;
+    grid-row: 4;
+    margin-top: 1.1em;
+  }
+}
+
+/* The outcome sentence is a headline here, not a paragraph: at 20ch it broke
+   into five lines and pushed the controls off the screen. */
+.world .fx-pages h3 {
+  font-size: clamp(22px, 2.1vw, 31px);
+  max-width: 26ch;
+}
+
+/* .world :is(..., .history h3, ...) paints the story heading #52524f, which is
+   2.1:1 on ink. The grey-to-emphasis device belongs to the cream ground; on
+   the dark one the heading is cream and the italic carries the accent. */
+.world .history.ink h3 { color: #fdfcf8; }
+.world .history.ink .personal-label { color: #8e99ff; }
+
+/* .bio.personal is a two-column grid whose second column the dated strip no
+   longer occupies — it spans the full row — so half of a 1440px screen sat
+   empty. One column here, with the prose splitting inside it. */
+@media (min-width: 900px) {
+  .world .history.ink .bio.personal {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .world .history.ink .bio.personal p { max-width: 58ch; }
+}
+
+/* ── Opening ─────────────────────────────────────────────────────────── */
+/* The curtain was cream because the hero was. Now the hero is ink, and a
+   cream sheet lifting off a dark page is a flash in the wrong direction: the
+   references all open dark and stay dark into the hero, so the join is
+   invisible and the page looks like it was already there.
+
+   The sheet itself no longer moves — five columns leave in sequence and the
+   hero is underneath them the whole time. */
+@media (min-width: 1px) {
+  .curtain {
+    background: #10100f;
+    color: #fdfcf8;
+    border-bottom: 0;
+    overflow: hidden;
+  }
+  .curtain .opening-panels {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    z-index: -1;
+  }
+  .curtain .opening-panels i {
+    background: #10100f;
+    /* A hairline of cobalt on the leading edge, so the columns read as five
+       and not as one block with seams. */
+    box-shadow: inset -1px 0 0 rgba(37, 54, 246, 0.35);
+  }
+  .curtain .opening-status { color: #8e99ff; }
+  .curtain .opening-rule { background: rgba(253, 252, 248, 0.18); }
+  .curtain .opening-rule i { background: #8e99ff; }
+  .curtain small { color: #a3a39c; }
+  .curtain .opening-name { color: #fdfcf8; }
+  .curtain .opening-name i { color: #8e99ff; }
+}
+
+/* The cover travels inside its frame, so it has to be taller than the frame
+   or the parallax would expose a strip of ground at the top and bottom. */
+.fx-art {
+  aspect-ratio: 3 / 2;
+}
+.fx-art img {
+  height: 114%;
+  object-fit: cover;
+  margin-top: -7%;
+}
+/* The line wrappers SplitText adds need to clip, and must not change how the
+   text itself sits. */
+.fx-line { will-change: transform; }
+
+/* The figure links were an 18px-high hit area on a phone. The rule stays on
+   the text, the target grows around it. */
+.hx-figures button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Consistency pass
+
+   Measured across all six sections at 1440 with every scroll trigger settled.
+   Three things disagreed with themselves rather than with the design.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* 1. Four typefaces were rendering, not three. Six elements asked for Arial
+      or the generic monospace by name, so they fell out of the family the
+      rest of the page is set in — a face nobody chose, on a site whose whole
+      argument is that the details were checked. Sizes and weights unchanged;
+      only the family. */
+.matrix .network b,
+.results,
+.lab-print span i,
+.history-band i,
+.world .terminal .footerlinks button:last-child span {
+  font-family: "Archivo Variable", system-ui, sans-serif;
+}
+.lab-film > div:first-child,
+.reel label,
+.reel strong {
+  font-family: var(--mono);
+}
+
+/* 2. Eight different corner radii were in play — 4, 6, 9, 14, 20, 40, 999 and
+      50%. AGENTS.md bans mismatched radii and the references each hold one or
+      two. Four here, by role: pills and dots stay round, media frames and
+      cards take 14, section joins keep their 20, and small chrome lands on 8
+      instead of three different small values. */
+.skip { border-radius: 8px; }
+.mast .markword-id { border-radius: 8px; }
+.copy-contact,
+.shortcut { border-radius: 8px; }
+.index-types button { border-radius: 999px; }
+
+/* 3. Five alphas were doing the job of one hairline on the cream ground
+      (.07, .11, .137, .19, .25) and one element carried the browser's own
+      default border, which is a grey nobody picked. The dominant .11 is the
+      token; these two were the ones far enough off it to read as a different
+      weight. */
+.browse-work button { border-color: var(--line); }
+.lab-film > div { border-color: var(--line); }
+
+/* 4. Four controls were still under the 44px minimum at 390: the skip link
+      (34), "Try retrieval" (34), the footer resume link (13) and the email
+      address (29). Each grows its hit area without moving its text — the
+      footer links keep their baseline because the extra height is centred on
+      it. */
+.skip { min-height: 44px; display: inline-flex; align-items: center; }
+.world .manifesto .links button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+@media (max-width: 759px) {
+  .world .terminal .footerlinks :is(a, button),
+  .world .terminal .address a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+/* The last one was not in the footer at all — it is the resume link in the
+   story section's sheet header. */
+.world .sheet-head a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 5. The page had two left edges. The masthead, the hero and every cream
+      section align their content at the 36px gutter; the story and the close
+      were inset to 72px, so the text shifted sideways as you scrolled from
+      one section into the next. All four references hold one alignment column
+      down the whole page. The rounded top of each ink panel still reads as a
+      panel without the extra inset. */
+@media (min-width: 760px) {
+  .world .history.ink,
+  .world .terminal {
+    padding-inline: var(--gutter);
+  }
+}
+
+/* 6. The close mark was shrink-to-fit inside the footer grid, so its rules
+      stopped short of the page edges and the name sat at about half the
+      measure — the opposite of the effect, which depends on the name running
+      the full width between two full-width rules. 14 characters of Instrument
+      Serif set about 4.7x the font size wide, so 19.6vw fills the column at
+      any width without ever wrapping. */
+.closemark {
+  width: 100%;
+  justify-self: stretch;
+}
+.closemark span {
+  font-size: clamp(42px, 19.3vw, 290px);
+}
+/* The glyphs set fractionally wider at small sizes, so the same ratio that
+   fills a 1440px column overruns a 390px one by a few pixels. */
+@media (max-width: 760px) {
+  .closemark span { font-size: 18.4vw; }
+}
+
+/* 7. Eight lines in the experience and education lists were painted #10100f
+      and #52524f — the ink itself and a grey tuned for cream. On the dark
+      ground that is a 1.0 contrast ratio: the role titles were not low
+      contrast, they were invisible. The dates and institutions above them
+      still showed, which is exactly why it was easy to miss.
+
+      Caught by measuring every text node against the colour actually behind
+      it, not by looking at the section. */
+.world .history.ink .record > div > p { color: #fdfcf8; }
+.world .history.ink .record > p { color: #a3a39c; }
+.world .history.ink .record strong,
+.world .history.ink .record h4,
+.world .history.ink .sheet-head :is(p, a) { color: #fdfcf8; }
+.world .history.ink .record small { color: #a3a39c; }
+
+/* The back-to-top arrow sat at 2.58 on the footer ground. */
+.world .terminal .footerlinks button:last-child span { color: #10100f; }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Tighter project grid
+
+   Five projects at 716px each is 3,580px of scrolling before the labs, and
+   the work section ran to 6,575px — seven screens. Rekhchand and Adithya
+   both put their projects in a grid and keep the detail behind a click.
+
+   Two up, cover on top, with the last one running full width so the row
+   closes rather than leaving a hole. Nothing is removed: every sentence,
+   the stack list and the flow line are all still here, just at card scale.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@media (min-width: 900px) {
+  /* .world .artifacts .folio.stories is set to display:block further up, so
+     the six-column track it declares never existed and span-3 did nothing.
+     Same selector, later in the file. */
+  .world .artifacts .folio.stories {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: clamp(28px, 3vw, 56px);
+    row-gap: 0;
+    align-items: start;
+  }
+  /* The shelves below the projects are not cards; they keep the full row. */
+  .world .artifacts .folio.stories > :is(.more, .systems, .cover) {
+    grid-column: 1 / -1;
+  }
+  .folio .work-story {
+    grid-column: span 3;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(16px, 1.4vw, 22px);
+    align-content: start;
+    /* 102px top and bottom on every card was 1,020px of the section's height
+       on its own. */
+    padding-block: clamp(30px, 2.6vw, 44px);
+  }
+  /* Every second card used to mirror its layout - copy right, visual left -
+     by placing both into explicit grid columns. In a one-column card those
+     placements survive and build an implicit second column, which is why the
+     right-hand covers came out about 90px wide. Cleared, then ordered. */
+  .folio .work-story:nth-child(even) :is(.story-copy, .story-visual) {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  /* The cover leads. In source order the copy comes first, which is right for
+     a screen reader and wrong for the eye. */
+  .folio .work-story .story-visual { order: -1; }
+  .folio .work-story:last-of-type {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(32px, 4vw, 72px);
+    align-items: center;
+  }
+  .folio .work-story:last-of-type .story-visual { order: 0; }
+  .folio .work-story .project-window {
+    aspect-ratio: 16 / 10;
+    width: 100%;
+    display: block;
+    overflow: hidden;
+  }
+  .folio .work-story .project-window > * {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .folio .work-story h3 { font-size: clamp(27px, 2.5vw, 42px); }
+  .folio .work-story:last-of-type h3 { font-size: clamp(34px, 3.4vw, 58px); }
+  .folio .work-story .story-question { font-size: clamp(17px, 1.45vw, 21px); }
+  .folio .work-story .story-text { font-size: 15px; max-width: 46ch; }
+  .folio .work-story .story-copy { gap: 10px; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Hero: the folder
+
+   Three of the four references run a type-only hero, so the right side is a
+   composition rather than a hole. This fills it with work rather than
+   decoration, in the shape adikrz uses for his atelier: a back panel, the
+   project covers standing in it, and a frosted front they show through.
+
+   Positioned over the hero rather than placed in a grid with it - making .hx
+   a two-column grid re-flowed the claim into five lines and scrambled the
+   row order, because its children are a flex column meant to stack. The copy
+   yields width instead.
+
+   Hidden from assistive tech: every project in it is named again, with its
+   full case study, one screen below.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.hx-folder { display: none; }
+
+@media (min-width: 1140px) {
+  .world .signal.ink { position: relative; }
+  .world .signal.ink .hx > :not(.hx-figures) { max-width: 58%; }
+  /* The claim sizes off the viewport, so in 58% of the width it wrapped to
+     five lines. Capped to the measure it now has. */
+  .world .signal .hx-claim { font-size: clamp(40px, 5.1vw, 78px); }
+
+  .hx-folder {
+    display: block;
+    position: absolute;
+    right: calc(var(--gutter) + 10px);
+    top: 50%;
+    width: 386px;
+    height: 330px;
+    margin-top: -175px;
+  }
+
+  /* The back of the folder, with its tab. */
+  .hx-folder-back {
+    position: absolute;
+    inset: 84px 0 0;
+    border-radius: 6px 16px 16px 16px;
+    background: #1b1b19;
+    border: 1px solid rgba(253, 252, 248, 0.1);
+  }
+  .hx-folder-back::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -17px;
+    width: 132px;
+    height: 20px;
+    border-radius: 6px 10px 0 0;
+    background: #1b1b19;
+    border: 1px solid rgba(253, 252, 248, 0.1);
+    border-bottom: 0;
+  }
+
+  /* The covers, standing in the pocket. */
+  .hx-folder-items {
+    position: absolute;
+    inset: 0;
+  }
+  .hx-folder-items figure {
+    position: absolute;
+    left: 50%;
+    top: 58px;
+    width: 178px;
+    margin: 0 0 0 -89px;
+    padding: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #10100f;
+    border: 1px solid rgba(253, 252, 248, 0.14);
+    transform:
+      translateX(calc((var(--i) - 1.5) * 44px))
+      translateY(calc(var(--i) * 7px))
+      rotate(calc((var(--i) - 1.5) * 4deg));
+    transform-origin: 50% 150%;
+    z-index: calc(4 - var(--i));
+  }
+  .hx-folder-items img {
+    display: block;
+    width: 100%;
+    height: 118px;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+
+  /* The frosted front. The covers behind it stay visible and go soft, which
+     is the whole trick: it reads as a pocket rather than a card stack. */
+  .hx-folder-front {
+    position: absolute;
+    inset: 136px 0 0;
+    border-radius: 4px 4px 16px 16px;
+    background: rgba(240, 239, 233, 0.09);
+    border: 1px solid rgba(253, 252, 248, 0.17);
+    border-top-color: rgba(253, 252, 248, 0.26);
+    -webkit-backdrop-filter: blur(9px) saturate(1.2);
+    backdrop-filter: blur(9px) saturate(1.2);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hx-folder-items figure {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hx-folder:hover .hx-folder-items figure {
+      transform:
+        translateX(calc((var(--i) - 1.5) * 76px))
+        translateY(-34px)
+        rotate(calc((var(--i) - 1.5) * 7deg));
+    }
+  }
+}
+
+/* The product sat 4% inside its cover, so the cover was a 26px rim and the
+   card read as a screenshot in a box. adikrz floats the product in the field
+   with room around it, which is what makes his grid look composed rather than
+   captured. Same here: the cover becomes the ground, the product sits on it. */
+@media (min-width: 900px) {
+  /* .folio .cover[data-product] .project-reel sets 4% at four classes, so a
+     three-class rule never reached it. */
+  .folio .work-story .cover[data-product] .project-reel {
+    inset: 11% 12%;
+    border-radius: 5px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(16, 16, 15, 0.14);
+  }
+  .folio .work-story .cover[data-product] .artwork img {
+    object-fit: cover;
+  }
+}
+
+/* The character field behind the close. Decorative and behind everything, so
+   it never takes a click and never sits over text. */
+.field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: inherit;
+}
+.world .terminal { position: relative; }
+.world .terminal > :not(.field) { position: relative; z-index: 1; }
+
+/* The lab plates are taller than the 3:2 covers, and the artwork image had no
+   object-fit, so it stretched - which a photograph forgives and a drawn
+   diagram does not. */
+.folio .more .artwork img { object-fit: cover; }
+
+/* Skill details share one edge so the evidence link stays with its stack. */
+.world .skills .work-row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr 1fr;
+  gap: .45rem 2rem;
+  align-items: center;
+  text-align: left;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--line);
+}
+.world .work-row strong {
+  grid-row: 1 / 3;
+  font: 400 clamp(32px,3.2vw,56px)/1.05 var(--serif);
+  letter-spacing: -.035em;
+}
+.world .work-row :is(span,small) { text-align: right; grid-column: 2; }
+.world .work-row span { font-size: 16px; }
+.world .work-row small { font-size: 13px; }
+.world .work-row:is(:hover,:focus-visible) strong { color: var(--signal); }
+:is(.world,.directory) .peek { aspect-ratio: 1; box-shadow: none; }
+:is(.world,.directory) .peek::after {
+  content: "View";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: #2536f6;
+  color: #fdfcf8;
+  font-size: 16px;
+}
+@media (max-width: 759px) {
+  .world .skills .work-row { grid-template-columns: 1fr; }
+  .world .work-row :is(strong,span,small) {
+    grid-area: auto;
+    text-align: left;
+    justify-self: start;
+  }
+}
+
+/* Eight reading sizes. The closing wordmark fits the available width like
+   an illustration, independent of the text scale. */
+:root {
+  --type-label: 12px;
+  --type-meta: clamp(12px, 1vw, 15px);
+  --type-body: 16px;
+  --type-lead: clamp(18px, 1.4vw, 21px);
+  --type-title: clamp(22px, 2.5vw, 36px);
+  --type-figure: clamp(30px, 3.2vw, 52px);
+  --type-display: clamp(42px, 5.1vw, 90px);
+  --type-banner: clamp(48px, 6.4vw, 112px);
+}
+.mast button[data-sound] { min-width: 44px; min-height: 44px; }
+.mast .markword .markword-name, .mast button.mobile-menu { font-size: var(--type-body); }
+.mast > div button span i { font-size: var(--type-lead); }
+.mast :is(.navnum, .markword-name small), .shortcut,
+.world .chapter :is(.hx-eyebrow,.hx-chips li,.hx-figures dd,.hx-figures button,
+  .browse-work button,.fx-tags span,.fx-controls span,.story-stack li,.story-path li,
+  .story-kicker,.systems small,.systems h3 em,.systems-proof,.more small,.personal-label,
+  .trace span,.timeline-year,.record small,.lab-film > div:first-child) {
+  font-size: var(--type-label);
+}
+.world .chapter :is(.sheet-head p,.sheet-head a,.work-row small,.links a,.links button,
+  .record div p,.results,.shortcut,.story-actions a,.story-actions button),
+.skip { font-size: var(--type-meta); }
+.world .chapter :is(.hx-solid,.hx-outline,.fx-controls button,.fx-pages p,.story-text,
+  .systems a,.systems-lede,.systems-result,.record > p,.education,.work-row span,.answer code) {
+  font-size: var(--type-body);
+}
+.world .chapter :is(.hx-lede,.story-question,.answer,.personal-copy p),
+.world .folio .work-story .story-question { font-size: var(--type-lead); }
+.world .chapter :is(.fx-pages h3,.address a,.history-band i,.fx-pages em),
+.world .folio .work-story h3 { font-size: var(--type-title); }
+.world .chapter :is(.hx-figures dt,.systems h3,.story-result em,.record strong,
+  .work-row strong,.endcard,.weather), .world .folio .work-story:last-of-type h3 {
+  font-size: var(--type-figure);
+}
+.world .signal .hx-claim, .world .signal .hx-claim em,
+.world .chapter .browse-work > span { font-size: var(--type-display); }
+.world .history .history-band > div, .world .history .personal-copy h3,
+.world .folio .more > a > span, .world .terminal h2.mask { font-size: var(--type-banner); }
+/* Keep the effective size on the element that owns the text, including
+   the narrow footer and the project links when their labels shrink. */
+.world .history .sheet h3, .world .terminal.chapter small,
+.world .terminal .footerlinks small { font-size: var(--type-label); }
+.world .bio.personal .timeline p, .world .terminal .address .copy-contact {
+  font-size: var(--type-meta);
+}
+.world .bio.personal .timeline h4,
+.world .terminal .footerlinks button:last-child span { font-size: var(--type-lead); }
+.world .architecture .manifesto .statement { font-size: var(--type-figure); }
+.world .work-story .story-actions :is(a,button) { min-width: 44px; }
+@media (max-width: 759px) {
+  .world .chapter .trace span { font-size: var(--type-label); letter-spacing: -.04em; }
+  .world .chapter .trace { grid-template-columns: 1fr 1fr 1.6fr 1fr 1.2fr; }
+  .world .chapter .browse-work > span { font-size: var(--type-figure); }
+  .world .terminal h2.mask { font-size: 18.4vw; }
+  .world .chapter .hx-chips li { padding-inline: 8px; }
+}
+
+/* The band advances by one equal phrase so its seam stays invisible. */
+.world .history.ink .history-band em { color: #8e99ff; }
+.history-band > div { display: flex; }
+.history-band > div > span { flex: none; padding-right: .25em; }
+.world .signal .hx-claim b, .world .signal .hx-claim em { display: inline-block; }
+
+/* Keep the three printed inserts tall enough to show through the pocket.
+   The front is clipped separately so its blur reaches the entire stack. */
+.world .hx .hx-folder {
+  display: block;
+  position: relative;
+  width: min(70vw, 340px);
+  height: auto;
+  aspect-ratio: 1.25;
+  margin: 1rem auto;
+  isolation: isolate;
+  container-type: inline-size;
+}
+.hx-folder .hx-folder-back {
+  position: absolute;
+  inset: 10% 6% 0;
+  background: #1b1b19;
+  border: 1px solid rgba(253,252,248,.17);
+  border-radius: 6cqw;
+}
+.hx-folder-back::before { display: none; }
+.hx-folder .hx-folder-items { position: absolute; inset: 0; }
+.hx-folder .hx-folder-items figure {
+  position: absolute;
+  width: 46%;
+  height: 81%;
+  top: 5%;
+  left: 27%;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(253,252,248,.17);
+  border-radius: 2cqw;
+  background: #f0efe9;
+  color: #10100f;
+  transform-origin: center;
+  transform: translate(var(--offset),var(--lift)) rotate(var(--angle));
+}
+.hx-folder-items figure:first-child { --offset: -35%; --lift: 0%; --angle: -13deg; z-index: 3; }
+.hx-folder-items figure:nth-child(2) {
+  --offset: 2%; --lift: 5%; --angle: -3deg; z-index: 2;
+  background: #2536f6; color: #fdfcf8;
+}
+.hx-folder-items figure:last-child {
+  --offset: 38%; --lift: 13%; --angle: 10deg; z-index: 1;
+  background: #10100f; color: #8e99ff;
+}
+.hx-folder-items figcaption {
+  font: 400 8cqw/1 var(--serif);
+  letter-spacing: -.045em;
+  padding: 3cqw 2cqw;
+}
+.hx-folder .hx-folder-items img { width: 100%; height: 78%; object-fit: cover; display: block; }
+.hx-folder .hx-folder-front {
+  position: absolute;
+  inset: 31% 0 0;
+  z-index: 4;
+  background: rgba(253,252,248,.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  clip-path: polygon(0 0, 48% 0, 60% 19%, 100% 19%, 94% 100%, 6% 100%);
+  border-radius: 5cqw;
+  pointer-events: none;
+}
+@media (min-width: 1140px) {
+  .world .hx .hx-folder {
+    position: absolute;
+    width: min(31vw, 440px);
+    top: 43%;
+    right: 6vw;
+    margin: 0;
+    translate: 0 -50%;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .world .hx-folder:hover .hx-folder-items figure {
+    transform: translate(calc(var(--offset) * 1.22),calc(var(--lift) - 13%)) rotate(var(--angle));
+  }
+}
+
+/* A complete product screen with room for the parallax travel on both sides. */
+.world .fx .fx-art {
+  display: grid;
+  place-items: center;
+  background: #f0efe9;
+  padding: 7%;
+}
+.world .fx .fx-art img {
+  width: 100%;
+  height: auto;
+  margin: 0;
+  object-fit: contain;
+  border-radius: 6px;
+  transition: none;
+}
+@media (max-width: 759px) {
+  .world .fx .fx-art { padding: 4%; }
+}
+
+/* Keep the skill name and its proof visible either side of the moving cover. */
+.world .skills .work-row strong {
+  font: 400 var(--type-figure)/1.08 "Archivo Variable", sans-serif;
+  letter-spacing: -.045em;
+}
+@media (min-width: 760px) {
+  .world .skills .work-row {
+    padding: clamp(36px,4vw,72px) 4%;
+    grid-template-columns: 45% 40%;
+    justify-content: space-between;
+  }
+  .world .skills .work-row strong { font-size: clamp(36px,4vw,74px); }
+  :is(.world,.directory) .peek {
+    width: min(29vw, 43vh, 390px);
+    border-radius: 0;
+    transition: opacity .15s var(--ease-enter), transform .3s var(--ease-enter);
+  }
+  :is(.world,.directory) .peek img { transition: opacity .15s var(--ease-enter); }
+}
+
+/* The headline can use the full measure now that it stands alone. */
+@media (min-width: 1140px) {
+  .world .signal.ink .hx > .hx-claim { max-width: none; font-size: var(--type-banner); }
+  .world .signal.ink .hx .hx-claim em { font-size: inherit; }
+  .world .signal.ink .hx-figures { justify-content: space-between; }
+}
+
+/* The same optical frame holds every native screen. A fine registration
+   grid stays visible around the poster and recedes during playback. */
+.world .chapter .cover.exhibit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8/5;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: #2536f6;
+  background-image: linear-gradient(#fdfcf81a 1px, transparent 1px),
+                    linear-gradient(90deg,#fdfcf81a 1px, transparent 1px);
+  background-size: 6.25% 10%;
+  border-radius: 0;
+}
+.world .chapter .exhibit:is([data-film="agentgate"],[data-film="spendlog"],[data-film="evalkit"],[data-film="nanoscope"]) {
+  background-color: #10100f;
+}
+.world .chapter .exhibit .scene {
+  position: relative;
+  width: 88%;
+  aspect-ratio: 8/5;
+  height: auto;
+  overflow: hidden;
+  border: 1px solid #fdfcf833;
+  border-radius: 6px;
+}
+.world .chapter .exhibit .scene :is(img,video) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: none;
+  border-radius: 0;
+}
+.exhibit video { opacity: 0; transition: opacity .15s var(--ease-enter); }
+.exhibit video.playing { opacity: 1; }
+.world .chapter .fx .fx-art, .world .folio .work-story .project-window {
+  padding: 0;
+  aspect-ratio: 8/5;
+  border-radius: 0;
+}
+.world .folio.stories .more {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 24px 3vw;
+}
+.world .folio .more > small { grid-column: 1/-1; }
+.world .folio .more > a, .world .systems article > a.system-film,
+.world .manifesto .links button.play-film {
+  display: grid;
+  width: 100%;
+  height: auto;
+  gap: 16px;
+  padding: 0;
+  grid-template-columns: minmax(0,1fr);
+  margin-bottom: 24px;
+  text-align: left;
+}
+.world .folio .more > a > span { font-size: var(--type-figure); }
+.world .manifesto .links:has(.play-film) { width: 100%; }
+@media(max-width:759px) {
+  .world .folio.stories .more { grid-template-columns: minmax(0,1fr); }
+  .world .chapter .exhibit .scene { width: 94%; }
+}
+:is(.world,.directory) .peek img { object-fit: contain; background: #10100f; }
+
+/* A byline anchors the existing claim without adding another hero column. */
+.signal .hx-eyebrow .hx-byline {
+  font: 400 var(--type-title)/1.1 var(--serif);
+  letter-spacing: -.035em;
+  text-transform: none;
+  color: #fdfcf8;
+  flex: none;
+}
+.signal .hx-byline em { color: #8e99ff; }
+.signal .hx-eyebrow i { width: clamp(22px,4vw,60px); background: #8e99ff; }
+@media(max-width:600px){
+  .signal .hx-eyebrow { gap: 9px; }
+  .signal .hx-eyebrow > span { line-height: 1.5; letter-spacing: .06em; max-width: 19ch; }
+}
+.world .folio .more > a .lab-still { display: block; width: 100%; aspect-ratio: 8/5; height: auto; }
+.lab-still img { display: block; width: 100%; height: auto; }
+
+/* Four projects fill two complete rows, with no full-width last card. */
+.world .folio .work-story:last-of-type h3 { font-size: var(--type-title); }
+@media (min-width: 900px) {
+  .folio.stories .work-story:last-of-type {
+    grid-column: span 3;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(16px, 1.4vw, 22px);
+    align-items: start;
+  }
+  .folio.stories .work-story:last-of-type .story-visual { order: -1; }
+}
+
+/* The original lab illustrations use a 3:2 canvas. */
+.world .folio .more > a .lab-still { aspect-ratio: 3/2; }
+
+/* Keep the introduction beside the claim on wide screens. */
+@media (min-width: 1140px) {
+  .world .signal.ink .hx {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+    column-gap: 4vw;
+    align-content: center;
+  }
+  .world .signal.ink .hx > :not(.hx-figures) { max-width: none; }
+  .hx-eyebrow, .hx-figures { grid-column: 1 / -1; }
+  .world .signal.ink .hx > .hx-claim {
+    grid-area: 2 / 1 / 5 / 2;
+    align-self: center;
+    font-size: min(var(--type-banner), 6.2vw);
+  }
+  .hx-lede, .hx-chips, .hx-pills { grid-column: 2; }
+  .hx-lede { align-self: end; }
+  .hx-chips { align-self: center; }
+  .hx-pills { align-self: start; }
+}
+
+.world .folio.stories .more {
+  margin-top: 0;
+  padding-block: clamp(48px, 6vw, 96px);
+}
+.world .folio .more > a { margin-bottom: 0; }
+.world .folio .more { row-gap: clamp(32px, 4vw, 56px); }
+.lab-still img[src="/art/evalkit.webp"] {
+  filter: brightness(2.15) contrast(1.18);
+}
+
+/* Alternating large and small prints share a baseline in each pair. */
+.world .artifacts .folio.work-edition {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(44px, 6vw, 108px) 0;
+  width: 100%;
+  margin: 0;
+  padding: clamp(36px, 5vw, 80px) 0;
+  align-items: start;
+  justify-items: stretch;
+}
+.work-entry { min-width: 0; width: 100%; }
+@media (min-width: 760px) {
+  .world .artifacts .folio.work-edition { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .work-entry:is(:nth-child(4n+1),:nth-child(4n)) {
+    width: 75%;
+    margin-top: 16.6667%;
+  }
+  .work-entry:nth-child(4n) { justify-self: end; }
+}
+.world .work-entry > :is(a,button) {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  text-decoration: none;
+}
+.world .chapter .work-entry .cover {
+  display: grid;
+  position: relative;
+  aspect-ratio: 3/2;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+.work-caption {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .45em 0;
+  font: 400 clamp(36px, 3.45vw, 72px)/1 var(--serif);
+  letter-spacing: -.045em;
+  border-bottom: 1px solid var(--line);
+}
+.work-caption i { font: 400 .58em/1 system-ui; color: #2536f6; padding-right: .1em; }
+.work-caption::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: #2536f6;
+  transform: scaleX(var(--sweep, 1));
+  transform-origin: left;
+}
+.work-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  font: 450 clamp(10px,.85vw,14px)/1.5 var(--mono);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.work-meta span { margin-right: auto; padding-block: 14px; }
+.work-meta a { padding-block: 14px; text-decoration: none; color: var(--ink,#10100f); }
+.work-notes { font: 400 16px/1.5 "Archivo Variable", sans-serif; }
+.work-notes summary { cursor: pointer; color: #2536f6; font-size: 14px; padding-bottom: 10px; }
+.work-notes p { margin: 10px 0; max-width: 55ch; }
+.work-name .project-letter { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .work-entry > :is(a,button):is(:hover,:focus-visible) .project-letter {
+    animation: letter-jitter .3s var(--ease-enter) calc(var(--letter) * 26ms);
+  }
+}
+@keyframes letter-jitter {
+  0%,100% { translate: 0 0; }
+  22% { translate: -1px -.13em; color: #2536f6; }
+  42% { translate: 2px .04em; }
+  68% { translate: -1px -.04em; color: #2536f6; }
+}
+
+/* Keep the image motion separate from the video zoom and caption mask. */
+.print-travel { width: 100%; display: grid; place-items: center; }
+.work-caption { overflow: hidden; }
+.work-entry { --sweep: 1; }
+.work-name { display: block; }
+
+/* The art bleeds past the frame so the counter-motion never exposes an edge. */
+.world .chapter .work-entry .cover.exhibit {
+  background: #2536f6;
+  isolation: isolate;
+  container-type: inline-size;
+}
+.exhibit[data-film="play"] .device { display: contents; }
+.work-entry .print-art {
+  position: absolute;
+  inset: -5%;
+  background-image: url("/previews/studio-surfaces.webp");
+  background-size: 202% 202%;
+  background-position: var(--surface);
+  pointer-events: none;
+}
+.research-row .print-art { background-image: url("/previews/lab-surfaces.webp"); }
+.work-entry .print-travel { position: relative; }
+.work-entry .device {
+  box-sizing: content-box;
+  position: relative;
+  width: var(--screen, 73%);
+  padding: var(--rim, 1.65cqw);
+  background: #101113;
+  border-radius: 3.1cqw;
+  border: .26cqw solid var(--metal, #acafb4);
+  rotate: var(--angle, 0deg);
+  translate: var(--shift, 0) 0;
+  box-shadow: inset 0 .18cqw .2cqw #ffffff52, 0 .42cqw 0 #272828,
+    .35cqw .95cqw 1.15cqw #07091466, 1.25cqw 2.7cqw 4cqw #08080b59;
+}
+.work-entry .device::before {
+  content: "";
+  position: absolute;
+  top: .55cqw;
+  left: 50%;
+  width: .55cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #172141;
+  box-shadow: inset .08cqw .09cqw .14cqw #7795c1;
+}
+.work-entry .device::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(118deg, #ffffff20, #fff1 28%, transparent 28.2%);
+  pointer-events: none;
+}
+.world .chapter .work-entry .exhibit .scene {
+  width: 100%;
+  border: 0;
+  border-radius: 1.35cqw;
+  background: #fdfcf8;
+}
+.world .chapter .work-entry .exhibit .scene img {
+  transform: scale(var(--crop, 1));
+  transform-origin: var(--focus, center);
+}
+.work-entry [data-film="documind"] {
+  --surface: .5% .5%; --angle: -5deg; --shift: 4%; --crop: 1.95; --focus: 0% 5%;
+}
+.work-entry [data-film="agentgate"] {
+  --surface: 99.5% .5%; --angle: 3deg; --screen: 78%; --rim: 2cqw;
+  --metal: #606875; --crop: 1.52; --focus: 87% 42%;
+}
+.work-entry [data-film="recoverflow"] {
+  --surface: .5% 99.5%; --angle: -3deg; --screen: 75%; --crop: 1.52; --focus: 0% 64%;
+}
+.work-entry [data-film="cognispace"] {
+  --surface: 99.5% 99.5%; --angle: 6deg; --shift: -3%; --crop: 1.35; --focus: 84% 28%;
+}
+.work-entry [data-film="tinygpt"] { --surface: .5% .5%; --angle: -4deg; }
+.work-entry [data-film="evalkit"] { --surface: 99.5% .5%; --angle: 4deg; }
+.work-entry [data-film="kvstore"] {
+  --surface: .5% 99.5%; --shift: 6%; --metal: #545861; --crop: 1.5; --focus: 0% 100%;
+}
+.work-entry [data-film="nanoscope"] { --surface: 99.5% 99.5%; --angle: -4deg; }
+@media(max-width:759px) {
+  .work-entry .device { width: 77%; }
+}
+.work-edition > .work-entry > .work-links {
+  float: right;
+  display: flex;
+  gap: 14px;
+  font: 450 12px/1.4 var(--mono);
+}
+.work-links a { padding-block: 14px; color: inherit; text-decoration: none; }
+.work-links a:hover { color: #2536f6; }
+.work-edition > .work-entry > .work-notes summary {
+  width: fit-content;
+  max-width: calc(100% - 136px);
+  padding-block: 13px;
+}
+.work-edition > .work-entry > .work-notes small { display: block; color: var(--muted); }
+.work-edition > .work-entry > .work-notes strong { display: block; margin-top: .75em; }
+
+/* A separate, directional list for interactive experiments and systems. */
+.research-list { grid-column: 1/-1; min-width: 0; overflow-anchor: none; }
+.world .artifacts .research-list h3 {
+  font: 400 clamp(40px,5vw,84px)/1 var(--serif);
+  letter-spacing: -.04em;
+  margin: 0 0 5vw;
+}
+.research-list h3 i { color: #2536f6; }
+.world .research-list .research-row {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  isolation: isolate;
+}
+.research-row:last-child { border-bottom: 1px solid var(--line); }
+
+.world .research-list .research-row > a {
+  display: flex;
+  align-items: center;
+  min-height: clamp(92px, 7vw, 140px);
+}
+.research-row .work-caption {
+  font-size: clamp(34px,3.5vw,76px);
+  border: 0;
+  padding: 0 1vw;
+  overflow: visible;
+}
+.research-row .work-caption::after, .research-row .work-caption i { display: none; }
+.world .chapter .research-row.work-entry .cover {
+  position: absolute;
+  right: 0;
+  width: 25%;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.research-row[data-current] { z-index: 1; }
+.research-row .work-meta {
+  position: absolute;
+  left: 36%;
+  top: clamp(46px,3.5vw,70px);
+  transform: translateY(-50%);
+  width: 38%;
+  pointer-events: none;
+}
+.research-row .work-meta span { margin-right: 0; }
+.research-row .work-meta a { pointer-events: auto; }
+.research-row .work-notes { position: relative; padding: 0 1vw 10px; }
+.research-row .work-notes:not([open]) { position: absolute; bottom: 0; left: 0; padding-bottom: 0; }
+.research-row .work-notes summary { font: 400 12px/1.25 "Archivo Variable", sans-serif; margin: 0; padding: 0 0 4px; }
+.research-row .work-notes p { max-width: 55ch; }
+.research-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #e1e6ff;
+  transform: scaleY(0);
+}
+.research-list[data-ready] .research-row {
+  --closed: inset(100% 0 0);
+  --origin: bottom;
+}
+.research-list[data-direction="up"] .research-row { --closed: inset(0 0 100%); --origin: top; }
+.research-list[data-ready] .research-row[data-current] { --closed: inset(0 0 0); --origin: top; }
+.research-list[data-direction="up"] .research-row[data-current] { --origin: bottom; }
+.research-list[data-ready] .research-row .cover {
+  clip-path: var(--closed);
+  transition: clip-path .6s var(--ease-enter);
+}
+.research-list[data-ready] .research-row::before {
+  transform-origin: var(--origin);
+  transition: transform .6s var(--ease-enter);
+}
+.research-row[data-current]::before { transform: scaleY(1); }
+.research-row[data-current] .work-name { color: #2536f6; }
+@media(min-width:760px) {
+  .research-list { padding-block: 1vw 6vw; }
+  .research-row .work-notes:not([open]) {
+    inset: auto auto 2px 30%;
+    padding: 0;
+    line-height: 1;
+  }
+  .research-row:has(.work-notes) .work-meta { margin-top: -10px; }
+  .research-row .work-meta { left: 30%; width: 43%; justify-content: space-between; }
+  .research-row .work-meta span { margin-right: auto; }
+  .research-list:not([data-ready]) .research-row > a { min-height: 18vw; }
+}
+@media(max-width:759px) {
+  .world .research-list .research-row > a {
+    display: block;
+    min-height: 0;
+    padding-bottom: 50px;
+  }
+  .world .chapter .research-row.work-entry .cover {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    translate: none;
+  }
+  .research-row > a::before {
+    content: "";
+    display: block;
+    padding-top: 66.6667%;
+  }
+  .research-list[data-ready] .research-row > a::before {
+    transition: padding-top .6s var(--ease-enter);
+  }
+  .research-list[data-ready] .research-row:not([data-current]) > a::before { padding-top: 0; }
+  .research-row .work-caption {
+    height: clamp(82px,22vw,118px);
+    justify-content: center;
+    font-size: clamp(44px,12vw,70px);
+  }
+  .research-list[data-ready] .work-caption { transition: scale .6s var(--ease-enter); }
+  .research-list[data-ready] .research-row:not([data-current]) .work-caption { scale: .74; color: #646460; }
+  .research-row[data-current]::before { background: transparent; }
+  .research-row .work-meta {
+    top: auto; bottom: 0; left: 0; width: 100%;
+    justify-content: center; transform: none;
+  }
+  .research-row .work-notes:not([open]) { bottom: 29px; width: 100%; text-align: center; }
+  .research-row:has(.work-notes) .work-caption { transform: translateY(-9px); }
+  .research-row .work-notes[open] { padding-bottom: 54px; }
+  .research-row .work-notes summary { font-size: 12px; padding-bottom: 2px; }
+  .research-row { overflow: clip; }
 }

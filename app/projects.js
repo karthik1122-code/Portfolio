@@ -29,7 +29,7 @@ export const projects = [
       "Postgres store: the idempotency key, event and audit record commit in one transaction, tested with 200 simultaneous deliveries producing one record. 47-case hard evaluation set: 72.3% to 97.9% after fixing what it found, 0 unsafe actions (measured on the cases used to fix the rules, so a regression gate, not live accuracy). 49 tests and CI, plus accounts with viewer, approver and admin roles. Demo data is synthetic and Razorpay is Test Mode only.",
     ],
     stack: "Node 22, HMAC webhooks, Policy engine, Hash-chained audit log",
-    live: "https://recoverflow-ten.vercel.app",
+    live: "https://recoverflow-ten.vercel.app/#demo",
     repo: "https://github.com/karthik1122-code/recoverflow",
     walk: "recoverflow",
     slug: "recoverflow",
@@ -74,25 +74,6 @@ export const projects = [
     result: "0 of 44 attacks ran",
     finding:
       "The policy denied 37 scripted attacks and held seven for approval. I wrote the attacks and the rules. This measures the gate in simulation.",
-  },
-  {
-    name: "SpendLog",
-    sum: "A small expense tracker with accounts, monthly budgets and a six-month chart, built to be explained end to end: every route, query and test is something I can walk through.",
-    bul: [
-      "React dashboard with a monthly total, change versus last month, budget bar, six-month chart and category breakdown, plus a landing page.",
-      "Search runs on the server across all months with a debounced input, and results are paged (page and limit, capped at 50).",
-      "Sign-up and login with bcrypt-hashed passwords and a JWT in an httpOnly cookie. Failed logins are rate limited (5 per 15 minutes per IP and email) and responses carry security headers.",
-      "Every query is scoped to the logged-in user. Undo restores a deleted expense with its original date, and CSV export neutralizes spreadsheet formulas.",
-      "23 automated tests run against an app factory that takes injected models, so the API is tested without a database.",
-    ],
-    stack: "React 19, Vite, Express 5, Mongoose, MongoDB Atlas, JWT, Render",
-    live: "https://spendlog-e525.onrender.com",
-    repo: "https://github.com/karthik1122-code/spendlog",
-    walk: null,
-    slug: "spendlog",
-    result: "23 API tests",
-    finding:
-      "Injecting models lets 23 tests exercise the API without a database. These tests leave database integration unmeasured.",
   },
 ];
 export const details = {
@@ -193,31 +174,6 @@ export const details = {
     limit:
       "The 47 cases were also used to fix the rules, so this is a regression gate, not live accuracy. Demo data is synthetic and Razorpay runs in Test Mode.",
   },
-  4: {
-    img: "p4",
-    kind: "Full-stack",
-    d: "An expense tracker small enough to explain end to end: budgets, a six-month chart, search and CSV export.",
-    stats: [
-      { v: "23", l: "automated tests passing" },
-      { v: "5", l: "failed logins allowed per 15 minutes, per IP and email" },
-    ],
-    dec: [
-      [
-        "Built to be explained",
-        "Every route, query and test is something I can explain end to end.",
-      ],
-      [
-        "Tests without a database",
-        "The API is built by an app factory that takes injected models, so unit tests run against fakes, and CI also runs a Playwright journey against a real MongoDB.",
-      ],
-      [
-        "Search on the server",
-        "Search runs across all months with a debounced input, and results are paged with a cap of 50.",
-      ],
-    ],
-    render: true,
-    limit: "",
-  },
   3: {
     img: "p3",
     kind: "Agent security",
@@ -244,3 +200,37 @@ export const details = {
       "The agents are scripted and there is no LLM planner yet, so nothing here measures a real model's injection resistance.",
   },
 };
+
+/**
+ * Engineering repositories with no deployed surface: a C++ library and a
+ * research project. They are not in `projects` because every entry there has
+ * a live demo, a product screenshot and a system flow, and these have none —
+ * kvstore has no interface at all. They are not labs either, since a lab is
+ * an interactive page under /labs/. Every figure below was reproduced from
+ * the command named beside it, not copied from a README.
+ */
+export const systems = [
+  {
+    id: "kvstore",
+    name: "kvstore",
+    kind: "Storage engine",
+    lede: "A crash-safe, log-structured key-value store in C++17. A put is one sequential append, a get is one disk read, and the log is the only source of truth: the in-memory index is rebuilt from it every time the store opens.",
+    stack: ["C++17", "CMake", "Group commit", "pthread rwlock"],
+    result:
+      "395 acknowledged writes verified after SIGKILL, 0 torn records at the tail",
+    proof: "./build/crash_test, 13 unit tests, ASan, TSan and UBSan in CI",
+    repo: "https://github.com/karthik1122-code/kvstore",
+  },
+  {
+    id: "nanoscope",
+    live: "/nanoscope/",
+    name: "nanoscope",
+    kind: "Interpretability",
+    lede: "A small GPT written out rather than imported — rotary embeddings, grouped-query attention, RMSNorm, SwiGLU — then pulled apart with a sparse autoencoder to read which directions its residual stream actually uses.",
+    stack: ["PyTorch", "NumPy", "Byte-level BPE", "Sparse autoencoder"],
+    result:
+      "3,072 features, 0 dead, 76.8% of residual variance explained at 21.1 active per token",
+    proof: "scripts/sae.py, 16 tests, trained on two CPU cores",
+    repo: "https://github.com/karthik1122-code/nanoscope",
+  },
+];

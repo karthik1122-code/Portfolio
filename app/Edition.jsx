@@ -1,5 +1,12 @@
+import gsap from "gsap";
 import { useRef, useEffect } from "react";
-import { projects, details } from "./projects";
+import {
+  T, CONDITIONS,
+  media,
+  onMedia,
+  prefersReducedMotion,
+} from "./motion";
+import { projects, details, systems } from "./projects";
 import { order } from "./Console";
 
 export function Dial() {
@@ -17,144 +24,69 @@ export function Dial() {
   );
 }
 
-const captions = {
-  documind: "85.7% recall@3",
-  agentgate: "0 of 44 attacks ran",
-  recoverflow: "200 deliveries. One record.",
-  cognispace: "Every save, versioned.",
-  spendlog: "Track every expense.",
-  tinygpt: "Two layers. One poem.",
-  evalkit: "+34.6 exact-match points",
-};
-
-function LabFilm({ lab }) {
-  return (
-    <div className="lab-film">
-      <div>
-        {lab === "tinygpt" ? "TinyGPT / Seed text" : "evalkit / Exact match"}
-      </div>
-      {lab === "tinygpt" ? (
-        <div className="weather">
-          the signal
-          {[" fades", " into", " the", " rain"].map((word, i) => (
-            <b key={word} style={{ animationDelay: 0.6 + i * 0.48 + "s" }}>
-              {word}
-            </b>
-          ))}
-        </div>
-      ) : (
-        <div className="results">
-          26 answerable questions
-          <div>Baseline　3.8%</div>
-          <b style={{ width: "10%" }} />
-          <div>Retrieval　38.5%</div>
-          <b />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Plate({ id = undefined, lab = undefined }) {
+export function Plate({ id = undefined, lab = undefined }) {
   const frame = useRef(null);
   const slug = lab || projects[id].slug;
-  const walk = projects[id]?.walk;
   useEffect(() => {
-    const el = frame.current,
-      button = el.parentElement,
-      video = el.querySelector("video");
-    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
-    const touch = matchMedia("(hover:none), (max-width:759px)");
-    let visible = false,
-      hover = false,
-      active = false,
-      timer;
+    const el = frame.current;
+    const link = el.parentElement;
+    const video = el.querySelector("video");
+    const surface = el.querySelector(".scene");
+    const controller = new AbortController();
+    let hovering = false;
+    let focused = false;
+    let visible = false;
+    let active = false;
+    const row = el.closest(".research-row");
     function update() {
-      const next =
-        !document.hidden &&
-        (button.matches(":focus-visible") ||
-          (touch.matches ? visible && motion.matches : hover));
-      clearTimeout(timer);
-      if (next && !active && touch.matches)
-        timer = setTimeout(() => show(true), 550);
-      else show(next);
-    }
-    function show(next) {
-      active = next;
-      el.classList.toggle("screening", active);
-      if (!video) return;
-      if (!active || !motion.matches) {
+      const play = visible && !document.hidden && !prefersReducedMotion() &&
+        (row ? row.hasAttribute("data-current") : media(CONDITIONS.fine) ? hovering || focused : slug !== "play");
+      if (play === active) return;
+      active = play;
+      gsap.to(slug === "play" ? surface : el.querySelector(".device"), {scale: play && media(CONDITIONS.fine) ? 1.055 : 1, duration: prefersReducedMotion() ? 0 : T.state,
+        ease: play ? "enter" : "leave", overwrite: true});
+      if (play) {
+        // Touch previews load only while the frame is in view.
+        if (!video.src) video.src = (['agentgate','documind'].includes(slug) ? '/assets/loop-' : '/previews/') + slug + '.mp4';
+        video.play().catch(() => video.classList.remove('playing'));
+      } else {
         video.pause();
-        video.classList.remove("playing");
+        video.classList.remove('playing');
         if (video.readyState) video.currentTime = 0;
-      } else if (video.paused) {
-        if (!video.src) video.src = "/assets/loop-" + walk + ".mp4";
-        video.play().catch(() => {});
       }
     }
-    // Limit touch playback to the project crossing the middle of the viewport.
-    let observer;
-    function observeCenter() {
-      observer?.disconnect();
-      const margin = Math.floor(window.innerHeight * 0.47);
-      observer = new IntersectionObserver(
-        ([entry]) => {
-          visible = entry.isIntersecting && entry.intersectionRect.height > 0;
-          update();
-        },
-        { root: document, rootMargin: `-${margin}px 0px` },
-      );
-      observer.observe(el);
-    }
-    observeCenter();
-    const controller = new AbortController();
-    const listen = (target, type, fn = update) =>
-      target.addEventListener(type, fn, { signal: controller.signal });
-    listen(window, "resize", observeCenter);
-    listen(button, "pointerenter", () => {
-      hover = true;
+    const watch = (target, event, handler) =>
+      target.addEventListener(event, handler, {signal: controller.signal});
+    watch(link, 'pointerenter', () => { hovering = true; update(); });
+    watch(link, 'pointerleave', () => { hovering = false; update(); });
+    watch(link, 'focus', () => { focused = link.matches(':focus-visible'); update(); });
+    watch(link, 'blur', () => { focused = false; update(); });
+    watch(document, 'visibilitychange', update);
+    if (row) watch(row, 'previewchange', update);
+    watch(video, 'playing', () => video.classList.toggle('playing', active));
+    const stop = [CONDITIONS.reduce, CONDITIONS.fine].map(q => onMedia(q, update));
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= 0.25;
       update();
-    });
-    listen(button, "pointerleave", () => {
-      hover = false;
-      update();
-    });
-    listen(button, "focus");
-    listen(button, "blur");
-    listen(document, "visibilitychange");
-    listen(motion, "change");
-    listen(touch, "change");
-    if (video)
-      listen(video, "playing", () => video.classList.toggle("playing", active));
+    }, { threshold: 0.25 });
+    observer.observe(el);
     return () => {
-      clearTimeout(timer);
       controller.abort();
       observer.disconnect();
-      show(false);
+      stop.forEach(off => off());
+      gsap.killTweensOf([surface, el.querySelector(".device")]);
+      video.pause();
     };
-  }, [walk]);
+  }, [slug]);
   return (
-    <div ref={frame} className="cover" data-product={lab ? undefined : slug} aria-hidden="true">
-      <div className="scene">
-        <div
-          className="artwork"
-          style={{ backgroundImage: "url(/art/" + slug + ".webp)" }}
-        />
-        <div className="project-reel">
-          {lab ? (
-            <LabFilm lab={lab} />
-          ) : (
-            <img
-              loading="lazy"
-              decoding="async"
-              alt=""
-              width="1100"
-              height="688"
-              src={`/assets/${details[id].img}.webp`}
-            />
-          )}
-          {walk && <video muted playsInline preload="none" loop />}
-          <div className="endcard">{captions[slug]}</div>
+    <div className="cover exhibit" data-film={slug} ref={frame} aria-hidden="true">
+      {slug !== "play" && <div className="print-art" />}
+      <div className="print-travel">
+        <div className="device">
+          <div className="scene">
+            <img src={`/previews/${slug}.webp`} alt="" loading="lazy" width="1200" height="750" />
+            <video muted loop playsInline preload="none" />
+          </div>
         </div>
       </div>
     </div>
@@ -182,54 +114,74 @@ const stories = {
     text: "An offline draft can overwrite a newer edit. I added version checks so the writer can choose which copy to keep.",
     path: ["Local draft", "Version check", "Confirmed save"],
   },
-  spendlog: {
-    question: "Can a search cross account boundaries?",
-    text: "I scoped every expense query to the signed-in user. Injecting test models let me run 23 API tests without a database. A separate browser test exercises MongoDB.",
-    path: ["Search", "User session", "Scoped query"],
-  },
+
 };
+
+const labs = [
+  { slug: "tinygpt", name: "TinyGPT", kind: "Text generation" },
+  { slug: "evalkit", name: "evalkit", kind: "Retrieval evaluation" },
+];
+
+function Caption({ name }) {
+  return <span className="work-caption"><span className="work-name">{name}</span><i aria-hidden="true">↗</i></span>;
+}
 
 export function Gallery({ open }) {
   return (
-    <div className="folio stories">
-      {order.map((id, i) => {
+    <div className="folio work-edition">
+      {order.map(id => {
         const project = projects[id];
         const story = stories[project.slug];
         return (
-          <article className="work-story" key={project.slug} data-slug={project.slug} aria-labelledby={project.slug + "-title"}>
-            <div className="story-copy">
-              <div className="story-kicker">0{i + 1} / 05　{details[id].kind}</div>
-              <h3 id={project.slug + "-title"}><span>{project.name}</span></h3>
-              <p className="story-question">{story.question}</p>
-              <p className="story-text">{story.text}</p>
-              <div className="story-actions">
-                <button onClick={() => open(id)} aria-haspopup="dialog">Case study →</button>
-                <a className="story-demo" href={project.live}>Live demo ↗</a>
-                <a href={project.repo}>Code ↗</a>
-              </div>
+          <article className="work-entry" key={project.slug} aria-label={project.name}>
+            <button className="project-window" data-slug={project.slug} aria-label={`Open ${project.name} case study`} aria-haspopup="dialog" onClick={() => open(id)}>
+              <Plate id={id} />
+              <Caption name={project.name} />
+            </button>
+            <div className="work-links">
+              <a href={project.live}>Demo ↗</a><a href={project.repo}>Code ↗</a>
             </div>
-            <div className="story-visual">
-              <button className="project-window" data-slug={project.slug} aria-label={`Open ${project.name} case study`} aria-haspopup="dialog" onClick={() => open(id)}>
-                <Plate id={id} />
-              </button>
-              <ol className="story-path" aria-label="System flow">
-                {story.path.map(node => <li key={node}>{node}</li>)}
-              </ol>
-            </div>
+            <details className="work-notes">
+              <summary>{project.result}</summary>
+              <small>{details[id].kind}</small>
+              <strong>{story.question}</strong>
+              <p>{story.text}</p>
+              <p>{story.path.join(" → ")}</p>
+              <small>{project.stack}</small>
+            </details>
           </article>
         );
       })}
-      <div className="more">
-        <small>( Interactive labs )</small>
-        <a href="/labs/tinygpt/">
-          <Plate lab="tinygpt" />
-          <span>TinyGPT</span>
-        </a>
-        <a href="/labs/evalkit/">
-          <Plate lab="evalkit" />
-          <span>evalkit</span>
-        </a>
-      </div>
+      <section className="research-list" aria-label="Labs and systems">
+        <h3>Labs <i>&amp;</i> systems</h3>
+        {labs.map(({ slug, name, kind }) => (
+          <article className="work-entry research-row" key={slug} aria-label={name}>
+            <a href={`/labs/${slug}/`}>
+              <Plate lab={slug} />
+              <Caption name={name} />
+            </a>
+            <div className="work-meta"><span>{kind}</span><a href={`/labs/${slug}/`}>Open lab ↗</a></div>
+          </article>
+        ))}
+        {systems.map(s => (
+          <article className="work-entry research-row" key={s.id} aria-label={s.name}>
+            <a href={s.live || s.repo}>
+              <Plate lab={s.id} />
+              <Caption name={s.name} />
+            </a>
+            <div className="work-meta">
+              <span>{s.kind}</span>
+              {s.live && <a href={s.live}>Demo ↗</a>}
+              <a href={s.repo}>Code ↗</a>
+            </div>
+            <details className="work-notes">
+              <summary>Engineering notes</summary>
+              <p>{s.lede}</p><p>{s.result}</p><p>{s.proof}</p>
+              <small>{s.stack.join(" / ")}</small>
+            </details>
+          </article>
+        ))}
+      </section>
     </div>
   );
 }

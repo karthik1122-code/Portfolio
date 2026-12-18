@@ -95,17 +95,7 @@ const studies = {
     title: "Server test suite",
     countNote: "The suite exercises the API, AI routes and workspace behavior.",
   },
-  spendlog: {
-    flow: [
-      ["React", "Debounce the search query across all months."],
-      ["Express", "Read the session token from the HTTP-only cookie."],
-      ["MongoDB", "Scope the expense query to the signed-in user."],
-      ["Results", "Return a page of up to 50 matching expenses."],
-    ],
-    title: "Automated test suite",
-    countNote:
-      "Unit tests inject fake models. A separate Playwright journey uses a real MongoDB in CI.",
-  },
+
 };
 
 function Diagram({ flow }) {
@@ -499,6 +489,8 @@ export default function Study({ id, close, open, quiet = false }) {
           <span className={css.nextArt}>
             <img
               src={`/art/${next.slug}.webp`}
+                srcSet={`/art/${next.slug}-480.webp 480w, /art/${next.slug}-800.webp 800w, /art/${next.slug}.webp 1200w`}
+                sizes="(max-width: 860px) 88vw, 34vw"
               alt=""
               width="1200"
               height="800"

@@ -1,4 +1,4 @@
-import { About, Services } from "./Atlas";
+import { About } from "./Atlas";
 import { useState } from "react";
 import savedRuns from "../public/labs/evalkit/express.json";
 
@@ -64,7 +64,7 @@ const skills = [
 export function Experience() {
   return (
     <>
-      <section className="chapter history" aria-labelledby="experience-title">
+      <section className="chapter history ink" aria-labelledby="experience-title">
         <About />
         <div className="history-band" aria-hidden="true">
           <div>
@@ -100,7 +100,6 @@ export function Experience() {
         </div>
       </section>
       <section className="chapter skills" aria-labelledby="skills-title">
-        <Services />
         <div className="sheet">
           <div className="sheet-head">
             <h2 className="mask" id="skills-title">
@@ -110,24 +109,11 @@ export function Experience() {
             </h2>
             <p>Where I used them ↓</p>
           </div>
-          <div className="skill-preview" aria-hidden="true">
-            <div>
-              {skills.map(([, , slug]) => (
-                <img
-                  key={slug}
-                  src={`/art/${slug}.webp`}
-                  alt=""
-                  width="1200"
-                  height="800"
-                  loading="lazy"
-                />
-              ))}
-            </div>
-          </div>
           {skills.map(([label, stack, slug, name]) => (
             <a
               key={slug}
-              className="skill-line"
+              className="skill-line work-row"
+              data-preview={slug}
               href={
                 slug === "tinygpt" || slug === "evalkit"
                   ? "/labs/" + slug + "/"
@@ -137,14 +123,6 @@ export function Experience() {
               <strong>{label}</strong>
               <span>{stack}</span>
               <small>
-                <img
-                  className="skill-still"
-                  src={`/art/${slug}.webp`}
-                  width="1200"
-                  height="800"
-                  loading="lazy"
-                  alt=""
-                />
                 {name} ↗
               </small>
             </a>

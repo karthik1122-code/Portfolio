@@ -1,7 +1,7 @@
-import Hyderabad from "./Hyderabad";
 import { projects } from "./projects";
 import { order } from "./Console";
 import { useEffect, useRef, useState } from "react";
+import { CONDITIONS, media, onMedia } from "./motion";
 
 export function Navigation({ index, go, openMenu }) {
   const menu = useRef(null);
@@ -9,14 +9,14 @@ export function Navigation({ index, go, openMenu }) {
   const bar = useRef(null);
   const [expanded, setExpanded] = useState(false);
   useEffect(() => {
-    const narrow = matchMedia("(max-width:759px)");
+
     let previous = window.scrollY;
     const dock = bar.current;
     function track() {
       const y = Math.max(window.scrollY, 0);
       if (Math.abs(y - previous) < 10) return;
       dock.dataset.away = String(
-        narrow.matches &&
+        media(CONDITIONS.phone) &&
           y > 100 &&
           y > previous &&
           y - previous < innerHeight &&
@@ -30,14 +30,14 @@ export function Navigation({ index, go, openMenu }) {
       dock.dataset.away = "false";
     }
     window.addEventListener("scroll", track, { passive: true });
-    narrow.addEventListener("change", reset);
+    const stopNarrow = onMedia(CONDITIONS.phone, reset);
     return () => {
       window.removeEventListener("scroll", track);
-      narrow.removeEventListener("change", reset);
+      stopNarrow();
     };
   }, []);
   function navigate(i) {
-    if (i === 1 && matchMedia("(max-width:759px)").matches) {
+    if (i === 1 && media(CONDITIONS.phone)) {
       const rect = trigger.current.getBoundingClientRect();
       menu.current.style.left =
         Math.max(
@@ -48,8 +48,11 @@ export function Navigation({ index, go, openMenu }) {
       setExpanded(true);
     } else go.current?.(targets[i]);
   }
-  const links = ["Home", "Projects", "About me", "AI Labs", "Contact me"];
-  const targets = [0, 1, 4, 3, 6];
+  // Panel indices, not nav order. "Contact me" pointed at panel 6, which
+  // stopped existing when the duplicate AI-labs chapter was cut, so the
+  // button did nothing at all.
+  const links = ["Home", "Projects", "About me", "Retrieval", "Contact me"];
+  const targets = [0, 1, 3, 2, 5];
   return (
     <>
       <nav ref={bar} className="mast" aria-label="Main navigation">
@@ -76,12 +79,15 @@ export function Navigation({ index, go, openMenu }) {
               aria-expanded={i === 1 ? expanded : undefined}
               aria-label={label}
               aria-current={
-                targets[i] === (index === 5 ? 4 : index === 2 ? 3 : index)
+                targets[i] === (index === 4 ? 3 : index)
                   ? "location"
                   : undefined
               }
               onClick={() => navigate(i)}
             >
+              <em className="navnum" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}.
+              </em>
               <span>
                 {Array.from(label, (char, j) => (
                   <i
@@ -149,14 +155,31 @@ export function Navigation({ index, go, openMenu }) {
 export function About() {
   return (
     <section className="bio personal" aria-labelledby="story-title">
-      <Hyderabad />
       <div className="personal-copy">
-        <div className="personal-label">Karthik Uppari　/　My story</div>
+        <div className="personal-label" data-reveal="scramble">Karthik Uppari　/　My story</div>
         <h3 id="story-title">From streetlights<br />to <i>search.</i></h3>
         <p>At Airbac Labs, I used Python to model stock prices. At T-Works, I wired sensors into a smart streetlight prototype. Before I could trust a reading, I had to calibrate the sensor.</p>
         <p>Now I study AI at NIAT in Hyderabad. When I built DocuMind, I started with a question about trust again. <i>Could I trace an answer back to the right passage?</i></p>
         <p>I wrote 50 test questions before building the search pipeline. That gave me a way to tell whether a change actually helped.</p>
       </div>
+      {/* The dated strip is adikrz.netlify.app's device: a row of years, each
+          with a place and one italic line, read left to right. Every entry
+          below is from the record - nothing is rounded up or invented. */}
+      <ol className="timeline" aria-label="Where I have worked and studied">
+        {[
+          ["2024", "Airbac Labs", "Student intern. Modelled stock prices in Python."],
+          ["2024", "T-Works", "Prototype developer. Sensors for an AI streetlight."],
+          ["2024", "Rubaroo", "STEM volunteer. Ran sessions for 100+ students."],
+          ["2025\u201329", "NIAT", "B.Tech CS, AI and ML. Hyderabad."],
+          ["2026", "Now", "Retrieval, agent policy, and a storage engine."],
+        ].map(([year, place, line]) => (
+          <li key={year + place}>
+            <span className="timeline-year">{year}</span>
+            <h4>{place}</h4>
+            <p>{line}</p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

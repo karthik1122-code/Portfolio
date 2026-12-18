@@ -1,23 +1,36 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 
-import { choreograph } from "./motion";
+import {
+  choreograph,
+  onReducedMotion,
+  prefersReducedMotion,
+  T,
+} from "./motion";
 import { projects } from "./projects";
 
 import { Navigation, Clock } from "./Atlas";
-import { Gallery, Dial } from "./Edition";
+import { Gallery, Dial, Plate } from "./Edition";
 import Study from "./Study";
 import { Experience, Replay } from "./FieldNotes";
-import { Directory, LabLinks, experiments } from "./Console";
+import { Directory, LabLinks, Shortcut, experiments } from "./Console";
+import { ScrollProgress } from "./Progress";
+import { Smooth } from "./Smooth";
+import { Field } from "./Field";
+import { effects } from "./effects";
 import { mount } from "./play";
 import Pointer from "./Pointer";
 
+// Panel order, one name per .chapter in the DOM: signal, artifacts,
+// architecture, history, skills, terminal. The list had seven names for six
+// panels after the duplicate AI-labs chapter was cut, so every hash from
+// #experience onward resolved to the wrong panel and #contact to none at all.
 const sections = [
   "origin",
   "work",
   "method",
-  "lab",
   "experience",
   "skills",
   "contact",
@@ -53,20 +66,7 @@ function Playground({ close }) {
   );
 }
 
-const featured = [
-  { id: 1, result: "200 deliveries → 1 record", note: "I used a Postgres transaction to deduplicate 200 concurrent copies of one payment webhook in a sandbox test." },
-  { id: 2, result: "85.7% recall@3", note: "BM25 and LSA ranked the right passage in the top three for 30 of 35 questions I wrote." },
-  { id: 3, result: "0 of 44 attacks executed", note: "My policy engine blocked 37 scripted attacks and held seven for review in a simulation I designed." },
-];
-
 export default function Home() {
-  const [slide, setSlide] = useState(0);
-  const touchStart = useRef(null);
-  const feature = featured[slide];
-  const project = projects[feature.id];
-  function step(delta) {
-    setSlide(i => (i + delta + featured.length) % featured.length);
-  }
   const world = useRef(null),
     go = useRef(null);
   const [index, setIndex] = useState(0),
@@ -77,78 +77,179 @@ export default function Home() {
   const [copied, setCopied] = useState("Copy email");
 
   useEffect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => setReduced(media.matches);
-    change();
-    media.addEventListener("change", change);
-    return () => {
-      media.removeEventListener("change", change);
-    };
+    setReduced(prefersReducedMotion());
+    return onReducedMotion(setReduced);
   }, []);
-  useEffect(() => {
-    const curtain = document.querySelector(".curtain");
-    if (location.pathname !== "/" || location.hash || window.scrollY) {
-      curtain?.setAttribute("hidden", "");
-      return;
-    }
-    if (quiet) return;
-    const ctx = gsap.context(() => {
+  // The page-load sequence: one orchestrated moment, scoped to the page so
+  // useGSAP reverts it on unmount and re-runs it only when the reduced-motion
+  // answer changes.
+  useGSAP(
+    () => {
+      // The curtain is a sibling of <main class="world">, so it is outside
+      // this hook's scope. Resolve its parts to elements; selector strings
+      // would be looked up inside the scope and silently match nothing.
+      const curtain = document.querySelector(".curtain");
+      if (location.pathname !== "/" || location.hash || window.scrollY) {
+        curtain?.setAttribute("hidden", "");
+        return;
+      }
+      // Keep the line lift and the brief registration jitter on separate axes.
+      const heroIn = () => gsap.timeline({ defaults: { ease: "enter" } })
+        .from(".hx-claim b", {
+          yPercent: 105, opacity: 0, duration: T.hero, stagger: T.hover,
+        })
+        .from(".hx-eyebrow, .hx-chips, .hx-pills", {
+          opacity: 0, y: 16, duration: T.reveal, stagger: T.hover,
+        }, T.state)
+        .to(".hx-claim em", {
+          keyframes: [{ x: -4 }, { x: 3 }, { x: -2 }, { x: 1 }, { x: 0 }],
+          duration: T.state, ease: "none",
+        }, T.reveal);
+      // Once per session. A second page view in the same tab goes straight to
+      // the page; sessionStorage, not localStorage, so a new visit still gets
+      // the opening.
+      let seen = false;
+      try {
+        seen = sessionStorage.getItem("opened") === "1";
+      } catch {
+        // Private mode or a blocked store: play the curtain as usual.
+      }
+      if (quiet || !curtain || seen) {
+        curtain?.setAttribute("hidden", "");
+        if (!quiet) heroIn();
+        return;
+      }
+      // Marked seen here, not above: `quiet` is true until the reduced-motion
+      // query resolves, so this effect always runs once with quiet=true and
+      // takes the branch above. Writing the flag there marked the opening as
+      // seen before it had ever played, and the second pass then skipped it,
+      // which is why the curtain was gone inside 600ms on a cold load.
+      try {
+        sessionStorage.setItem("opened", "1");
+      } catch {
+        // Private mode: the opening simply plays again next time.
+      }
+      // The quiet first pass hid it; this pass is the one that plays.
+      curtain.removeAttribute("hidden");
+
+      // Dennis Snellenberg's opening cycles a greeting in a new language every
+      // few hundred milliseconds. These are the languages actually spoken
+      // around Hyderabad first - Telugu, then Hindi - rather than his list.
+      const greetings = [
+        "Hello",
+        "\u0c28\u0c2e\u0c38\u0c4d\u0c15\u0c3e\u0c30\u0c02",
+        "\u0928\u092e\u0938\u094d\u0924\u0947",
+        "Hola",
+        "Bonjour",
+        "\u3053\u3093\u306b\u3061\u306f",
+        "Ciao",
+      ];
+      const dial = curtain.querySelector(".opening-name .dial");
+      const letters = curtain.querySelectorAll(".opening-name b");
+      const caption = curtain.querySelector("small");
+      const status = curtain.querySelector(".opening-status");
+      const rule = curtain.querySelector(".opening-rule i");
+      // About 3s, after rekhchandsahu.com and dennissnellenberg.com, which
+      // both hold roughly four. The name resolves, a status line moves from
+      // "Hold tight" to "Hi there" while a rule fills, and the curtain lifts.
+      // Three rather than four: the theatre is the point, but a recruiter
+      // should not wait a second longer than it takes to land.
+      // Once per session, and skipped entirely under reduced motion.
       gsap
-        .timeline({ defaults: { ease: "power3.out" } })
+        .timeline({ defaults: { ease: "enter" } })
         .fromTo(
-          ".opening-name .dial",
+          dial,
           { rotation: -180, scale: 0 },
-          { rotation: 90, scale: 1, duration: 0.83, ease: "power4.out" },
+          { rotation: 90, scale: 1, duration: T.state },
+          0,
         )
         .fromTo(
-          ".opening-name b",
+          letters,
           { y: 0, yPercent: 112 },
-          { yPercent: 0, duration: 0.66, stagger: 0.09, ease: "power4.out" },
-          0.18,
+          { yPercent: 0, duration: T.state, stagger: 0.04 },
+          0,
         )
         .fromTo(
-          ".curtain small",
+          caption,
           { opacity: 0, y: 9 },
-          { opacity: 1, y: 0, duration: 0.4 },
-          0.5,
+          { opacity: 1, y: 0, duration: T.hover },
+          0.15,
         )
-        .to(".curtain small", { opacity: 0, duration: 0.2 }, 1)
+        .add(() => {
+          // Each greeting fades through at its own small horizontal offset, so
+          // the line reads as a sequence of arrivals rather than one element
+          // swapping its text.
+          greetings.forEach((word, i) => {
+            gsap.to(status, {
+              duration: T.hover,
+              delay: 0.45 + i * 0.3,
+              opacity: 0,
+              onComplete: () => {
+                status.textContent = word;
+                gsap.set(status, { x: (i % 2 ? 1 : -1) * (4 + (i % 3) * 5) });
+                gsap.to(status, { opacity: 1, x: 0, duration: T.hover });
+              },
+            });
+          });
+        }, 0)
+        .fromTo(
+          rule,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 2.3, ease: "none" },
+          0.45,
+        )
+        .add(() => {}, 0)
+        .to(status, { opacity: 0, duration: T.hover, ease: "leave" }, 2.55)
+        .to(caption, { opacity: 0, duration: T.hover, ease: "leave" }, 2.55)
         .to(
-          ".opening-name b",
-          { yPercent: -110, stagger: 0.05, duration: 0.42, ease: "power3.in" },
-          0.97,
+          letters,
+          { yPercent: -110, stagger: 0.03, duration: T.state, ease: "leave" },
+          2.55,
         )
         .to(
-          ".opening-name .dial",
-          { rotation: 270, scale: 0, duration: 0.5, ease: "power3.inOut" },
-          1,
+          dial,
+          { rotation: 270, scale: 0, duration: T.state, ease: "leave" },
+          2.55,
         )
         .to(
-          ".curtain",
+          curtain.querySelectorAll(".opening-panels i"),
           {
             yPercent: -101,
-            duration: 0.67,
-            ease: "power4.inOut",
+            duration: T.reveal,
+            ease: "leave",
+            stagger: 0.055,
             onComplete: () => curtain?.setAttribute("hidden", ""),
           },
-          1.18,
-        );
-      gsap
-        .timeline({ delay: 1.38, defaults: { ease: "power3.out" } })
-        .from(".engineer h1 b", { yPercent: 110, duration: 0.8, stagger: 0.1 })
-        .from(".pitch p", { yPercent: 105, duration: 0.8 }, 0.32)
-        .from(
-          ".engineer .role,.engineer .quick,.engineer aside",
-          { opacity: 0, y: 22, stagger: 0.1, duration: 0.65 },
-          0.25,
-        );
-    });
-    return () => ctx.revert();
-  }, [quiet]);
-  useLayoutEffect(() => {
-    if (reduced === null) return;
-    return choreograph(world.current, setIndex, go, quiet);
-  }, [reduced]);
+          2.62,
+        )
+        .add(heroIn(), 2.62 + T.state);
+    },
+    { scope: world, dependencies: [quiet], revertOnUpdate: true },
+  );
+
+  // The reference effect set: line masks, counters, cover parallax, the wipe,
+  // the velocity lean and the stacking rows. Each one is registered inside
+  // gsap.matchMedia() under no-preference, so reduced motion gets the finished
+  // state and nothing moves.
+  useGSAP(
+    () => {
+      if (reduced === null) return;
+      const media = gsap.matchMedia();
+      effects(world.current, media);
+      return () => media.revert();
+    },
+    { scope: world, dependencies: [reduced], revertOnUpdate: true },
+  );
+
+  // choreograph() keeps its own cleanup; useGSAP scopes it and reverts the
+  // whole thing when the reduced-motion answer changes.
+  useGSAP(
+    () => {
+      if (reduced === null) return;
+      return choreograph(world.current, setIndex, go, quiet);
+    },
+    { scope: world, dependencies: [reduced], revertOnUpdate: true },
+  );
   useEffect(() => {
     if (!loaded) return;
     const hash = () => {
@@ -223,11 +324,6 @@ export default function Home() {
       )
         return;
       const directions = { ArrowRight: 1, ArrowLeft: -1 };
-      if (directions[e.key] && e.target.closest?.(".engineer aside")) {
-        e.preventDefault();
-        step(directions[e.key]);
-        return;
-      }
       if (directions[e.key])
         go.current?.(
           Math.max(0, Math.min(sections.length - 1, index + directions[e.key])),
@@ -236,6 +332,38 @@ export default function Home() {
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
   }, [index, opened]);
+  // The masthead is fixed and paints its own backdrop, so over an ink chapter
+  // it left a cream bar across the top. Which chapter is *active* is the wrong
+  // question — what matters is what sits under the bar right now, which during
+  // a scroll between two chapters is not the active one. Measured per frame
+  // against the bar's own height instead.
+  useEffect(() => {
+    const root = document.documentElement;
+    const dark = Array.from(document.querySelectorAll(".chapter.ink"));
+    if (!dark.length) return;
+    let last = "";
+    const read = () => {
+      const line = 56;
+      const over = dark.some(el => {
+        const r = el.getBoundingClientRect();
+        return r.top <= line && r.bottom > line;
+      })
+        ? "ink"
+        : "paper";
+      if (over !== last) {
+        last = over;
+        root.dataset.ground = over;
+      }
+    };
+    read();
+    addEventListener("scroll", read, { passive: true });
+    addEventListener("resize", read);
+    return () => {
+      removeEventListener("scroll", read);
+      removeEventListener("resize", read);
+      delete root.dataset.ground;
+    };
+  }, []);
   function open(id) {
     history.replaceState(
       null,
@@ -268,6 +396,9 @@ export default function Home() {
   }
   return (
     <>
+      <a className="skip" href="#work">
+        Skip to the work
+      </a>
       <Navigation index={index} go={go} openMenu={() => setOpened("index")} />
       <div aria-hidden="true" className="curtain">
         <div className="opening-name">
@@ -284,92 +415,83 @@ export default function Home() {
           </span>
         </div>
         <small>AI &amp; systems engineer</small>
+        <p className="opening-status">Hello</p>
+        <div className="opening-rule">
+          <i />
+        </div>
+        {/* Rekhchand's curtain does not lift as one sheet; it leaves as a row
+            of columns, each a beat behind the last, so the page appears to be
+            uncovered rather than slid out from under. Five is enough to read
+            as a sequence at 1440 and still cheap on a phone. */}
+        <div className="opening-panels" aria-hidden="true">
+          <i /><i /><i /><i /><i />
+        </div>
       </div>
-      <main ref={world} className="world">
+      <Smooth />
+      <ScrollProgress />
+      {/* The margin rule. Its CSS was written and never rendered, so the tick
+          it positions from --progress sat at zero on a page 13,000px tall.
+          A gauge in the margin suits an edition better than a bar across the
+          top of the window. Decorative: the sections it tracks are already
+          named in the masthead, so it is hidden from assistive tech. */}
+      <div className="ruler" aria-hidden="true">
+        <i />
+      </div>
+      <main ref={world} className="world" id="work" tabIndex={-1}>
         <div className="passage" aria-hidden="true">
           <div>
             <Dial />
             <span />
           </div>
         </div>
-        <div className="chapter signal" aria-label="Introduction">
-          <div className="engineer">
-            <div>
-              <div className="role"><Dial /> Software engineer · AI &amp; systems</div>
-              <h1 aria-label="Karthik Uppari">
-                <span><b>Karthik</b></span>{" "}
-                <span><b>Uppari<em>.</em></b></span>
-              </h1>
-              <div className="pitch"><p>I build AI products and test them until the numbers hold up.</p></div>
-              <div className="quick">
-                <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
-                <a href="https://github.com/karthik1122-code">GitHub ↗</a>
-                <button onClick={() => go.current?.(1)}>Live demos ↓</button>
-                <button className="story-link" onClick={() => go.current?.(4)}>My story ↓</button>
-              </div>
+        <div className="chapter signal ink" aria-label="Introduction">
+          <div className="hx" data-lean>
+            <div className="hx-eyebrow">
+              <strong className="hx-byline">Karthik <em>Uppari</em></strong>
+              <i aria-hidden="true" />
+              <span data-reveal="scramble">Software engineer · AI &amp; systems</span>
             </div>
-            <aside aria-label="Featured engineering work">
-              <button
-                className="work-stack"
-                onTouchStart={e => {
-                  touchStart.current = e.touches.length === 1 ? e.touches[0] : null;
-                }}
-                onTouchCancel={() => { touchStart.current = null; }}
-                onTouchEnd={e => {
-                  const start = touchStart.current;
-                  touchStart.current = null;
-                  if (!start) return;
-                  const end = e.changedTouches[0];
-                  const dx = end.clientX - start.clientX;
-                  if (Math.abs(dx) > Math.max(48, 2 * Math.abs(end.clientY - start.clientY))) {
-                    step(dx < 0 ? 1 : -1);
-                  }
-                }}
-                aria-label={`Open ${project.name} case study`} aria-haspopup="dialog" onClick={() => open(feature.id)}>
-                {[2,1,0].map(offset => {
-                  const { slug } = projects[featured[(slide + offset) % featured.length].id];
-                  return <img key={slug} alt="" width="1200" height="800" src={`/art/${slug}.webp`} />;
-                })}
+            <h1
+              className="hx-claim"
+              aria-label="I build AI products and test them until the numbers hold up."
+            >
+              <span><b>I build AI products</b></span>{" "}
+              <span><b>and test them until</b></span>{" "}
+              <span><b><em>the numbers hold up.</em></b></span>
+            </h1>
+            <p className="hx-lede" data-lines>
+              Second-year CS student in Hyderabad. I write the evaluation set
+              before the pipeline, put the sanitizers in CI, and kill the
+              process to see whether the write survived.
+            </p>
+            <ul className="hx-chips" aria-label="What I work on">
+              {["Retrieval", "Interpretability", "Agent policy", "Storage engines", "C++17"].map(
+                tag => <li key={tag}>{tag}</li>,
+              )}
+            </ul>
+            <div className="hx-pills">
+              <button className="hx-solid" onClick={() => go.current?.(1)}>
+                See the work
               </button>
-              <div className="proof">
-                <div className="feature-controls">
-                  <span aria-live="polite">0{slide + 1} / 03　{project.name}</span>
-                  <button aria-label="Previous project" onClick={() => step(-1)}>←</button>
-                  <button aria-label="Next project" onClick={() => step(1)}>→</button>
-                </div>
-                <div className="feature-pages">
-                  {featured.map(item => (
-                    <div className="feature-copy" key={item.id} aria-hidden={feature.id !== item.id}>
-                      <strong>{item.result}</strong>
-                      <p>{item.note}</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="feature-actions">
-                  <button onClick={() => open(feature.id)}>Case study →</button>
-                  <a href={project.live}>Live demo ↗</a>
-                  <a href={project.repo}>Code ↗</a>
-                </div>
-              </div>
-            </aside>
-            <dl className="evidence" aria-label="Measured results">
+              <a className="hx-outline" href="/assets/Karthik_Uppari_Resume.pdf">
+                Résumé ↗
+              </a>
+            </div>
+            <dl className="hx-figures" aria-label="Measured results">
               {[
-                ["85.7%", "recall@3 on the DocuMind retrieval set", 2],
-                ["0 of 44", "scripted attacks executed in simulation", 3],
-                ["+34.6 pts", "exact-match gain on the saved evalkit run", null],
+                ["85.7%", "recall@3 · DocuMind", 2],
+                ["0 of 44", "attacks executed · AgentGate", 3],
+                ["395", "writes survived SIGKILL · kvstore", null],
+                ["76.8%", "variance explained · nanoscope", null],
               ].map(([figure, caption, index]) => (
-                <div key={figure}>
-                  <dt>{figure}</dt>
+                <div key={String(figure)}>
+                  <dt data-count={String(figure)}>{figure}</dt>
                   <dd>{caption}</dd>
-                  {index === null ? (
-                    <a href="https://github.com/karthik1122-code/evalkit">
-                      evalkit ↗
-                    </a>
-                  ) : (
+                  {typeof index === "number" ? (
                     <button type="button" onClick={() => open(index)}>
                       {projects[index].name} ↗
                     </button>
-                  )}
+                  ) : null}
                 </div>
               ))}
             </dl>
@@ -377,7 +499,7 @@ export default function Home() {
         </div>
         <div className="chapter artifacts">
           <div className="catalog">
-            <h2 className="mask">
+            <h2 className="mask" data-reveal="chars">
               <b>
                 Selected <i>work</i>
                 <em>.</em>
@@ -404,7 +526,6 @@ export default function Home() {
               </button>
             </div>
             <Gallery open={open} />
-            <Pointer projects={projects} />
           </div>
         </div>
         <div className="chapter architecture">
@@ -443,59 +564,19 @@ export default function Home() {
               is <code>res.headersSent</code>.
             </p>
             <div className="links">
-              <button onClick={() => open("lab")}>Try retrieval ↗</button>
-            </div>
-          </div>
-        </div>
-        <div className="chapter experiments">
-          <div className="research">
-            <h2 className="mask">
-              <b>
-                Laboratory<em>.</em>
-              </b>
-            </h2>
-            <div className="lab-stage">
-              <div className="lab-title">
-                AI <i>Labs</i>
-                <em>.</em>
-              </div>
-              <div className="lab-pair">
-                {experiments.map(({ id, name }, i) => (
-                  <a className="lab-print" key={id} href={`/labs/${id}/`}>
-                    <div>
-                      <img
-                        src={`/art/${id}.webp`}
-                        width="1200"
-                        height="800"
-                        alt=""
-                        loading="lazy"
-                      />
-                    </div>
-                    <span>
-                      {name} <i>↗</i>
-                    </span>
-                    <small>
-                      {i ? "Compare saved runs" : "Generate a poem"}
-                    </small>
-                  </a>
-                ))}
-              </div>
-            </div>
-            <div className="comparison">
-              <h3>Does retrieval help?</h3>
-              <Replay />
-            </div>
-            <div className="tools">
-              <LabLinks active={index >= 1} quiet={quiet} />
+              <button className="play-film" onClick={() => open("lab")}>
+                <Plate lab="play" />Try retrieval ↗
+              </button>
             </div>
           </div>
         </div>
         <Experience />
         <footer className="chapter terminal" aria-label="Contact">
+          <Field />
           <small>
-            <i /> Available for internships
+            <i /> <span data-reveal="scramble">Available for internships</span>
           </small>
-          <h2 className="mask">
+          <h2 className="mask" data-reveal="chars">
             <b>
               Build with
               <br />
@@ -516,27 +597,14 @@ export default function Home() {
               {copied}
             </button>
           </div>
-          <div className="signature circuit" aria-hidden="true">
-            <svg viewBox="0 0 1000 180" preserveAspectRatio="xMidYMid meet">
-              <defs>
-                <g id="ku-traces" fill="none" stroke="currentColor" strokeWidth="2">
-                  {Array.from({length: 9}, (_, i) => (
-                    <path key={i} d={`M0 ${10+i*20} H${122+Math.abs(4-i)*28} l${Math.abs(4-i)*10} ${(4-i)*10} H377`} />
-                  ))}
-                  <path strokeWidth="17" d="M407 26v128m88-128-78 67 80 61m24-128v81a40 40 0 0 0 80 0V26"/>
-                  {Array.from({length: 9}, (_, i) => (
-                    <path key={i} d={`M1000 ${10+i*20} H${878-Math.abs(4-i)*28} l${-Math.abs(4-i)*10} ${(4-i)*10} H631`} />
-                  ))}
-                </g>
-              </defs>
-              <use href="#ku-traces" className="outline" />
-              <use href="#ku-traces" className="fillEdge" />
-              <use href="#ku-traces" className="ink" />
-            </svg>
+          <div className="closemark" aria-hidden="true">
+            <span data-lines>Karthik Uppari</span>
           </div>
           <div className="links footerlinks">
             <Clock />
-            <button onClick={() => setOpened("index")}>Project index ↗</button>
+            <button onClick={() => setOpened("index")}>
+              Project index ↗ <Shortcut />
+            </button>
             <a href="https://github.com/karthik1122-code">GitHub ↗</a>
             <a href="https://linkedin.com/in/karthik-uppari-4005a7373">
               LinkedIn ↗
@@ -555,6 +623,8 @@ export default function Home() {
             </button>
           </div>
         </footer>
+        {/* Keep the fixed preview clear of the clipped project gallery. */}
+        <Pointer projects={projects} />
       </main>
       {opened === "index" ? (
         <Directory

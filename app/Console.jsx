@@ -1,7 +1,9 @@
+import Pointer from "./Pointer";
 import gsap from "gsap";
+import { CONDITIONS, media, prefersReducedMotion } from "./motion";
 import { useEffect, useRef, useState } from "react";
 import { projects } from "./projects";
-export const order = [2, 3, 1, 0, 4];
+export const order = [2, 3, 1, 0];
 export const experiments = [
   {
     id: "tinygpt",
@@ -74,8 +76,29 @@ export function LabLinks({ active, quiet }) {
     </>
   );
 }
+/**
+ * The keyboard hint for the index. Renders nothing until after mount, because
+ * the right symbol depends on the platform and the server cannot know it;
+ * rendering a guess and correcting it would be a hydration mismatch. Hidden
+ * from assistive tech, which announces the shortcut from the button instead,
+ * and hidden on touch, where there is no key to press.
+ */
+export function Shortcut() {
+  const [key, setKey] = useState(null);
+  useEffect(() => {
+    if (media(CONDITIONS.touch)) return;
+    setKey(/Mac|iPhone|iPad/.test(navigator.userAgent) ? "\u2318K" : "Ctrl K");
+  }, []);
+  return key ? (
+    <kbd className="shortcut" aria-hidden="true">
+      {key}
+    </kbd>
+  ) : null;
+}
+
 export function Directory({ exit, open, jump }) {
   const modal = useRef(null);
+  const lookup = useRef(null);
   const [query, search] = useState("");
   const [category, filter] = useState("All");
   const matches = (text) =>
@@ -92,7 +115,7 @@ export function Directory({ exit, open, jump }) {
       item,
       id: null,
       slug: item.id,
-      number: i + 6,
+      number: order.length + i + 1,
       category: "AI Labs",
     })),
   ];
@@ -102,7 +125,7 @@ export function Directory({ exit, open, jump }) {
       matches(Object.values(entry.item).join(" ")),
   );
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
       const rows = modal.current.querySelectorAll(".entry");
       if (rows.length)
@@ -119,6 +142,13 @@ export function Directory({ exit, open, jump }) {
   useEffect(() => {
     const d = modal.current;
     d.showModal();
+    // showModal() focuses the first focusable child, which is a section jump
+    // button, so the palette opened and typing went nowhere. The search field
+    // is what someone who pressed Cmd+K is reaching for.
+    //
+    // Not on touch: there the index is opened by tapping, and focusing a
+    // field raises the on-screen keyboard over the list it is meant to filter.
+    if (!media(CONDITIONS.touch)) lookup.current?.focus();
     return () => d.close();
   }, []);
   return (
@@ -130,7 +160,9 @@ export function Directory({ exit, open, jump }) {
       data-lenis-prevent
     >
       <div className="dirhead">
-        <small>Karthik Uppari &nbsp; / &nbsp; ( Index )</small>
+        <small>
+          Karthik Uppari &nbsp; / &nbsp; ( Index ) <Shortcut />
+        </small>
         <button onClick={exit}>Close ×</button>
       </div>
       <div className="links">
@@ -138,7 +170,6 @@ export function Directory({ exit, open, jump }) {
           "Introduction",
           "Selected work",
           "Inside a request",
-          "Laboratory",
           "Experience",
           "Skills",
           "Contact",
@@ -149,12 +180,23 @@ export function Directory({ exit, open, jump }) {
         ))}
       </div>
       <input
+        ref={lookup}
         className="lookup"
         type="search"
         placeholder="Find projects, skills or experiments"
         aria-label="Search the index"
         value={query}
         onChange={(e) => search(e.target.value)}
+        onKeyDown={(e) => {
+          // A search input consumes Escape to clear itself, so once the field
+          // takes focus on open, Escape stopped reaching the dialog and the
+          // palette could not be dismissed from the keyboard at all. Closing
+          // is what Escape means here.
+          if (e.key === "Escape") {
+            e.preventDefault();
+            exit();
+          }
+        }}
       />
       <div className="index-types" role="group" aria-label="Filter projects">
         {["All", "Projects", "AI Labs"].map((type) => (
@@ -174,7 +216,7 @@ export function Directory({ exit, open, jump }) {
       {visible.map(({ item, id, slug, number }) => {
         const demo = id === null ? `/labs/${slug}/` : projects[id].live;
         return (
-          <div className="entry" key={slug}>
+          <div className="entry" data-preview={slug} key={slug}>
             <small>0{number}</small>
             {id === null ? (
               <a href={demo}>{item.name}</a>
@@ -182,7 +224,7 @@ export function Directory({ exit, open, jump }) {
               <button onClick={() => open(id)}>{item.name}</button>
             )}
             <img
-              src={`/art/${slug}.webp`}
+              src={`/previews/${slug}.webp`}
               loading="lazy"
               alt=""
               width="1200"
@@ -205,6 +247,8 @@ export function Directory({ exit, open, jump }) {
         <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
         <a href="mailto:upparikarthik505@gmail.com">Email ↗</a>
       </div>
+      {/* The modal lives in the browser's top layer, above the page pointer. */}
+      <Pointer projects={projects} directory />
     </dialog>
   );
 }
