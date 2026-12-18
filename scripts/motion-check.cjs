@@ -5,6 +5,18 @@ const p=await b.newPage({viewport:{width:w,height:w===390?844:900},isMobile:w===
 await p.goto('https://karthikuppari.vercel.app/')
 await p.waitForTimeout(4600)
 if(await p.locator('.more video,.poster').count()||await p.locator('.lab-still').count()!==2)throw Error('unexpected media')
+const cards=p.locator('.work-story')
+if(await cards.count()!==4||await p.locator('a[href*="spendlog"]').count())throw Error('project count')
+const rects=await cards.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().x))
+if(w===1440&&(rects[0]!==rects[2]||rects[1]!==rects[3]||rects[0]===rects[1]))throw Error('grid '+rects)
+await cards.last().evaluate(n=>n.scrollIntoView({block:'center'}))
+await p.waitForTimeout(1600)
+await p.screenshot({path:'captures/'+w+'-'+quiet+'-projects.jpg'})
+await p.keyboard.press('Control+k')
+await p.waitForTimeout(800)
+if(await p.locator('.directory .entry').count()!==6||/spendlog/i.test(await p.innerText('.directory')))throw Error('index')
+await p.keyboard.press('Escape')
+await p.waitForTimeout(700)
 const frames=[]
 for(const y of [340,20,-260,340]){
  await p.locator('.more').evaluate((n,y)=>scrollBy(0,n.getBoundingClientRect().top-y),y)
