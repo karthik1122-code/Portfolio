@@ -9,10 +9,10 @@ import {
   prefersReducedMotion,
   T,
 } from "./motion";
-import { details, projects } from "./projects";
+import { projects } from "./projects";
 
 import { Navigation, Clock } from "./Atlas";
-import { Gallery, Dial } from "./Edition";
+import { Gallery, Dial, Plate } from "./Edition";
 import Study from "./Study";
 import { Experience, Replay } from "./FieldNotes";
 import { Directory, LabLinks, Shortcut, experiments } from "./Console";
@@ -546,7 +546,6 @@ export default function Home() {
               <button
                 className="fx-art"
                 data-wipe
-                data-parallax
                 onTouchStart={e => {
                   touchStart.current = e.touches.length === 1 ? e.touches[0] : null;
                 }}
@@ -565,8 +564,7 @@ export default function Home() {
                 aria-haspopup="dialog"
                 onClick={() => open(feature.id)}
               >
-                <img key={project.slug} alt="" width="1100" height="688"
-                  src={`/assets/${details[feature.id].img}.webp`} />
+                <Plate key={project.slug} id={feature.id} />
               </button>
               <div className="fx-copy">
                 <div className="fx-tags">
@@ -635,7 +633,9 @@ export default function Home() {
               is <code>res.headersSent</code>.
             </p>
             <div className="links">
-              <button onClick={() => open("lab")}>Try retrieval ↗</button>
+              <button className="play-film" onClick={() => open("lab")}>
+                <Plate lab="play" />Try retrieval ↗
+              </button>
             </div>
           </div>
         </div>

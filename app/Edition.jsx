@@ -1,6 +1,7 @@
+import gsap from "gsap";
 import { useRef, useEffect } from "react";
 import {
-  CONDITIONS,
+  T, CONDITIONS,
   media,
   onMedia,
   prefersReducedMotion,
@@ -23,159 +24,63 @@ export function Dial() {
   );
 }
 
-const captions = {
-  documind: "85.7% recall@3",
-  agentgate: "0 of 44 attacks ran",
-  recoverflow: "200 deliveries. One record.",
-  cognispace: "Every save, versioned.",
-  spendlog: "Track every expense.",
-  tinygpt: "Two layers. One poem.",
-  evalkit: "+34.6 exact-match points",
-};
-
-function LabFilm({ lab }) {
-  return (
-    <div className="lab-film">
-      <div>
-        {lab === "tinygpt" ? "TinyGPT / Seed text" : "evalkit / Exact match"}
-      </div>
-      {lab === "tinygpt" ? (
-        <div className="weather">
-          the signal
-          {[" fades", " into", " the", " rain"].map((word, i) => (
-            <b key={word} style={{ animationDelay: 0.6 + i * 0.48 + "s" }}>
-              {word}
-            </b>
-          ))}
-        </div>
-      ) : (
-        <div className="results">
-          26 answerable questions
-          <div>Baseline　3.8%</div>
-          <b style={{ width: "10%" }} />
-          <div>Retrieval　38.5%</div>
-          <b />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Plate({ id = undefined, lab = undefined }) {
+export function Plate({ id = undefined, lab = undefined }) {
   const frame = useRef(null);
   const slug = lab || projects[id].slug;
-  const walk = projects[id]?.walk;
   useEffect(() => {
-    const el = frame.current,
-      button = el.parentElement,
-      video = el.querySelector("video");
-    const motion = { get matches() { return !prefersReducedMotion(); } };
-    const touch = { get matches() { return media(CONDITIONS.touch); } };
-    const stopMedia = [
-      onMedia(CONDITIONS.reduce, () => update()),
-      onMedia(CONDITIONS.touch, () => update()),
-    ];
-    let visible = false,
-      hover = false,
-      active = false,
-      timer;
+    const el = frame.current;
+    const link = el.parentElement;
+    const video = el.querySelector("video");
+    const surface = el.querySelector(".scene");
+    const controller = new AbortController();
+    let hovering = false;
+    let focused = false;
+    let visible = false;
+    let active = false;
     function update() {
-      const next =
-        !document.hidden &&
-        (button.matches(":focus-visible") ||
-          (touch.matches ? visible && motion.matches : hover));
-      clearTimeout(timer);
-      if (next && !active && touch.matches)
-        timer = setTimeout(() => show(true), 550);
-      else show(next);
-    }
-    function show(next) {
-      active = next;
-      el.classList.toggle("screening", active);
-      if (!video) return;
-      if (!active || !motion.matches) {
+      const play = visible && !document.hidden && !prefersReducedMotion() &&
+        media(CONDITIONS.fine) && (hovering || focused);
+      if (play === active) return;
+      active = play;
+      gsap.to(surface, {scale: play ? 1.105 : 1, duration: prefersReducedMotion() ? 0 : T.state,
+        ease: play ? "enter" : "leave", overwrite: true});
+      if (play) {
+        // Posters are the only media requested until a visitor engages.
+        if (!video.src) video.src = (['agentgate','documind'].includes(slug) ? '/assets/loop-' : '/previews/') + slug + '.mp4';
+        video.play().catch(() => video.classList.remove('playing'));
+      } else {
         video.pause();
-        video.classList.remove("playing");
+        video.classList.remove('playing');
         if (video.readyState) video.currentTime = 0;
-      } else if (video.paused) {
-        if (!video.src) video.src = "/assets/loop-" + walk + ".mp4";
-        video.play().catch(() => {});
       }
     }
-    // Limit touch playback to the project crossing the middle of the viewport.
-    let observer;
-    function observeCenter() {
-      observer?.disconnect();
-      const margin = Math.floor(window.innerHeight * 0.47);
-      observer = new IntersectionObserver(
-        ([entry]) => {
-          visible = entry.isIntersecting && entry.intersectionRect.height > 0;
-          update();
-        },
-        { root: document, rootMargin: `-${margin}px 0px` },
-      );
-      observer.observe(el);
-    }
-    observeCenter();
-    const controller = new AbortController();
-    const listen = (target, type, fn = update) =>
-      target.addEventListener(type, fn, { signal: controller.signal });
-    listen(window, "resize", observeCenter);
-    listen(button, "pointerenter", () => {
-      hover = true;
+    const watch = (target, event, handler) =>
+      target.addEventListener(event, handler, {signal: controller.signal});
+    watch(link, 'pointerenter', () => { hovering = true; update(); });
+    watch(link, 'pointerleave', () => { hovering = false; update(); });
+    watch(link, 'focus', () => { focused = link.matches(':focus-visible'); update(); });
+    watch(link, 'blur', () => { focused = false; update(); });
+    watch(document, 'visibilitychange', update);
+    watch(video, 'playing', () => video.classList.toggle('playing', active));
+    const stop = [CONDITIONS.reduce, CONDITIONS.fine].map(q => onMedia(q, update));
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
       update();
     });
-    listen(button, "pointerleave", () => {
-      hover = false;
-      update();
-    });
-    listen(button, "focus");
-    listen(button, "blur");
-    listen(document, "visibilitychange");
-    if (video)
-      listen(video, "playing", () => video.classList.toggle("playing", active));
+    observer.observe(el);
     return () => {
-      clearTimeout(timer);
       controller.abort();
-      stopMedia.forEach((stop) => stop());
       observer.disconnect();
-      show(false);
+      stop.forEach(off => off());
+      gsap.killTweensOf(surface);
+      video.pause();
     };
-  }, [walk]);
+  }, [slug]);
   return (
-    <div ref={frame} className="cover" data-product={lab ? undefined : slug} aria-hidden="true">
+    <div className="cover exhibit" data-film={slug} ref={frame} aria-hidden="true">
       <div className="scene">
-        <div className="artwork">
-          {/* A real image rather than a CSS background, so the browser can
-              pick a width. As a background it always fetched the 1200px file,
-              which was 1.37MB across the seven covers on first view. */}
-          <img
-            alt=""
-            loading="lazy"
-            decoding="async"
-            width="1200"
-            height="800"
-            src={`/art/${slug}-800.webp`}
-            srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`}
-            sizes="(max-width: 860px) 100vw, 55vw"
-          />
-        </div>
-        <div className="project-reel">
-          {lab ? (
-            <LabFilm lab={lab} />
-          ) : (
-            <img
-              loading="lazy"
-              decoding="async"
-              alt=""
-              width="1100"
-              height="688"
-              src={`/assets/${details[id].img}.webp`}
-            />
-          )}
-          {walk && <video muted playsInline preload="none" loop />}
-          <div className="endcard">{captions[slug]}</div>
-        </div>
+        <img src={`/previews/${slug}.webp`} alt="" loading="lazy" width="1200" height="750" />
+        <video muted loop playsInline preload="none" />
       </div>
     </div>
   );
@@ -262,6 +167,9 @@ export function Gallery({ open }) {
         <small>( Systems &amp; research )</small>
         {systems.map((s) => (
           <article key={s.id}>
+            <a className="system-film" href={s.live || s.repo} aria-label={`Explore ${s.name}`}>
+              <Plate lab={s.id} />
+            </a>
             <h3>
               {s.name} <em>{s.kind}</em>
             </h3>

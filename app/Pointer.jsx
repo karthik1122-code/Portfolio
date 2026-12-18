@@ -162,9 +162,7 @@ export default function Pointer({ projects, directory = false }) {
           <img
             key={slug}
             data-cover={slug}
-            src={`/art/${slug}.webp`}
-                srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`}
-                sizes="280px"
+            src={`/previews/${slug}.webp`}
             alt=""
             width="1200"
             height="800"
