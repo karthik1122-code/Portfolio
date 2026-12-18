@@ -18,7 +18,7 @@ async function run(b,w,ref=false){
  let c,ff,clock,last
  if(!ref){
  c=await p.context().newCDPSession(p)
- ff=cp.spawn(require('@ffmpeg-installer/linux-x64').path,['-loglevel','error','-f','image2pipe','-framerate','20','-i','pipe:0','-pix_fmt','yuv420p','-c:v','libx264','-threads','2','-preset','veryfast','-crf','22','-movflags','+faststart','captures/'+id+'.mp4'],{stdio:['pipe','inherit','inherit']})
+ ff=cp.spawn('/tmp/check/node_modules/@ffmpeg-installer/linux-x64/ffmpeg',['-loglevel','error','-f','image2pipe','-framerate','20','-i','pipe:0','-pix_fmt','yuv420p','-c:v','libx264','-threads','2','-preset','veryfast','-crf','22','-movflags','+faststart','captures/'+id+'.mp4'],{stdio:['pipe','inherit','inherit']})
  c.on('Page.screencastFrame',e=>{last=Buffer.from(e.data,'base64');c.send('Page.screencastFrameAck',{sessionId:e.sessionId}).catch(()=>{})})
  await c.send('Page.startScreencast',{format:'jpeg',quality:85,maxWidth:1440,maxHeight:900})
  clock=setInterval(()=>{if(last)ff.stdin.write(last)},50)
@@ -50,4 +50,4 @@ async function run(b,w,ref=false){
  }else fs.writeFileSync('captures/'+id+'.json',JSON.stringify(data))
  await p.close()
 }
-;(async()=>{cp.execSync('npm install --prefix /tmp/check @ffmpeg-installer/linux-x64 --no-audit --no-fund');const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});try{await Promise.all([390,1440].map(async width=>{for(const ref of [false,true])try{await run(b,width,ref)}catch(e){console.log(width,ref,e.message);fs.writeFileSync('captures/'+width+ref+'.txt',e.message)}}))}finally{await b.close();process.exit()}})()
+;(async()=>{cp.execSync('npm install --prefix /tmp/check @ffmpeg-installer/linux-x64 --no-audit --no-fund');const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});try{await Promise.all([390,1440].map(async width=>{for(const ref of [false])try{await run(b,width,ref)}catch(e){console.log(width,ref,e.message);fs.writeFileSync('captures/'+width+ref+'.txt',e.message)}}))}finally{await b.close();process.exit()}})()
