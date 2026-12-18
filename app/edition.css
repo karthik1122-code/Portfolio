@@ -5737,3 +5737,20 @@ html {
 .lab-still img[src="/art/evalkit.webp"] {
   filter: brightness(2.15) contrast(1.18);
 }
+
+.world .more .lab-still { overflow: hidden; }
+.world :is(.work-story, .more) .project-letter { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .world :is(.work-story, .more > a):is(:hover, :focus-within) .project-letter {
+    animation: letter-jitter .3s var(--ease-enter) calc(var(--letter) * 26ms) both;
+  }
+  .world .more > a .lab-still img { transition: scale .6s var(--ease-enter); }
+  .world .more > a:is(:hover, :focus-visible) .lab-still img { scale: 1.045; }
+}
+@keyframes letter-jitter {
+  0% { translate: 0 0; }
+  22% { translate: -1px -.13em; color: var(--accent, #2536f6); }
+  42% { translate: 2px .04em; }
+  68% { translate: -1px -.04em; color: #2536f6; }
+  100% { translate: 0 0; }
+}

@@ -234,34 +234,42 @@ export function choreograph(root, active, go, reduced) {
           toggleActions: "play none none none",
         },
       });
-    for (const project of root.querySelectorAll(".work-story")) {
-      const title = SplitText.create(project.querySelector("h3 > span"), {
+    const splits = [];
+    // Each card opens independently. Never tie visibility to scroll direction.
+    for (const project of root.querySelectorAll(".work-story, .more > a")) {
+      const lab = project.matches(".more > a");
+      const title = SplitText.create(project.querySelector(lab ? ":scope > span" : "h3 > span"), {
         type: "chars",
         tag: "span",
         charsClass: "project-letter",
-        aria: "none",
       });
-      enter(project)
+      splits.push(title);
+      title.chars.forEach((letter, i) => {
+        if (letter instanceof HTMLElement) letter.style.setProperty("--letter", String(i));
+      });
+      const reveal = enter(project)
         .from(project.querySelector(".cover"), {
           clipPath: "inset(96% 0 0 0)",
           duration: T.hero,
-          ease: "enter",
+          clearProps: "clipPath",
         })
-        .from(
-          project.querySelector(".scene"),
-          { scale: 1.15, duration: T.hero },
-          0,
-        )
-        .from(
-          title.chars,
-          { yPercent: 55, opacity: 0, stagger: 0.026, duration: T.state },
-          0.35,
-        )
-        .from(
-          project.querySelectorAll(".story-question,.story-text,.story-actions,.story-path li"),
-          { opacity: 0, y: 10, stagger: 0.055, duration: 0.45 },
-          0.32,
-        );
+        .from(project.querySelector(lab ? ".lab-still img" : ".scene"),
+          { scale: 1.15, duration: T.hero }, 0)
+        .from(title.chars, {
+          yPercent: 70,
+          rotation: i => i % 2 ? 7 : -7,
+          opacity: 0,
+          stagger: 0.026,
+          duration: T.state,
+        }, T.state)
+        .fromTo(title.chars, { x: i => i % 2 ? 3 : -3, color: "#2536f6" },
+          { x: 0, color: getComputedStyle(project).color, stagger: 0.026, duration: T.state,
+            clearProps: "color" }, T.state);
+      if (!lab) reveal.from(
+        project.querySelectorAll(".story-question,.story-text,.story-actions,.story-path li"),
+        { opacity: 0, y: 10, stagger: 0.055, duration: T.reveal },
+        T.state,
+      );
     }
     for (const row of root.querySelectorAll(
       ".record, .skill-line, .experiment",
@@ -314,10 +322,6 @@ export function choreograph(root, active, go, reduced) {
         duration: T.reveal,
         delay: 0.16,
       });
-    }
-    // Keep both labs in flow, including when scrolling back up.
-    for (const card of root.querySelectorAll(".more > a")) {
-      enter(card).from(card, { y: 20, opacity: 0.8 });
     }
     // The word-by-word reveal that used to run here is gone with the paragraph
     // it animated: the bio is now the personal section with the city print,
@@ -395,7 +399,6 @@ export function choreograph(root, active, go, reduced) {
     // Splitting only the element that moves keeps the rest of the heading
     // untouched, and the default aria setting leaves the text readable to a
     // screen reader as one heading.
-    const splits = [];
     for (const section of panels.slice(1)) {
       const heading = section.querySelector("h2");
       const moving = section.querySelector(".mask b");
