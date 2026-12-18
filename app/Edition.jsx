@@ -39,13 +39,13 @@ export function Plate({ id = undefined, lab = undefined }) {
     let active = false;
     function update() {
       const play = visible && !document.hidden && !prefersReducedMotion() &&
-        media(CONDITIONS.fine) && (hovering || focused);
+        (media(CONDITIONS.fine) ? hovering || focused : slug !== "play");
       if (play === active) return;
       active = play;
-      gsap.to(surface, {scale: play ? 1.105 : 1, duration: prefersReducedMotion() ? 0 : T.state,
+      gsap.to(surface, {scale: play && media(CONDITIONS.fine) ? 1.055 : 1, duration: prefersReducedMotion() ? 0 : T.state,
         ease: play ? "enter" : "leave", overwrite: true});
       if (play) {
-        // Posters are the only media requested until a visitor engages.
+        // Touch previews load only while the frame is in view.
         if (!video.src) video.src = (['agentgate','documind'].includes(slug) ? '/assets/loop-' : '/previews/') + slug + '.mp4';
         video.play().catch(() => video.classList.remove('playing'));
       } else {
@@ -64,9 +64,9 @@ export function Plate({ id = undefined, lab = undefined }) {
     watch(video, 'playing', () => video.classList.toggle('playing', active));
     const stop = [CONDITIONS.reduce, CONDITIONS.fine].map(q => onMedia(q, update));
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+      visible = entry.isIntersecting && entry.intersectionRatio >= 0.25;
       update();
-    });
+    }, { threshold: 0.25 });
     observer.observe(el);
     return () => {
       controller.abort();
@@ -78,9 +78,11 @@ export function Plate({ id = undefined, lab = undefined }) {
   }, [slug]);
   return (
     <div className="cover exhibit" data-film={slug} ref={frame} aria-hidden="true">
-      <div className="scene">
-        <img src={`/previews/${slug}.webp`} alt="" loading="lazy" width="1200" height="750" />
-        <video muted loop playsInline preload="none" />
+      <div className="print-travel">
+        <div className="scene">
+          <img src={`/previews/${slug}.webp`} alt="" loading="lazy" width="1200" height="750" />
+          <video muted loop playsInline preload="none" />
+        </div>
       </div>
     </div>
   );
@@ -148,8 +150,8 @@ export function Gallery({ open }) {
       {labs.map(({ slug, name, kind }) => (
         <article className="work-entry" key={slug} aria-label={name}>
           <a href={`/labs/${slug}/`}>
-            <div className="cover lab-still">
-              <img alt="" src={`/art/${slug}.webp`} srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`} sizes="(max-width: 759px) 100vw, 50vw" width="1200" height="800" loading="lazy" />
+            <div className="cover lab-still" data-lab={slug}>
+              <img className="print-travel" alt="" src={`/art/${slug}.webp`} srcSet={`/art/${slug}-480.webp 480w, /art/${slug}-800.webp 800w, /art/${slug}.webp 1200w`} sizes="(max-width: 759px) 100vw, 50vw" width="1200" height="800" loading="lazy" />
             </div>
             <Caption name={name} />
           </a>

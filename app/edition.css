@@ -5829,3 +5829,61 @@ html {
   42% { translate: 2px .04em; }
   68% { translate: -1px -.04em; color: #2536f6; }
 }
+
+/* Keep the image motion separate from the video zoom and caption mask. */
+.print-travel { width: 100%; display: grid; place-items: center; }
+.work-caption { overflow: hidden; }
+.work-entry { --sweep: 1; }
+.work-name { display: block; }
+.world .chapter .work-entry .cover.exhibit {
+  background: var(--paper-color, #2536f6);
+  isolation: isolate;
+}
+.work-entry .exhibit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--print-art) center / cover;
+  mix-blend-mode: var(--print-blend, normal);
+}
+.work-entry [data-film="documind"] {
+  --print-art: url(/art/documind.webp);
+  --print-blend: screen;
+}
+.work-entry [data-film="agentgate"] {
+  --print-art: url(/art/agentgate.webp);
+  --paper-color: #cbd2ff;
+  --print-blend: multiply;
+}
+.work-entry [data-film="recoverflow"] {
+  --print-art: url(/art/recoverflow.webp);
+  --paper-color: #10100f;
+}
+.work-entry [data-film="cognispace"] {
+  --print-art: url(/art/cognispace.webp);
+  --paper-color: #dde4ff;
+  --print-blend: multiply;
+}
+.work-entry [data-film="kvstore"] {
+  --print-art: url(/art/kvstore.webp);
+  --paper-color: #d6dbff;
+  --print-blend: multiply;
+}
+.work-entry [data-film="nanoscope"] {
+  --print-art: url(/art/nanoscope.webp);
+  --print-blend: screen;
+}
+.world .chapter .work-entry .exhibit .scene {
+  width: 84%;
+  border: none;
+  border-radius: 0;
+  box-shadow: 0 0 0 1px #10100f24;
+}
+.world .work-entry .lab-still[data-lab="tinygpt"] { background: #fdfcf5; }
+.world .work-entry .lab-still[data-lab="evalkit"] { background: #121212; }
+.world .work-entry .lab-still img.print-travel {
+  width: 90%;
+  height: auto;
+  place-self: center;
+}

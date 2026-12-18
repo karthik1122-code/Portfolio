@@ -237,7 +237,7 @@ export function choreograph(root, active, go, reduced) {
     const splits = [];
     // Each card opens independently. Never tie visibility to scroll direction.
     for (const project of root.querySelectorAll(".work-entry")) {
-      const lab = project.querySelector(".lab-still");
+      const frame = project.querySelector(".cover");
       const title = SplitText.create(project.querySelector(".work-name"), {
         type: "chars",
         tag: "span",
@@ -247,35 +247,28 @@ export function choreograph(root, active, go, reduced) {
       title.chars.forEach((letter, i) => {
         if (letter instanceof HTMLElement) letter.style.setProperty("--letter", String(i));
       });
-      enter(project)
-        .from(project.querySelector(".cover"), {
-          clipPath: "inset(96% 0 0 0)",
-          duration: T.hero,
-          clearProps: "clipPath",
+      // Move the print inside its stationary frame. The nested scene owns hover zoom.
+      gsap.fromTo(project.querySelector(".print-travel"),
+        { y: () => -frame.clientHeight * 0.105 },
+        { y: () => frame.clientHeight * 0.105, ease: "none",
+          scrollTrigger: {
+            trigger: frame, start: "top bottom", end: "bottom top",
+            scrub: true, invalidateOnRefresh: true,
+          },
+        },
+      );
+      gsap.timeline({
+        defaults: { ease: "enter", duration: T.reveal },
+        scrollTrigger: { trigger: frame, start: "top 86%", once: true },
+      })
+        .from(frame, {
+          clipPath: "inset(0 0 100% 0)", duration: T.hero, clearProps: "clipPath",
         })
-        .from(project.querySelector(lab ? ".lab-still img" : ".scene"),
-          { scale: 1.15, duration: T.hero }, 0);
-      // Trigger at the label itself, which may sit a full screen below the artwork.
-      const label = project.querySelector(".work-name");
-      const wave = gsap.timeline({ paused: true, defaults: { ease: "enter" } });
-      wave.to(title.chars, {
-        yPercent: -34, rotation: i => i % 2 ? 9 : -9,
-        color: "#2536f6", duration: T.hover, stagger: 0.055,
-      }).to(title.chars, {
-        yPercent: 8, rotation: 0, duration: T.hover, stagger: 0.055,
-      }, T.hover).to(title.chars, {
-        yPercent: 0, color: getComputedStyle(label).color,
-        duration: T.reveal, stagger: 0.055, clearProps: "color",
-      }, T.state);
-      wave.fromTo(project.querySelector(".work-caption i"),
-          { x: -24, y: 18, rotation: 45 },
-          { x: 0, y: 0, rotation: 0, duration: T.reveal }, 0);
-      wave.fromTo(project, { "--sweep": 0 }, { "--sweep": 1, duration: T.hero }, 0);
-      ScrollTrigger.create({
-        trigger: label, start: "top 88%", end: "bottom 18%",
-        onEnter: () => wave.restart(),
-        onEnterBack: () => wave.restart(),
-      });
+        .from(project.querySelector(".work-name"), { yPercent: 155 }, T.reveal)
+        .from(project.querySelector(".work-caption i"), { yPercent: 230, rotation: 35 }, T.reveal)
+        .from(project, { "--sweep": 0 }, T.reveal)
+        .from(project.querySelectorAll(".work-meta,.work-notes"),
+          { opacity: 0, y: 15, stagger: T.hover }, T.hero);
     }
     for (const row of root.querySelectorAll(
       ".record, .skill-line, .experiment",
