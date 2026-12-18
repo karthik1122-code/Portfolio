@@ -273,6 +273,7 @@ export function Gallery({ open }) {
             </ul>
             <p className="systems-result">{s.result}</p>
             <p className="systems-proof">{s.proof}</p>
+            {s.live && <a href={s.live}>Explore features ↗</a>}
             <a href={s.repo}>Code ↗</a>
           </article>
         ))}
