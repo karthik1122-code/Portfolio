@@ -3,13 +3,13 @@ fs.mkdirSync('captures',{recursive:true})
 async function visit(b,name,w){
 const h=w===390?844:900,id=name+w
 const p=await b.newPage({viewport:{width:w,height:h},isMobile:w===390,hasTouch:w===390,reducedMotion:'no-preference'})
-const wait=t=>p.waitForTimeout(t),shot=l=>p.screenshot({path:'captures/'+id+'-'+l+'.jpg',quality:85})
+const wait=t=>p.waitForTimeout(t),shot=l=>p.screenshot({path:'captures/'+id+'-'+l+'.jpg',quality:78})
 const stats=[]
 try{
 await p.goto('https://'+name+'/',{waitUntil:'domcontentloaded',timeout:45000})
 await wait(6500);await shot('hero')
 const ku=name.startsWith('karthik')
-const steps=ku?['.fx','.work-story','.work-story:nth-of-type(2)','.more','.systems','.skills']:Array.from({length:10},(_,i)=>i)
+const steps=ku?['.fx','.work-story','.more','.systems','.skills']:Array.from({length:10},(_,i)=>i)
 for(let i of steps){
 await p.mouse.move(2,2)
 if(ku)await p.locator(i).first().evaluate(n=>n.scrollIntoView({block:'center'}))
