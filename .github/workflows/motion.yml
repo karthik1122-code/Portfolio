@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --prefix /tmp/check playwright-core@1.56.1 axe-core
+      - run: npm install --prefix /tmp/check playwright-core@1.56.1 axe-core @ffmpeg-installer/linux-x64
       - run: |
           cp scripts/motion-check.cjs /tmp/check/
           node /tmp/check/motion-check.cjs

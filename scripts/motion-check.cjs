@@ -1,63 +1,40 @@
 const {chromium}=require('playwright-core'),fs=require('fs')
 fs.mkdirSync('captures',{recursive:true})
-const targets=['cognispace','recoverflow','documind','agentgate','kvstore','tinygpt','evalkit','play','nanoscope','spendlog']
-async function test(b,name,i,w){
-const mobile=w===390,key=w+'-'+name
-const p=await b.newPage({viewport:{width:w,height:mobile?844:900},isMobile:mobile,hasTouch:mobile});p.setDefaultTimeout(14000)
-const shot=stage=>p.screenshot({path:'captures/'+key+stage+'.jpg',quality:78})
-const hit=loc=>mobile?loc.tap():loc.click()
-const logs=[]
-p.on('pageerror',e=>logs.push(e.message))
-p.on('response',r=>{if(r.status()>=400||['xhr','fetch'].includes(r.request().resourceType()))logs.push([r.status(),new URL(r.url()).pathname])})
-const text=()=>p.locator('body').innerText(),wait=ms=>p.waitForTimeout(ms)
-let first=''
-try{
- await p.goto('https://karthikuppari.vercel.app/',{waitUntil:'domcontentloaded'})
- await wait(4900)
- if(i===0)await shot('hero')
- const sel=i===4?'a[href$="/kvstore"]':i===7?'.manifesto button':i===8?'a[href="/nanoscope/"]':i===5||i===6?'.more a[href*="'+name+'"]':'[data-slug="'+name+'"] .story-demo'
- const link=p.locator(sel).first()
- await link.evaluate(n=>n.scrollIntoView({block:'center'}));await wait(1500)
- if(i===2||i===8)await shot('list')
- await hit(link);await wait(3300)
- await shot('start')
- if(i===2){await hit(p.locator('a[href="/app"]:visible').first());await wait(1600)}
- first=await text()
- if(i===4)await wait(500)
- if(i===1){
- await hit(p.locator('[data-case="2"]'))
- await p.waitForFunction(()=>document.querySelector('#verdict').innerText.includes('EXCEPTION QUEUE'))
- }
- if(i===8){
- const before=await p.innerText('#detail')
- await hit(p.locator('#index button').nth(1))
- if(before===await p.innerText('#detail'))throw Error('selection failed')
- }
- if(i===9){
- await p.fill('[aria-label="What did you buy"]','QA chai')
- await p.fill('[aria-label="Amount in rupees"]','25')
- await p.getByRole('button',{name:'Add',exact:true}).click()
- await p.getByText('QA chai',{exact:true}).first().waitFor()
- }
- if(i===0){
- const demo=p.locator('button:visible,a:visible').filter({hasText:/demo|guest|try free/i}).first()
- await hit(demo)
- await p.getByText('Demo workspace',{exact:true}).first().waitFor({timeout:50000})
- }
- if(i===2){await p.fill('#q','How can I tell if response headers have been sent?');await hit(p.locator('#go'))}
- if(i===3)await hit(p.locator('#send'))
- if(i===5)await hit(p.locator('#generate'))
- if(i===6)await hit(p.locator('#swap'))
- if(i===7)await hit(p.locator('.choices button').nth(1))
- await wait(3000)
-}catch(e){logs.push(e.message.slice(0,240))}
-const last=await text()
-const layout=await p.evaluate(()=>[innerWidth,document.documentElement.scrollWidth])
-fs.writeFileSync('captures/'+key+'.json',JSON.stringify({first,last,logs,url:p.url(),layout}))
-await shot('end')
+const urls=['https://cognispace-sigma.vercel.app','https://recoverflow-ten.vercel.app/#demo','https://documind-opal-alpha.vercel.app/app','https://agentgate-lake.vercel.app','https://spendlog-e525.onrender.com',...['labs/tinygpt/','labs/evalkit/','#play','nanoscope/','demos/spendlog/'].map(u=>'https://karthikuppari.vercel.app/'+u)]
+const names=['cognispace','recoverflow','documind','agentgate',null,'tinygpt','evalkit','play','nanoscope','spendlog']
+async function film(b,i){
+const n=names[i],p=await b.newPage({viewport:{width:1200,height:750}})
+p.setDefaultTimeout(15000)
+await p.goto(urls[i],{waitUntil:'domcontentloaded'})
+const wait=t=>p.waitForTimeout(t)
+await wait(2300)
+if(i===0){await p.locator('button:visible').filter({hasText:/demo/i}).first().click();await p.getByText('Demo workspace',{exact:true}).first().waitFor({timeout:60000})}
+if(i===3)await p.locator('#send').evaluate(e=>e.scrollIntoView({block:'center'}))
+if(i===2){await p.fill('#q','How do I download a file?');await p.click('#go')}
+if(i===5)await p.click('#generate')
+if(i===8)await p.waitForSelector('#index button')
+if(i===7)await p.waitForSelector('.choices button')
+await wait(1800)
+await p.screenshot({path:'captures/'+n+'.png'})
+const actions=[
+ ()=>p.getByText('Sprint board',{exact:true}).last().click(),
+ ()=>p.click('[data-case="2"]'),
+ async()=>{await p.fill('#q','How do I serve static files?');await p.click('#go')},
+ ()=>p.click('#send'),null,()=>p.click('#generate'),()=>p.click('#swap'),
+ ()=>p.locator('.choices button').nth(1).click(),
+ ()=>p.locator('#index button').nth(2).click(),
+ async()=>{await p.fill('[aria-label="What did you buy"]','Metro ticket');await p.fill('[aria-label="Amount in rupees"]','45');await p.getByRole('button',{name:'Add',exact:true}).click()}
+]
+const stream=fs.createWriteStream('/tmp/'+n+'.mjpg')
+for(let j=0;j<48;j++){
+ if(j===8)await actions[i]()
+ if(j===26)await p.mouse.wheel(0,i===7?0:345)
+ if(j===39)await p.mouse.wheel(0,-345)
+ stream.write(await p.screenshot({type:'jpeg',quality:90}))
+ await wait(65)
+}
+await new Promise(r=>stream.end(r))
+require('child_process').execFileSync('/tmp/check/node_modules/@ffmpeg-installer/linux-x64/ffmpeg',['-loglevel','error','-f','mjpeg','-r','8','-i','/tmp/'+n+'.mjpg','-c:v','libx264','-pix_fmt','yuv420p','-crf','19','-movflags','+faststart','captures/'+n+'.mp4'])
 await p.close()
 }
-;(async()=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});try{
-const jobs=[1440,390].flatMap(w=>targets.map((n,i)=>()=>test(b,n,i,w)))
-await Promise.all(Array.from({length:5},async()=>{while(jobs.length)await jobs.shift()()}))
-}finally{await b.close()}})()
+;(async()=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});const tasks=[9,8,6,5,1,7,2,3,0];await Promise.all([1,2,3].map(async()=>{while(tasks.length){const i=tasks.shift();try{await film(b,i)}catch(e){console.log(names[i],e.message.slice(0,300))}}}));await b.close()})()
