@@ -465,6 +465,7 @@ export default function Home() {
         <div className="chapter signal ink" aria-label="Introduction">
           <div className="hx" data-lean>
             <div className="hx-eyebrow">
+              <strong className="hx-byline">Karthik <em>Uppari</em></strong>
               <i aria-hidden="true" />
               <span data-reveal="scramble">Software engineer · AI &amp; systems</span>
             </div>

@@ -5688,3 +5688,46 @@ html {
   .world .chapter .exhibit .scene { width: 94%; }
 }
 :is(.world,.directory) .peek img { object-fit: contain; background: #10100f; }
+
+/* A byline anchors the existing claim without adding another hero column. */
+.signal .hx-eyebrow .hx-byline {
+  font: 400 var(--type-title)/1.1 var(--serif);
+  letter-spacing: -.035em;
+  text-transform: none;
+  color: #fdfcf8;
+  flex: none;
+}
+.signal .hx-byline em { color: #8e99ff; }
+.signal .hx-eyebrow i { width: clamp(22px,4vw,60px); background: #8e99ff; }
+@media(max-width:600px){
+  .signal .hx-eyebrow { gap: 9px; }
+  .signal .hx-eyebrow > span { line-height: 1.5; letter-spacing: .06em; max-width: 19ch; }
+}
+
+/* Keep the moving screen intact. Only the resting poster is art directed. */
+.world .chapter .cover.exhibit {
+  background-image: none;
+  container-type: inline-size;
+}
+.world .chapter .exhibit .scene { width: 100%; border: 0; border-radius: 0; }
+.world .chapter .exhibit .scene video {
+  width: 89%; height: 89%; inset: 5.5%; border-radius: 4px;
+}
+.poster, .print-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.world .exhibit .print-lines { color: #fdfcf8; opacity: .25; stroke-width: .55; }
+.world .exhibit:is([data-film="evalkit"],[data-film="agentgate"],[data-film="nanoscope"]) .print-lines {
+  color: #8e99ff; opacity: .48;
+}
+.screen-cut { position:absolute; overflow:hidden; border-radius: 1cqw; outline: 1px solid #10100f22; }
+.world .chapter .exhibit .scene .screen-cut img {
+  inset: auto;
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+  border-radius: 0;
+}
+.phone-print { display: none; }
+@media(max-width:759px){
+  .wide-print { display: none; }
+  .phone-print { display: block; }
+}

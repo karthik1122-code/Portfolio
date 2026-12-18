@@ -1,3 +1,4 @@
+import Poster from "./Poster";
 import gsap from "gsap";
 import { useRef, useEffect } from "react";
 import {
@@ -79,7 +80,7 @@ export function Plate({ id = undefined, lab = undefined }) {
   return (
     <div className="cover exhibit" data-film={slug} ref={frame} aria-hidden="true">
       <div className="scene">
-        <img src={`/previews/${slug}.webp`} alt="" loading="lazy" width="1200" height="750" />
+        <Poster slug={slug} />
         <video muted loop playsInline preload="none" />
       </div>
     </div>
