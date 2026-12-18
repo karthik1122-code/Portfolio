@@ -315,71 +315,10 @@ export function choreograph(root, active, go, reduced) {
         delay: 0.16,
       });
     }
-    // The archive keeps one preview open and hands it to the next as you
-    // scroll. Layout stays still: each preview overlaps the row below it by
-    // its own height (--more-h), and only transforms and clip-path move.
-    const archiveBox = root.querySelector(".more");
-    const items = Array.from(archiveBox.querySelectorAll(":scope > :is(a,button)"));
-    const previews = items.map((item) => item.firstElementChild);
-    const titles = items.map((item) => item.lastElementChild);
-    const open = Object.fromEntries(items.map((_, i) => ["p" + i, i ? 0 : 1]));
-    let tall = 0;
-    const measure = () => {
-      tall = previews[0].offsetHeight;
-      archiveBox.style.setProperty("--more-h", tall + "px");
-    };
-    const paint = () => {
-      let above = 0;
-      items.forEach((item, i) => {
-        const shown = open["p" + i];
-        gsap.set(item, { y: above * tall });
-        gsap.set(titles[i], { y: shown * tall });
-        gsap.set(previews[i], {
-          clipPath: `inset(0% 0% ${(1 - shown) * 100}% 0%)`,
-        });
-        above += shown;
-      });
-    };
-    archiveBox.dataset.archive = "live";
-    measure();
-    const archive = gsap.timeline({
-      defaults: { duration: 1, ease: "enter" },
-      onUpdate: paint,
-      scrollTrigger: {
-        trigger: ".more",
-        start: "top 34%",
-        end: "bottom 70%",
-        scrub: T.state,
-        onRefreshInit: measure,
-        onRefresh: paint,
-      },
-    });
-    items.forEach((item, i) => {
-      const key = "p" + i;
-      if (i) {
-        archive
-          .fromTo(open, { [key]: 0 }, { [key]: 1 }, i - 1)
-          .fromTo(
-            titles[i],
-            { opacity: 0.46, scale: 0.64 },
-            { opacity: 1, scale: 1 },
-            i - 1,
-          );
-      }
-      if (i < items.length - 1) {
-        archive
-          .to(open, { [key]: 0 }, i)
-          .to(titles[i], { opacity: 0.46, scale: 0.64 }, i);
-      }
-    });
-    paint();
-    const stopArchive = () => {
-      delete archiveBox.dataset.archive;
-      archiveBox.style.removeProperty("--more-h");
-      gsap.set([...items, ...titles, ...previews], {
-        clearProps: "transform,clipPath,opacity",
-      });
-    };
+    // Keep both labs in flow, including when scrolling back up.
+    for (const card of root.querySelectorAll(".more > a")) {
+      enter(card).from(card, { y: 20, opacity: 0.8 });
+    }
     // The word-by-word reveal that used to run here is gone with the paragraph
     // it animated: the bio is now the personal section with the city print,
     // which has no .word spans to stagger.
@@ -539,7 +478,6 @@ export function choreograph(root, active, go, reduced) {
       );
     });
     return () => {
-      stopArchive();
       splits.forEach((split) => split.revert());
     };
   }, root);
