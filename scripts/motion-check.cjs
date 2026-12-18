@@ -9,7 +9,7 @@ async function run(b,w,ref=false){
  await wait(5300)
  const cards=p.locator(ref?'.case-card':'.work-edition > .work-entry'),rows=p.locator(ref?'.more-project-item':'.research-row')
  const scroll=async(n,f,ms)=>n.evaluate((el,[f,ms])=>new Promise(done=>{
- const r=el.getBoundingClientRect(), start=scrollY,delta=r.top+r.height*.5-innerHeight*f,t=performance.now()
+ const r=el.getBoundingClientRect(), start=scrollY,delta=(el.classList.contains('research-row') && innerWidth<760 ? el.parentElement.querySelector('article').getBoundingClientRect().top + el.clientWidth/3+ Array.from(el.parentElement.querySelectorAll('article')).indexOf(el)*(el.querySelector('.work-caption').offsetHeight+52) : r.top+r.height/2)-innerHeight*f,t=performance.now()
  function go(now){const x=Math.min(1,(now-t)/ms);window.scrollTo({top:start+delta*(x*x*(3-2*x)),behavior:'instant'});if(x<1)requestAnimationFrame(go);else done()}
  requestAnimationFrame(go)
  }),[f,ms])
