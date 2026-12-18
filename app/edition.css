@@ -5718,3 +5718,15 @@ html {
 }
 .world .folio .more > a .lab-still { display: block; width: 100%; aspect-ratio: 8/5; height: auto; }
 .lab-still img { display: block; width: 100%; height: auto; }
+
+/* Four projects fill two complete rows, with no full-width last card. */
+.world .folio .work-story:last-of-type h3 { font-size: var(--type-title); }
+@media (min-width: 900px) {
+  .folio.stories .work-story:last-of-type {
+    grid-column: span 3;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(16px, 1.4vw, 22px);
+    align-items: start;
+  }
+  .folio.stories .work-story:last-of-type .story-visual { order: -1; }
+}

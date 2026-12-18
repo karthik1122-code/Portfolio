@@ -95,17 +95,7 @@ const studies = {
     title: "Server test suite",
     countNote: "The suite exercises the API, AI routes and workspace behavior.",
   },
-  spendlog: {
-    flow: [
-      ["React", "Debounce the search query across all months."],
-      ["Express", "Read the session token from the HTTP-only cookie."],
-      ["MongoDB", "Scope the expense query to the signed-in user."],
-      ["Results", "Return a page of up to 50 matching expenses."],
-    ],
-    title: "Automated test suite",
-    countNote:
-      "Unit tests inject fake models. A separate Playwright journey uses a real MongoDB in CI.",
-  },
+
 };
 
 function Diagram({ flow }) {

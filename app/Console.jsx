@@ -3,7 +3,7 @@ import gsap from "gsap";
 import { CONDITIONS, media, prefersReducedMotion } from "./motion";
 import { useEffect, useRef, useState } from "react";
 import { projects } from "./projects";
-export const order = [2, 3, 1, 0, 4];
+export const order = [2, 3, 1, 0];
 export const experiments = [
   {
     id: "tinygpt",
@@ -115,7 +115,7 @@ export function Directory({ exit, open, jump }) {
       item,
       id: null,
       slug: item.id,
-      number: i + 6,
+      number: order.length + i + 1,
       category: "AI Labs",
     })),
   ];

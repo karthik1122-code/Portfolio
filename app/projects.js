@@ -75,25 +75,6 @@ export const projects = [
     finding:
       "The policy denied 37 scripted attacks and held seven for approval. I wrote the attacks and the rules. This measures the gate in simulation.",
   },
-  {
-    name: "SpendLog",
-    sum: "A small expense tracker with accounts, monthly budgets and a six-month chart, built to be explained end to end: every route, query and test is something I can walk through.",
-    bul: [
-      "React dashboard with a monthly total, change versus last month, budget bar, six-month chart and category breakdown, plus a landing page.",
-      "Search runs on the server across all months with a debounced input, and results are paged (page and limit, capped at 50).",
-      "Sign-up and login with bcrypt-hashed passwords and a JWT in an httpOnly cookie. Failed logins are rate limited (5 per 15 minutes per IP and email) and responses carry security headers.",
-      "Every query is scoped to the logged-in user. Undo restores a deleted expense with its original date, and CSV export neutralizes spreadsheet formulas.",
-      "23 automated tests run against an app factory that takes injected models, so the API is tested without a database.",
-    ],
-    stack: "React 19, Vite, Express 5, Mongoose, MongoDB Atlas, JWT, Render",
-    live: "https://karthikuppari.vercel.app/demos/spendlog/",
-    repo: "https://github.com/karthik1122-code/spendlog",
-    walk: null,
-    slug: "spendlog",
-    result: "23 API tests",
-    finding:
-      "Injecting models lets 23 tests exercise the API without a database. These tests leave database integration unmeasured.",
-  },
 ];
 export const details = {
   0: {
@@ -192,31 +173,6 @@ export const details = {
     ],
     limit:
       "The 47 cases were also used to fix the rules, so this is a regression gate, not live accuracy. Demo data is synthetic and Razorpay runs in Test Mode.",
-  },
-  4: {
-    img: "p4",
-    kind: "Full-stack",
-    d: "An expense tracker small enough to explain end to end: budgets, a six-month chart, search and CSV export.",
-    stats: [
-      { v: "23", l: "automated tests passing" },
-      { v: "5", l: "failed logins allowed per 15 minutes, per IP and email" },
-    ],
-    dec: [
-      [
-        "Built to be explained",
-        "Every route, query and test is something I can explain end to end.",
-      ],
-      [
-        "Tests without a database",
-        "The API is built by an app factory that takes injected models, so unit tests run against fakes, and CI also runs a Playwright journey against a real MongoDB.",
-      ],
-      [
-        "Search on the server",
-        "Search runs across all months with a debounced input, and results are paged with a cap of 50.",
-      ],
-    ],
-    render: true,
-    limit: "",
   },
   3: {
     img: "p3",

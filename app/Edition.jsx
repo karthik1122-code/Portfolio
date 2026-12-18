@@ -107,11 +107,7 @@ const stories = {
     text: "An offline draft can overwrite a newer edit. I added version checks so the writer can choose which copy to keep.",
     path: ["Local draft", "Version check", "Confirmed save"],
   },
-  spendlog: {
-    question: "Can a search cross account boundaries?",
-    text: "I scoped every expense query to the signed-in user. Injecting test models let me run 23 API tests without a database. A separate browser test exercises MongoDB.",
-    path: ["Search", "User session", "Scoped query"],
-  },
+
 };
 
 export function Gallery({ open }) {
@@ -123,7 +119,7 @@ export function Gallery({ open }) {
         return (
           <article className="work-story" key={project.slug} data-slug={project.slug} aria-labelledby={project.slug + "-title"}>
             <div className="story-copy">
-              <div className="story-kicker" data-reveal="scramble">0{i + 1} / 05　{details[id].kind}</div>
+              <div className="story-kicker" data-reveal="scramble">0{i + 1} / 0{order.length}　{details[id].kind}</div>
               <h3 id={project.slug + "-title"}><span>{project.name}</span></h3>
               <p className="story-question">{story.question}</p>
               <p className="story-text">{story.text}</p>
