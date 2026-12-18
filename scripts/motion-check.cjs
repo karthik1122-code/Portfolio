@@ -7,7 +7,15 @@ async function test(b,width){
  await p.goto('https://karthikuppari.vercel.app/',{waitUntil:'domcontentloaded'})
  await wait(6000)
  const labs=p.locator('.more')
- await labs.evaluate(n=>n.scrollIntoView({block:'center'}));await wait(1700)
+ await labs.evaluate(n=>n.scrollIntoView({block:'center'}));await wait(170);await shot('opening');await wait(1500)
+ if(await labs.locator('.project-letter').count()!==14)throw Error('lab letters missing')
+ if(width===1440){
+ await labs.locator('a').first().hover()
+ await wait(90)
+ await shot('jitter')
+ await p.mouse.move(0,0)
+ await wait(700)
+ }
  await shot('start')
  for(const d of [680,-680]){await p.mouse.wheel(0,d);await wait(1500)}
  await shot('back')
