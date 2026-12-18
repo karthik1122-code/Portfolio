@@ -235,8 +235,8 @@ export function choreograph(root, active, go, reduced) {
         },
       });
     const splits = [];
-    // Each card opens independently. Never tie visibility to scroll direction.
-    for (const project of root.querySelectorAll(".work-entry")) {
+    const disposeResearch = researchMotion(root);
+    for (const project of root.querySelectorAll(".work-edition > .work-entry")) {
       const frame = project.querySelector(".cover");
       const title = SplitText.create(project.querySelector(".work-name"), {
         type: "chars",
@@ -247,11 +247,11 @@ export function choreograph(root, active, go, reduced) {
       title.chars.forEach((letter, i) => {
         if (letter instanceof HTMLElement) letter.style.setProperty("--letter", String(i));
       });
-      // Move the print inside its stationary frame. The nested scene owns hover zoom.
+      // Measure the untransformed article, moving its contents together.
       const travel = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
-          trigger: frame, start: "top bottom", end: "bottom top",
+          trigger: project, start: "top bottom", end: "bottom top",
           scrub: true, invalidateOnRefresh: true,
         },
       });
@@ -261,18 +261,19 @@ export function choreograph(root, active, go, reduced) {
       ).fromTo(project.querySelector(".print-art"),
         { yPercent: 4 }, { yPercent: -4 }, 0,
       );
-      gsap.timeline({
-        defaults: { ease: "enter", duration: T.reveal },
-        scrollTrigger: { trigger: frame, start: "top 86%", once: true },
-      })
-        .from(frame, {
-          clipPath: "inset(0 0 100% 0)", duration: T.hero, clearProps: "clipPath",
-        })
-        .from(project.querySelector(".work-name"), { yPercent: 155 }, T.reveal)
-        .from(project.querySelector(".work-caption i"), { yPercent: 230, rotation: 35 }, T.reveal)
-        .from(project, { "--sweep": 0 }, T.reveal)
-        .from(project.querySelectorAll(".work-meta,.work-notes"),
-          { opacity: 0, y: 15, stagger: T.hover }, T.hero);
+      const offset = () => Math.min(innerHeight * .23, frame.clientHeight * .46);
+      const rise = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: project, start: "top 98%", end: "top 36%",
+          scrub: T.state, invalidateOnRefresh: true,
+        },
+      });
+      rise.from(project.children, { y: offset, duration: 1 }, 0)
+        .fromTo(frame, { clipPath: "inset(0% 0% 90% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: .86 }, 0)
+        .from(project.querySelector(".work-name"), { yPercent: 155, duration: .42 }, .52)
+        .from(project.querySelector(".work-caption i"), { yPercent: 200, rotation: 35, duration: .42 }, .54)
+        .from(project, { "--sweep": 0, duration: .45 }, .55);
     }
     for (const row of root.querySelectorAll(
       ".record, .skill-line, .experiment",
@@ -484,6 +485,7 @@ export function choreograph(root, active, go, reduced) {
       );
     });
     return () => {
+      disposeResearch();
       splits.forEach((split) => split.revert());
     };
   }, root);
@@ -579,4 +581,56 @@ function galleryMotion(root, media) {
         0.62,
       );
   });
+}
+
+// The row at the reading line opens. Hover and keyboard focus can take over
+// without changing scroll position or moving the links under the pointer.
+function researchMotion(root) {
+  const list = root.querySelector(".research-list");
+  if (!list) return () => {};
+  const rows = Array.from(list.querySelectorAll(".research-row"));
+  const controller = new AbortController();
+  const { signal } = controller;
+  let active = -1;
+  function show(next) {
+    if (active === next) return;
+    list.dataset.direction = next < active ? "up" : "down";
+    const previous = active;
+    active = next;
+    for (const i of [previous, next]) {
+      if (i < 0) continue;
+      rows[i].toggleAttribute("data-current", i === next);
+      rows[i].dispatchEvent(new Event("previewchange"));
+    }
+  }
+  function follow() {
+    const center = innerHeight * .52;
+    const distances = rows.map(row => {
+      const rect = row.getBoundingClientRect();
+      return Math.abs(rect.top + rect.height / 2 - center);
+    });
+    const nearest = distances.indexOf(Math.min(...distances));
+    if (active < 0 || distances[nearest] + 12 < distances[active]) show(nearest);
+  }
+  rows.forEach((row, index) => {
+    row.addEventListener("pointermove", e => {
+      if (e.pointerType === "mouse") show(index);
+    }, { signal });
+    row.addEventListener("focusin", () => show(index), { signal });
+  });
+  follow();
+  list.dataset.ready = "";
+  ScrollTrigger.create({
+    trigger: list, start: "top bottom", end: "bottom top",
+    onUpdate: follow, onRefresh: follow,
+  });
+  return () => {
+    controller.abort();
+    delete list.dataset.ready;
+    delete list.dataset.direction;
+    rows.forEach(row => {
+      row.removeAttribute("data-current");
+      row.dispatchEvent(new Event("previewchange"));
+    });
+  };
 }

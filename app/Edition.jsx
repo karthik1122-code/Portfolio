@@ -38,9 +38,10 @@ export function Plate({ id = undefined, lab = undefined }) {
     let focused = false;
     let visible = false;
     let active = false;
+    const row = el.closest(".research-row");
     function update() {
       const play = visible && !document.hidden && !prefersReducedMotion() &&
-        (media(CONDITIONS.fine) ? hovering || focused : slug !== "play");
+        (row ? row.hasAttribute("data-current") : media(CONDITIONS.fine) ? hovering || focused : slug !== "play");
       if (play === active) return;
       active = play;
       gsap.to(surface, {scale: play && media(CONDITIONS.fine) ? 1.055 : 1, duration: prefersReducedMotion() ? 0 : T.state,
@@ -62,6 +63,7 @@ export function Plate({ id = undefined, lab = undefined }) {
     watch(link, 'focus', () => { focused = link.matches(':focus-visible'); update(); });
     watch(link, 'blur', () => { focused = false; update(); });
     watch(document, 'visibilitychange', update);
+    if (row) watch(row, 'previewchange', update);
     watch(video, 'playing', () => video.classList.toggle('playing', active));
     const stop = [CONDITIONS.reduce, CONDITIONS.fine].map(q => onMedia(q, update));
     const observer = new IntersectionObserver(([entry]) => {
@@ -149,33 +151,36 @@ export function Gallery({ open }) {
           </article>
         );
       })}
-      {labs.map(({ slug, name, kind }) => (
-        <article className="work-entry" key={slug} aria-label={name}>
-          <a href={`/labs/${slug}/`}>
-            <Plate lab={slug} />
-            <Caption name={name} />
-          </a>
-          <div className="work-meta"><span>{kind}</span><a href={`/labs/${slug}/`}>Open lab ↗</a></div>
-        </article>
-      ))}
-      {systems.map(s => (
-        <article className="work-entry" key={s.id} aria-label={s.name}>
-          <a href={s.live || s.repo}>
-            <Plate lab={s.id} />
-            <Caption name={s.name} />
-          </a>
-          <div className="work-meta">
-            <span>{s.kind}</span>
-            {s.live && <a href={s.live}>Demo ↗</a>}
-            <a href={s.repo}>Code ↗</a>
-          </div>
-          <details className="work-notes">
-            <summary>Engineering notes</summary>
-            <p>{s.lede}</p><p>{s.result}</p><p>{s.proof}</p>
-            <small>{s.stack.join(" / ")}</small>
-          </details>
-        </article>
-      ))}
+      <section className="research-list" aria-label="Labs and systems">
+        <h3>Labs <i>&amp;</i> systems</h3>
+        {labs.map(({ slug, name, kind }) => (
+          <article className="work-entry research-row" key={slug} aria-label={name}>
+            <a href={`/labs/${slug}/`}>
+              <Plate lab={slug} />
+              <Caption name={name} />
+            </a>
+            <div className="work-meta"><span>{kind}</span><a href={`/labs/${slug}/`}>Open lab ↗</a></div>
+          </article>
+        ))}
+        {systems.map(s => (
+          <article className="work-entry research-row" key={s.id} aria-label={s.name}>
+            <a href={s.live || s.repo}>
+              <Plate lab={s.id} />
+              <Caption name={s.name} />
+            </a>
+            <div className="work-meta">
+              <span>{s.kind}</span>
+              {s.live && <a href={s.live}>Demo ↗</a>}
+              <a href={s.repo}>Code ↗</a>
+            </div>
+            <details className="work-notes">
+              <summary>Engineering notes</summary>
+              <p>{s.lede}</p><p>{s.result}</p><p>{s.proof}</p>
+              <small>{s.stack.join(" / ")}</small>
+            </details>
+          </article>
+        ))}
+      </section>
     </div>
   );
 }
