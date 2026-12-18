@@ -5754,3 +5754,25 @@ html {
   68% { translate: -1px -.04em; color: #2536f6; }
   100% { translate: 0 0; }
 }
+
+.world .folio .more > a {
+  position: relative;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.world .more > a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: #2536f6;
+  transform: scaleX(var(--sweep, 1));
+  transform-origin: left;
+}
+.world .more .lab-arrow {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  font: 400 var(--type-figure)/1 system-ui, sans-serif;
+  color: #2536f6;
+}

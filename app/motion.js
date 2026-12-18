@@ -254,17 +254,30 @@ export function choreograph(root, active, go, reduced) {
           clearProps: "clipPath",
         })
         .from(project.querySelector(lab ? ".lab-still img" : ".scene"),
-          { scale: 1.15, duration: T.hero }, 0)
-        .from(title.chars, {
-          yPercent: 70,
-          rotation: i => i % 2 ? 7 : -7,
-          opacity: 0,
-          stagger: 0.026,
-          duration: T.state,
-        }, T.state)
-        .fromTo(title.chars, { x: i => i % 2 ? 3 : -3, color: "#2536f6" },
-          { x: 0, color: getComputedStyle(project).color, stagger: 0.026, duration: T.state,
-            clearProps: "color" }, T.state);
+          { scale: 1.15, duration: T.hero }, 0);
+      // Trigger at the label itself, which may sit a full screen below the artwork.
+      const label = project.querySelector(lab ? ":scope > span" : "h3 > span");
+      const wave = gsap.timeline({ paused: true, defaults: { ease: "enter" } });
+      wave.to(title.chars, {
+        yPercent: -34, rotation: i => i % 2 ? 9 : -9,
+        color: "#2536f6", duration: T.hover, stagger: 0.055,
+      }).to(title.chars, {
+        yPercent: 8, rotation: 0, duration: T.hover, stagger: 0.055,
+      }, T.hover).to(title.chars, {
+        yPercent: 0, color: getComputedStyle(label).color,
+        duration: T.reveal, stagger: 0.055, clearProps: "color",
+      }, T.state);
+      if (lab) {
+        wave.fromTo(project.querySelector(".lab-arrow"),
+          { x: -24, y: 18, rotation: 45 },
+          { x: 0, y: 0, rotation: 0, duration: T.reveal }, 0);
+        wave.fromTo(project, { "--sweep": 0 }, { "--sweep": 1, duration: T.hero }, 0);
+      }
+      ScrollTrigger.create({
+        trigger: label, start: "top 88%", end: "bottom 18%",
+        onEnter: () => wave.restart(),
+        onEnterBack: () => wave.restart(),
+      });
       if (!lab) reveal.from(
         project.querySelectorAll(".story-question,.story-text,.story-actions,.story-path li"),
         { opacity: 0, y: 10, stagger: 0.055, duration: T.reveal },
