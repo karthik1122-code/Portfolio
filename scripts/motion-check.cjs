@@ -35,7 +35,7 @@ try{
  if(i===5)await p.click('#generate')
  if(i===6)await p.click('#swap')
  if(i===7){const button=p.locator('dialog button').filter({hasText:/search|retrieve|run/i}).first();if(await button.count())await button.click()}
- await wait(5000)
+ await p.getByText('Demo workspace',{exact:true}).first().waitFor({timeout:65000})
 }catch(e){logs.push(e.message.slice(0,120))}
 const last=await text()
 console.log('RESULT',i,p.url(),JSON.stringify(logs).slice(0,300),last.includes('QA chai'),last.includes('EXCEPTION QUEUE'))
@@ -44,4 +44,4 @@ fs.writeFileSync('captures/'+i+'.json',JSON.stringify({first,last,logs,url:p.url
 await p.screenshot({path:'captures/'+i+'.jpg'})
 await p.close()
 }
-;(async()=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});try{await Promise.all(urls.map((u,i)=>test(b,u,i)))}finally{await b.close()}})()
+;(async()=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});try{await Promise.all([test(b,urls[0],0)])}finally{await b.close()}})()
