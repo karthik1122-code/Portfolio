@@ -48,7 +48,11 @@ async function run(b,w,ref=false){
  await shot('hover'+i)
  const clip=await entry.locator('video').evaluate(v=>v.currentTime)
  const hit=await entry.locator('.work-links a').evaluateAll(aa=>aa.map(a=>{const r=a.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('a')===a}))
- data.push({i,clip,hit})
+ const delta=await entry.evaluate(n=>{
+ const middle=s=>{const r=n.querySelector(s).getBoundingClientRect();return r.y+r.height/2}
+ return middle("summary")-middle(".work-links a")
+ })
+ data.push({i,clip,hit,delta})
  await p.mouse.move(0,0)
  }
  fs.writeFileSync('captures/'+id+'.json',JSON.stringify(data))
