@@ -5676,8 +5676,9 @@ html {
 :is(.world,.directory) .peek img { object-fit: contain; background: #10100f; }
 
 /* A byline anchors the existing claim without adding another hero column. */
+.signal .hx-eyebrow { margin-bottom: clamp(8px, 1vw, 16px); }
 .signal .hx-eyebrow .hx-byline {
-  font: 400 var(--type-title)/1.1 var(--serif);
+  font: 400 clamp(26px,3.4vw,52px)/1.1 var(--serif);
   letter-spacing: -.035em;
   text-transform: none;
   color: #fdfcf8;
@@ -5864,10 +5865,10 @@ html {
   transform:scale(var(--crop,1)); transform-origin:var(--focus, center);
 }
 .work-entry [data-film="documind"] {
-  --surface:.5% .5%; --screen:56%; --shift:31%; --angle:-5deg; --crop:1.95; --focus:left top;
+  --surface:.5% .5%; --screen:62%; --shift:24%; --angle:-6deg; --crop:1.95; --focus:left top;
 }
 [data-film="documind"] .device::before {
-  content:""; position:absolute; inset:0; background:#ffe0eb; rotate:9deg;
+  content:""; position:absolute; inset:0; background:#fdfcf8; rotate:3deg; box-shadow:0 0 0 1px #10100f22;
 }
 .work-entry [data-film="agentgate"] {
   --surface:99.5% .5%; --screen:54%; --shift:-36%; --crop:1.74; --focus:86% 41%;
@@ -5876,10 +5877,12 @@ html {
   --surface:.5% 99.5%; --screen:54%; --shift:32%; --crop:1.54; --focus:0% 68%; --radius:2cqw;
 }
 .work-entry [data-film="cognispace"] {
-  --surface:99.5% 99.5%; --screen:59%; --shift:-30%; --angle:4deg; --crop:1.32; --focus:84% 28%;
+  --surface:99.5% 99.5%; --screen:66%; --shift:-20%; --angle:5deg; --crop:1.52; --focus:84% 28%;
 }
 [data-film="cognispace"] .device::before {
-  content:""; display:block; height:3cqw; background:#c8b9ff; border-radius:1cqw 1cqw 0 0;
+  content:""; position:absolute; inset:-1.5cqw; background:#fdfcf8;
+  border-top:.6cqw solid #2536f6;
+  box-shadow:0 .6cqw #dedbd3, 0 .9cqw #fdfcf8, 0 1.2cqw #10100f40;
 }
 .work-entry [data-film="tinygpt"] {--surface:.5% .5%; --angle:-6deg; --screen:72%}
 [data-film="tinygpt"] .device {padding:2cqw 2cqw 6cqw;background:#fffdf7}
@@ -5889,7 +5892,11 @@ html {
 .work-entry [data-film="nanoscope"] {--surface:99.5% 99.5%; --angle:5deg; --screen:73%}
 [data-film="nanoscope"] .device {outline:1px solid #fff;outline-offset:2cqw}
 @media(max-width:759px){
- .work-edition > .work-entry .device {width:64%; translate:clamp(-15cqw,var(--shift),15cqw) 0}
+ .work-edition > .work-entry .device {width:76%; translate:clamp(-8cqw,var(--shift),8cqw) 0}
+ .work-edition > .work-entry [data-film="cognispace"] .device {translate:-6cqw 0}
+ .research-row .device {width:88%; translate:none}
+ .research-row [data-film="tinygpt"] .device {width:82%; rotate:-3deg}
+ .research-row [data-film="nanoscope"] .device {rotate:2deg}
 }
 .work-edition > .work-entry {
   display: grid;
@@ -6080,7 +6087,8 @@ html {
  .research-row .work-caption {height:clamp(78px,21vw,106px)}
  .research-row .work-meta {bottom:3px}
  .research-row .work-notes:not([open]) {bottom:46px}
- .research-row .work-meta span,.research-row .work-meta a {font-size:10px}
+ .research-row .work-meta a {font-size:12px}
+ .research-list[data-ready] .research-row:not([data-current]) .work-meta span {display:none}
  .world .skills .work-row strong {font-size:clamp(28px,8vw,38px)}
 }
 @media(min-width:760px){

@@ -467,7 +467,7 @@ export default function Home() {
               process to see whether the write survived.
             </p>
             <ul className="hx-chips" aria-label="What I work on">
-              {["Retrieval", "Interpretability", "Agent policy", "Storage engines", "C++17"].map(
+              {["Retrieval", "AI safety", "Storage engines"].map(
                 tag => <li key={tag}>{tag}</li>,
               )}
             </ul>
