@@ -6083,3 +6083,19 @@ html {
  .research-row .work-meta span,.research-row .work-meta a {font-size:10px}
  .world .skills .work-row strong {font-size:clamp(28px,8vw,38px)}
 }
+@media(min-width:760px){
+  .world .terminal > svg.signal-wave { opacity:.2; }
+}
+@media(max-width:759px){
+  .world .signal.ink { flex-direction:column; }
+  .world .signal.ink > svg.signal-wave {
+    position:relative;
+    display:block;
+    flex:none;
+    width:100%;
+    height:54px;
+    opacity:1;
+    margin:0 0 10px;
+    align-self:center;
+  }
+}
