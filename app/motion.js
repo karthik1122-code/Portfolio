@@ -394,15 +394,16 @@ export function choreograph(root, active, go, reduced) {
       const story = title.matches("#story-title");
       const labs = title.matches(".research-list > h3");
       const units = story ? "lines" : labs ? "chars" : "words";
+      const heading = title.matches("h2, h3");
       const label = title.innerText.replace(/\s+/g, " ").trim();
       splits.push(SplitText.create(title, {
         type: labs ? "words,chars" : units,
         wordsClass: "type-word", charsClass: "type-char", linesClass: "type-line",
         tag: "span",
         autoSplit: story,
-        aria: "auto",
+        aria: heading ? "auto" : "none",
         onSplit(self) {
-          title.setAttribute("aria-label", label);
+          if (heading) title.setAttribute("aria-label", label);
           return gsap.from(self[units], {
             yPercent: labs ? 45 : 85,
             opacity: 0,

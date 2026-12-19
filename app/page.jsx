@@ -486,9 +486,11 @@ export default function Home() {
                   <dt data-count={String(figure)}>{figure}</dt>
                   <dd>{caption}</dd>
                   {typeof index === "number" ? (
-                    <button type="button" onClick={() => open(index)}>
-                      {projects[index].name} ↗
-                    </button>
+                    <dd style={{ margin: 0 }}>
+                      <button type="button" onClick={() => open(index)}>
+                        {projects[index].name} ↗
+                      </button>
+                    </dd>
                   ) : null}
                 </div>
               ))}
@@ -504,7 +506,7 @@ export default function Home() {
               </b>
             </h2>
             <div className="browse-work">
-              <span>
+              <span aria-hidden="true">
                 Selected <i>work</i>
               </span>
               <button

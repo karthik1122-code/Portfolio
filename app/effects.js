@@ -47,6 +47,7 @@ function lineMasks(root) {
     const split = new SplitText(block, {
       type: "lines",
       linesClass: "fx-line",
+      aria: "none", // Keep the paragraph text exposed without naming the paragraph.
       // Each line gets its own clipping wrapper, which is what makes the text
       // appear from behind an edge rather than simply fading.
       mask: "lines",
