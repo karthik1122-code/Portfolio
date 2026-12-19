@@ -7,6 +7,7 @@ async function run(b,w,ref=false){
  const url=ref?'https://rekhchandsahu.com/':'https://karthikuppari.vercel.app/'
  await p.goto(url,{waitUntil:'domcontentloaded',timeout:60000})
  await wait(5300)
+ await shot('hero')
  const cards=p.locator(ref?'.case-card':'.work-edition > .work-entry'),rows=p.locator(ref?'.more-project-item':'.research-row')
  const scroll=async(n,f,ms)=>n.evaluate((el,[f,ms])=>new Promise(done=>{
  const r=el.getBoundingClientRect(), start=scrollY,delta=(el.classList.contains('research-row') && innerWidth<760 ? el.parentElement.querySelector('article').getBoundingClientRect().top + el.clientWidth/3+ Array.from(el.parentElement.querySelectorAll('article')).indexOf(el)*(el.querySelector('.work-caption').offsetHeight+52) : r.top+r.height/2)-innerHeight*f,t=performance.now()
@@ -56,6 +57,9 @@ async function run(b,w,ref=false){
  await p.mouse.move(0,0)
  }
  fs.writeFileSync('captures/'+id+'.json',JSON.stringify(data))
+ for(const key of ['manifesto','personal','record','skills','terminal']){
+ await p.locator('.'+key).first().evaluate(n=>n.scrollIntoView({block:'center'}));await wait(1600);await shot(key)
+ }
  await scroll(rows.first(),.52,500);await wait(900)
  await rows.first().locator('.work-name').click()
  await p.waitForSelector('#facts dd',{timeout:12000})
