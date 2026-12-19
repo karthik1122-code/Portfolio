@@ -577,9 +577,9 @@ export default function Home() {
           <Field />
           <Wave />
           <small>
-            <i /> <span data-reveal="scramble">Available for internships</span>
+            <i /> <span>Available for internships</span>
           </small>
-          <h2 className="mask" data-reveal="chars">
+          <h2 className="mask">
             <b>
               Build with
               <br />
@@ -601,7 +601,7 @@ export default function Home() {
             </button>
           </div>
           <div className="closemark" aria-hidden="true">
-            <span data-lines>Karthik Uppari</span>
+            <span>Karthik Uppari</span>
           </div>
           <div className="links footerlinks">
             <Clock />

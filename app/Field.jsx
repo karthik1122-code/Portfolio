@@ -149,6 +149,8 @@ export function Field() {
 
       const tick = () => {
         if (document.hidden) return;
+        if (pointer.on === prev.on &&
+            (!pointer.on || (pointer.x === prev.x && pointer.y === prev.y))) return;
         draw();
       };
 

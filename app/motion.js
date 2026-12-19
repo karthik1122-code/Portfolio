@@ -342,7 +342,7 @@ export function choreograph(root, active, go, reduced) {
         0.18,
       );
     for (const block of root.querySelectorAll(
-      ".comparison, .terminal .education",
+      ".comparison",
     )) {
       gsap.from(block, {
         y: 25,
@@ -385,18 +385,21 @@ export function choreograph(root, active, go, reduced) {
       .to(".signal h1 span:first-of-type", { xPercent: -12, duration: 0.8 }, 0)
       .to(".signal h1 span:last-of-type", { xPercent: 9, duration: 0.8 }, 0)
       .to(".signal h1", { yPercent: -12, opacity: 0, duration: 0.48 }, 0.22);
-    gsap.from(".terminal .address, .terminal .footerlinks", {
-      scrollTrigger: {
-        trigger: ".terminal",
-        start: "top 80%",
-        toggleActions: "play none none none",
-      },
-      y: 24,
-      opacity: 0,
-      duration: T.reveal,
-      stagger: 0.09,
-      ease: "enter",
-    });
+    // Track the viewport directly in either direction. The final wordmark
+    // can reach the page end before it reaches the middle of the screen.
+    for (const mask of root.querySelectorAll(".terminal h2, .terminal .closemark")) {
+      gsap.from(mask.firstElementChild, {
+        yPercent: 18,
+        opacity: 0.45,
+        ease: "none",
+        scrollTrigger: {
+          trigger: mask,
+          start: "top bottom",
+          end: "clamp(top 68%)",
+          scrub: true,
+        },
+      });
+    }
     // Headlines rise line by line out of their own mask. autoSplit re-splits
     // after a font swap or a width change and onSplit returns the tween, so
     // the old one is reverted instead of animating a stale set of lines.
@@ -406,7 +409,7 @@ export function choreograph(root, active, go, reduced) {
     for (const section of panels.slice(1)) {
       const heading = section.querySelector("h2");
       const moving = section.querySelector(".mask b");
-      if (!heading || !moving) continue;
+      if (!heading || !moving || section.matches(".terminal")) continue;
       // SplitText's own aria label is built from the line wrappers, which
       // drops the space where a line breaks ("work" + "together"). Keep the
       // original string and restore it after every split, so the screen
