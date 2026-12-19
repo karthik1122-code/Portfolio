@@ -7,15 +7,36 @@ const height=width===390?844:900
 const p=await b.newPage({viewport:{width,height},isMobile:width===390,hasTouch:width===390})
 const errors=[]
 p.on('pageerror',e=>errors.push(e.message))
+const selectors=['.hx-claim em','.browse-work > span','.research-list > h3','.manifesto h2','#story-title','#experience-title','.sheet h3','#skills-title','.terminal h2']
+await p.addInitScript(list=>{
+ window.hits={}
+ function frame(){
+ for(const s of list){
+ const el=document.querySelector(s)
+ if(el && /rgba?\((142|37),/.test(getComputedStyle(el).textShadow))window.hits[s]=true
+ }
+ requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+},selectors)
 await p.goto('https://karthikuppari.vercel.app/',{waitUntil:'domcontentloaded'})
-await p.waitForTimeout(5300)
+await p.waitForTimeout(5800)
 const data=[]
-for(const [i,f] of [1.1,.82,.35,-2,.82,1.1,-2].entries()){
-await p.evaluate(f=>window.scrollBy({top:document.querySelector('footer.terminal').getBoundingClientRect().top-innerHeight*f,behavior:'instant'}),f)
-await p.waitForTimeout(430)
-data.push(await p.evaluate(()=>[scrollY,document.body.scrollWidth,...['.terminal h2 b','.closemark span','.terminal .address','.footerlinks'].map(s=>getComputedStyle(document.querySelector(s)).opacity)]))
-if([2,3,4].includes(i))await p.screenshot({path:'captures/'+width+'-'+i+'.jpg'})
+for(const [i,s] of selectors.entries()){
+ if(i)await p.locator(s).first().evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
+ await p.waitForTimeout(800)
+ data.push(await p.locator(s).first().evaluate(el=>[el.innerText,getComputedStyle(el).textShadow,document.body.scrollWidth]))
+ if([1,6,8].includes(i))await p.screenshot({path:'captures/'+width+'-'+i+'.jpg'})
 }
-fs.writeFileSync('captures/'+width+'.json',JSON.stringify({errors,data}))
+const hits=await p.evaluate(()=>window.hits)
+await p.emulateMedia({reducedMotion:'reduce'})
+await p.reload({waitUntil:'domcontentloaded'})
+await p.waitForTimeout(1500)
+for(const s of selectors){
+ await p.locator(s).first().evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
+ await p.waitForTimeout(400)
+}
+const reduced=await p.evaluate(()=>window.hits)
+fs.writeFileSync('captures/'+width+'.json',JSON.stringify({errors,data,hits,reduced}))
 }))}finally{await b.close()}
 })()
