@@ -24,21 +24,6 @@ CustomEase.create("leave", EASE.leave);
 // not time, and are deliberately left off this scale.
 export const T = { hover: 0.15, state: 0.3, reveal: 0.6, hero: 0.9 };
 
-// Use the outer heading for horizontal jitter. Its children own the vertical
-// reveals, so scrolling backwards never has to undo this accent.
-export function typeJitter(ink = false) {
-  const echo = ink ? "rgba(142,153,255,.65)" : "rgba(37,54,246,.5)";
-  return {
-    keyframes: [-3, 2, -1, 1, 0].map(x => ({
-      x,
-      textShadow: x ? `${-2*x}px 0 0 ${echo}` : "0px 0px 0px transparent",
-      ease: "none",
-    })),
-    duration: T.state,
-    ease: "none",
-  };
-}
-
 // The media conditions, written once. Everything scroll-linked or
 // pointer-driven is desktop-and-fine only; a phone gets the end state.
 // One matchMedia per query for the whole app. Components ask through these
@@ -307,7 +292,7 @@ export function choreograph(root, active, go, reduced) {
         );
     }
     for (const block of root.querySelectorAll(
-      ".statement, .answer, .sheet h3",
+      ".statement, .answer",
     )) {
       enter(block).from(block, { y: 18, opacity: 0 });
     }
@@ -352,7 +337,7 @@ export function choreograph(root, active, go, reduced) {
       .from(".city-print", { clipPath: "inset(0 0 100% 0)", duration: 0.85 })
       .from(".city-moon", { y: 80, duration: 1.2 }, 0.08)
       .from(
-        ".personal-copy > *",
+        ".personal-copy > :not(#story-title)",
         { y: 18, opacity: 0, stagger: 0.07, duration: 0.55 },
         0.18,
       );
@@ -400,23 +385,58 @@ export function choreograph(root, active, go, reduced) {
       .to(".signal h1 span:first-of-type", { xPercent: -12, duration: 0.8 }, 0)
       .to(".signal h1 span:last-of-type", { xPercent: 9, duration: 0.8 }, 0)
       .to(".signal h1", { yPercent: -12, opacity: 0, duration: 0.48 }, 0.22);
+    // Animate only visible titles. The catalog also has a screen-reader heading.
     const titles = [
-      ".browse-work > span", ".research-list > h3", ".manifesto h2",
-      "#story-title", "#experience-title", ".sheet h3", "#skills-title",
-      ".terminal h2",
+      ".browse-work > span", ".research-list > h3", ".manifesto h2 b",
+      "#story-title", "#experience-title b", ".sheet h3", "#skills-title b",
     ];
     for (const title of root.querySelectorAll(titles.join(", "))) {
-      gsap.to(title, {
-        ...typeJitter(!!title.closest(".ink, .terminal")),
-        delay: T.hover,
-        scrollTrigger: { trigger: title, start: "top 78%", once: true },
+      const story = title.matches("#story-title");
+      const labs = title.matches(".research-list > h3");
+      const units = story ? "lines" : labs ? "chars" : "words";
+      const label = title.innerText.replace(/\s+/g, " ").trim();
+      splits.push(SplitText.create(title, {
+        type: labs ? "words,chars" : units,
+        wordsClass: "type-word", charsClass: "type-char", linesClass: "type-line",
+        tag: "span",
+        autoSplit: story,
+        aria: "auto",
+        onSplit(self) {
+          title.setAttribute("aria-label", label);
+          return gsap.from(self[units], {
+            yPercent: labs ? 45 : 85,
+            opacity: 0,
+            clipPath: "inset(0 0 100% 0)",
+            duration: T.reveal,
+            stagger: { amount: labs ? T.state : T.hover },
+            ease: "enter",
+            clearProps: "transform,opacity,clipPath",
+            scrollTrigger: { trigger: title, start: "top 92%", once: true },
+          });
+        },
+      }));
+    }
+
+    const events = new AbortController();
+    for (const link of root.querySelectorAll(".skill-line")) {
+      const inflate = gsap.to(link.querySelector("strong"), {
+        scale: 1.035, transformOrigin: "left center",
+        duration: T.state, ease: "enter", paused: true,
       });
+      const sync = () => {
+        if (link.matches(":focus-visible") || (window.matchMedia(CONDITIONS.fine).matches && link.matches(":hover"))) inflate.play();
+        else inflate.reverse();
+      };
+      for (const event of ["pointerenter", "pointerleave", "focus", "blur"]) {
+        link.addEventListener(event, sync, { signal: events.signal });
+      }
     }
     // Track the viewport directly in either direction. The final wordmark
     // can reach the page end before it reaches the middle of the screen.
     for (const mask of root.querySelectorAll(".terminal h2, .terminal .closemark")) {
       gsap.from(mask.firstElementChild, {
         yPercent: 18,
+        ...(mask.matches(".closemark") ? { letterSpacing: "-0.075em" } : {}),
         opacity: 0.45,
         ease: "none",
         scrollTrigger: {
@@ -426,54 +446,6 @@ export function choreograph(root, active, go, reduced) {
           scrub: true,
         },
       });
-    }
-    // Headlines rise line by line out of their own mask. autoSplit re-splits
-    // after a font swap or a width change and onSplit returns the tween, so
-    // the old one is reverted instead of animating a stale set of lines.
-    // Splitting only the element that moves keeps the rest of the heading
-    // untouched, and the default aria setting leaves the text readable to a
-    // screen reader as one heading.
-    for (const section of panels.slice(1)) {
-      const heading = section.querySelector("h2");
-      const moving = section.querySelector(".mask b");
-      if (!heading || !moving || section.matches(".terminal")) continue;
-      // SplitText's own aria label is built from the line wrappers, which
-      // drops the space where a line breaks ("work" + "together"). Keep the
-      // original string and restore it after every split, so the screen
-      // reader hears exactly what is on the screen.
-      // innerText, not textContent: this heading has a <br> between "work"
-      // and "together", so textContent runs the two words together and any
-      // label built from it would be announced as one word.
-      const spoken = heading.innerText.replace(/\s+/g, " ").trim();
-      splits.push(
-        SplitText.create(moving, {
-          type: "lines",
-          mask: "lines",
-          autoSplit: true,
-          linesClass: "reveal-line",
-          // SplitText's own label is rebuilt from the line wrappers and loses
-          // the break. The heading carries the label instead, set below.
-          aria: "none",
-          onSplit: (self) => {
-            // Label the heading itself, not the split element: SplitText
-            // writes its own label on the target after this callback, and the
-            // one it builds from the line wrappers loses the space at the
-            // break ("work" + "together").
-            heading.setAttribute("aria-label", spoken);
-            return gsap.from(self.lines, {
-              yPercent: 103,
-              duration: T.reveal,
-              ease: "enter",
-              stagger: 0.07,
-              scrollTrigger: {
-                trigger: heading,
-                start: "top 93%",
-                toggleActions: "play none none none",
-              },
-            });
-          },
-        }),
-      );
     }
     gsap.to(".engineer .dial", {
       rotation: 225,
@@ -515,6 +487,7 @@ export function choreograph(root, active, go, reduced) {
       );
     });
     return () => {
+      events.abort();
       disposeResearch();
       splits.forEach((split) => split.revert());
     };

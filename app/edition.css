@@ -5817,14 +5817,12 @@ html {
 .work-name .project-letter { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
   .work-entry > :is(a,button):is(:hover,:focus-visible) .project-letter {
-    animation: letter-jitter .3s var(--ease-enter) calc(var(--letter) * 26ms);
+    animation: letter-lift .3s var(--ease-enter) calc(var(--letter) * 26ms);
   }
 }
-@keyframes letter-jitter {
+@keyframes letter-lift {
   0%,100% { translate: 0 0; }
-  22% { translate: -1px -.13em; color: #2536f6; }
-  42% { translate: 2px .04em; }
-  68% { translate: -1px -.04em; color: #2536f6; }
+  50% { translate: 0 -.09em; color: #2536f6; }
 }
 
 /* Keep the image motion separate from the video zoom and caption mask. */
@@ -6107,3 +6105,7 @@ html {
     align-self:center;
   }
 }
+
+/* SplitText span wrappers need a transformable box. */
+.type-word, .type-char { display: inline-block; }
+.type-line { display: block; }

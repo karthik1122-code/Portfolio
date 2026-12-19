@@ -5,7 +5,6 @@ import gsap from "gsap";
 
 import {
   choreograph,
-  typeJitter,
   onReducedMotion,
   prefersReducedMotion,
   T,
@@ -95,15 +94,14 @@ export default function Home() {
         curtain?.setAttribute("hidden", "");
         return;
       }
-      // Keep the line lift and the brief registration jitter on separate axes.
       const heroIn = () => gsap.timeline({ defaults: { ease: "enter" } })
         .from(".hx-claim b", {
-          yPercent: 105, opacity: 0, duration: T.hero, stagger: T.hover,
+          yPercent: 110, rotation: 2, transformOrigin: "left bottom",
+          opacity: 0, duration: T.hero, stagger: T.hover,
         })
         .from(".hx-eyebrow, .hx-chips, .hx-pills", {
           opacity: 0, y: 16, duration: T.reveal, stagger: T.hover,
-        }, T.state)
-        .to(".hx-claim em", typeJitter(true), T.hero);
+        }, T.state);
       // Once per session. A second page view in the same tab goes straight to
       // the page; sessionStorage, not localStorage, so a new visit still gets
       // the opening.
@@ -499,7 +497,7 @@ export default function Home() {
         </div>
         <div className="chapter artifacts">
           <div className="catalog">
-            <h2 className="mask" data-reveal="chars">
+            <h2 className="mask">
               <b>
                 Selected <i>work</i>
                 <em>.</em>
