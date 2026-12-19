@@ -149,6 +149,7 @@ export function Gallery({ open }) {
               <p>{story.path.join(" → ")}</p>
               <small>{project.stack}</small>
             </details>
+            {project.skillUrl && <a className="work-skill" href={project.skillUrl}>Agent skill · Available on Agensi ↗</a>}
           </article>
         );
       })}

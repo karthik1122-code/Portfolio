@@ -33,6 +33,7 @@ export const projects = [
     repo: "https://github.com/karthik1122-code/recoverflow",
     walk: "recoverflow",
     slug: "recoverflow",
+    skillUrl: "https://agensi.io/skills/recoverflow-failed-payment-triage-in-20-currencies",
     result: "200 deliveries · 1 record",
     finding:
       "A single Postgres transaction deduplicated 200 simultaneous deliveries of the same event in a test. No live payments were involved.",

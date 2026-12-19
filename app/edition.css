@@ -6109,3 +6109,4 @@ html {
 /* SplitText span wrappers need a transformable box. */
 .type-word, .type-char { display: inline-block; }
 .type-line { display: block; }
+.work-entry > .work-skill { grid-column: 1; width: fit-content; padding-block: 8px; color: #2536f6; font: 450 12px/1.4 var(--mono); text-underline-offset: 3px; }
