@@ -9,8 +9,8 @@ async function run(b,width,ref){
  p.on('response',r=>{if(r.status()>=400)log.push([r.status(),r.url().split('?')[0]])})
  try{
  await p.goto(ref?'https://rekhchandsahu.com/':'https://karthikuppari.vercel.app/',{waitUntil:'domcontentloaded'})
- for(let i=0;i<7;i++){await wait(i?310:2400);await shot('opening'+i)}
- await wait(2000);await shot('hero')
+ for(let i=0;i<0;i++){await wait(i?310:2400);await shot('opening'+i)}
+ await wait(7000);await shot('hero')
  const points=ref?['.case-card','.case-card-title','#more-projects-title','#home-about-title','footer']:['.browse-work','.work-name','.research-list h3','#story-title','#experience-title','#skills-title','footer.terminal']
  for(const [i,s] of points.entries()){
  const n=p.locator(s).first()
@@ -21,12 +21,15 @@ async function run(b,width,ref){
  }
  await p.evaluate(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'instant'}));await wait(1000);await shot('end')
  if(!ref){
+ log.push(await p.locator(".hx-figures").ariaSnapshot(),await p.locator(".hx-lede").ariaSnapshot(),await p.getByRole("heading").allTextContents())
  const paths=await p.evaluate(()=>[...new Set([...document.links].filter(a=>a.origin===location.origin).map(a=>a.pathname))])
  for(const path of paths){const r=await p.request.get(new URL(path,p.url()).href);log.push([path,r.status()])}
  await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')})
  log.push(await p.evaluate(async()=> (await axe.run({runOnly:['wcag2a','wcag2aa','wcag21aa']})).violations.map(v=>[v.id,v.nodes.length,v.nodes.slice(0,2).map(n=>[n.target,n.failureSummary.slice(0,185)])])))
+ await p.emulateMedia({reducedMotion:"reduce"});await wait(900)
+ log.push(await p.evaluate(async()=> (await axe.run({runOnly:['wcag2a','wcag2aa','wcag21aa']})).violations.map(v=>[v.id,v.nodes.length])))
  }
  }catch(e){log.push(e.message.slice(0,220))}
  fs.writeFileSync('captures/'+id+'.json',JSON.stringify(log));await p.close()
 }
-;(async()=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});try{for(const ref of [false,true])await Promise.all([390,1440].map(w=>run(b,w,ref)))}finally{await b.close()}})()
+;(async()=>{const b=await chromium.launch({channel:'chrome',args:['--no-sandbox']});try{for(const ref of [false])await Promise.all([390,1440].map(w=>run(b,w,ref)))}finally{await b.close()}})()
