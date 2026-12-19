@@ -5849,69 +5849,47 @@ html {
 }
 .research-row .print-art { background-image: url("/previews/lab-surfaces.webp"); }
 .work-entry .print-travel { position: relative; }
+
 .work-entry .device {
-  box-sizing: content-box;
+  width: var(--screen, 67%);
+  translate: var(--shift,0) 0;
+  rotate: var(--angle,0deg);
   position: relative;
-  width: var(--screen, 73%);
-  padding: var(--rim, 1.65cqw);
-  background: #101113;
-  border-radius: 3.1cqw;
-  border: .26cqw solid var(--metal, #acafb4);
-  rotate: var(--angle, 0deg);
-  translate: var(--shift, 0) 0;
-  box-shadow: inset 0 .18cqw .2cqw #ffffff52, 0 .42cqw 0 #272828,
-    .35cqw .95cqw 1.15cqw #07091466, 1.25cqw 2.7cqw 4cqw #08080b59;
-}
-.work-entry .device::before {
-  content: "";
-  position: absolute;
-  top: .55cqw;
-  left: 50%;
-  width: .55cqw;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #172141;
-  box-shadow: inset .08cqw .09cqw .14cqw #7795c1;
-}
-.work-entry .device::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(118deg, #ffffff20, #fff1 28%, transparent 28.2%);
-  pointer-events: none;
 }
 .world .chapter .work-entry .exhibit .scene {
-  width: 100%;
-  border: 0;
-  border-radius: 1.35cqw;
-  background: #fdfcf8;
+  width:100%; border:0; border-radius:var(--radius,0);
+  box-shadow:0 1.4cqw 3cqw #0003;
 }
 .world .chapter .work-entry .exhibit .scene img {
-  transform: scale(var(--crop, 1));
-  transform-origin: var(--focus, center);
+  transform:scale(var(--crop,1)); transform-origin:var(--focus, center);
 }
 .work-entry [data-film="documind"] {
-  --surface: .5% .5%; --angle: -5deg; --shift: 4%; --crop: 1.95; --focus: 0% 5%;
+  --surface:.5% .5%; --screen:56%; --shift:31%; --angle:-5deg; --crop:1.95; --focus:left top;
+}
+[data-film="documind"] .device::before {
+  content:""; position:absolute; inset:0; background:#ffe0eb; rotate:9deg;
 }
 .work-entry [data-film="agentgate"] {
-  --surface: 99.5% .5%; --angle: 3deg; --screen: 78%; --rim: 2cqw;
-  --metal: #606875; --crop: 1.52; --focus: 87% 42%;
+  --surface:99.5% .5%; --screen:54%; --shift:-36%; --crop:1.74; --focus:86% 41%;
 }
 .work-entry [data-film="recoverflow"] {
-  --surface: .5% 99.5%; --angle: -3deg; --screen: 75%; --crop: 1.52; --focus: 0% 64%;
+  --surface:.5% 99.5%; --screen:54%; --shift:32%; --crop:1.54; --focus:0% 68%; --radius:2cqw;
 }
 .work-entry [data-film="cognispace"] {
-  --surface: 99.5% 99.5%; --angle: 6deg; --shift: -3%; --crop: 1.35; --focus: 84% 28%;
+  --surface:99.5% 99.5%; --screen:59%; --shift:-30%; --angle:4deg; --crop:1.32; --focus:84% 28%;
 }
-.work-entry [data-film="tinygpt"] { --surface: .5% .5%; --angle: -4deg; }
-.work-entry [data-film="evalkit"] { --surface: 99.5% .5%; --angle: 4deg; }
-.work-entry [data-film="kvstore"] {
-  --surface: .5% 99.5%; --shift: 6%; --metal: #545861; --crop: 1.5; --focus: 0% 100%;
+[data-film="cognispace"] .device::before {
+  content:""; display:block; height:3cqw; background:#c8b9ff; border-radius:1cqw 1cqw 0 0;
 }
-.work-entry [data-film="nanoscope"] { --surface: 99.5% 99.5%; --angle: -4deg; }
-@media(max-width:759px) {
-  .work-entry .device { width: 77%; }
+.work-entry [data-film="tinygpt"] {--surface:.5% .5%; --angle:-6deg; --screen:72%}
+[data-film="tinygpt"] .device {padding:2cqw 2cqw 6cqw;background:#fffdf7}
+.work-entry [data-film="evalkit"] {--surface:99.5% .5%; --screen:82%; --radius:1cqw}
+.work-entry [data-film="kvstore"] {--surface:.5% 99.5%; --shift:7%; --screen:76%; --crop:1.45; --focus:left bottom}
+[data-film="kvstore"] .device::before {content:"●  ●  ●";display:block;text-align:left;color:#94b1ff;padding:1cqw 2cqw;background:#242532;font-size:2cqw}
+.work-entry [data-film="nanoscope"] {--surface:99.5% 99.5%; --angle:5deg; --screen:73%}
+[data-film="nanoscope"] .device {outline:1px solid #fff;outline-offset:2cqw}
+@media(max-width:759px){
+ .work-edition > .work-entry .device {width:64%; translate:clamp(-15cqw,var(--shift),15cqw) 0}
 }
 .work-edition > .work-entry {
   display: grid;
@@ -6067,4 +6045,41 @@ html {
   .research-row .work-notes[open] { padding-bottom: 54px; }
   .research-row .work-notes summary { font-size: 12px; padding-bottom: 2px; }
   .research-row { overflow: clip; }
+}
+
+.world .signal.ink, .world .terminal { position:relative; isolation:isolate; }
+.world .chapter > svg.signal-wave {
+  position:absolute; pointer-events:none; width:65%; height:clamp(98px,16vw,260px);
+  right:0; top:3%; opacity:.78; z-index:0;
+  mask-image:linear-gradient(to bottom,transparent,black 35%,black 55%,transparent);
+}
+.world .signal .hx { position:relative; z-index:1; }
+.world .terminal > svg.signal-wave { top:8%; width:52%; }
+.world .history .timeline-year, .world .history.ink .record small { color:#a8b5ff; }
+.history .record small::before, .timeline-year::before {
+  content:"";display:inline-block;width:.55em;height:.55em;background:#8796ff;margin-right:.7em;rotate:45deg;
+}
+.world .skills .sheet {counter-reset:skill}
+.world .skills .work-row {counter-increment:skill}
+.skills .work-row strong::before {
+  content:counter(skill,decimal-leading-zero);
+  font:500 12px var(--mono);letter-spacing:0;color:#2536f6;
+  vertical-align:super;margin-right:1.5vw;
+}
+.world .manifesto .answer code { background:#e2e7ff;color:#1827b9;padding:2px 5px; }
+@media(min-width:760px) {
+ .world .signal .hx-figures > div {border-left:2px solid #596aff;padding-left:14px}
+}
+@media(max-width:759px){
+ .world .chapter > svg.signal-wave {width:58%; top:0;height:84px; opacity:.45}
+ .world .terminal > svg.signal-wave {top:2%}
+ .world .signal .hx-figures {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}
+ .world .signal .hx-figures dd {font-size:11px}
+ .world .artifacts .folio.work-edition {row-gap:32px}
+ .research-list[data-ready] .research-row[data-current] > a::before { padding-top:calc(66.6667% + 16px) }
+ .research-row .work-caption {height:clamp(78px,21vw,106px)}
+ .research-row .work-meta {bottom:3px}
+ .research-row .work-notes:not([open]) {bottom:46px}
+ .research-row .work-meta span,.research-row .work-meta a {font-size:10px}
+ .world .skills .work-row strong {font-size:clamp(28px,8vw,38px)}
 }

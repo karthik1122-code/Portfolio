@@ -12,6 +12,7 @@ import {
 import { projects } from "./projects";
 
 import { Navigation, Clock } from "./Atlas";
+import { Wave } from "./Wave";
 import { Gallery, Dial, Plate } from "./Edition";
 import Study from "./Study";
 import { Experience, Replay } from "./FieldNotes";
@@ -445,6 +446,7 @@ export default function Home() {
           </div>
         </div>
         <div className="chapter signal ink" aria-label="Introduction">
+          <Wave />
           <div className="hx" data-lean>
             <div className="hx-eyebrow">
               <strong className="hx-byline">Karthik <em>Uppari</em></strong>
@@ -573,6 +575,7 @@ export default function Home() {
         <Experience />
         <footer className="chapter terminal" aria-label="Contact">
           <Field />
+          <Wave />
           <small>
             <i /> <span data-reveal="scramble">Available for internships</span>
           </small>
