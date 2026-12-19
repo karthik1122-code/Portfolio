@@ -24,6 +24,21 @@ CustomEase.create("leave", EASE.leave);
 // not time, and are deliberately left off this scale.
 export const T = { hover: 0.15, state: 0.3, reveal: 0.6, hero: 0.9 };
 
+// Use the outer heading for horizontal jitter. Its children own the vertical
+// reveals, so scrolling backwards never has to undo this accent.
+export function typeJitter(ink = false) {
+  const echo = ink ? "rgba(142,153,255,.65)" : "rgba(37,54,246,.5)";
+  return {
+    keyframes: [-3, 2, -1, 1, 0].map(x => ({
+      x,
+      textShadow: x ? `${-2*x}px 0 0 ${echo}` : "0px 0px 0px transparent",
+      ease: "none",
+    })),
+    duration: T.state,
+    ease: "none",
+  };
+}
+
 // The media conditions, written once. Everything scroll-linked or
 // pointer-driven is desktop-and-fine only; a phone gets the end state.
 // One matchMedia per query for the whole app. Components ask through these
@@ -385,6 +400,18 @@ export function choreograph(root, active, go, reduced) {
       .to(".signal h1 span:first-of-type", { xPercent: -12, duration: 0.8 }, 0)
       .to(".signal h1 span:last-of-type", { xPercent: 9, duration: 0.8 }, 0)
       .to(".signal h1", { yPercent: -12, opacity: 0, duration: 0.48 }, 0.22);
+    const titles = [
+      ".browse-work > span", ".research-list > h3", ".manifesto h2",
+      "#story-title", "#experience-title", ".sheet h3", "#skills-title",
+      ".terminal h2",
+    ];
+    for (const title of root.querySelectorAll(titles.join(", "))) {
+      gsap.to(title, {
+        ...typeJitter(!!title.closest(".ink, .terminal")),
+        delay: T.hover,
+        scrollTrigger: { trigger: title, start: "top 78%", once: true },
+      });
+    }
     // Track the viewport directly in either direction. The final wordmark
     // can reach the page end before it reaches the middle of the screen.
     for (const mask of root.querySelectorAll(".terminal h2, .terminal .closemark")) {

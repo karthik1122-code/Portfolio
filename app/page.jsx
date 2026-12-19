@@ -5,6 +5,7 @@ import gsap from "gsap";
 
 import {
   choreograph,
+  typeJitter,
   onReducedMotion,
   prefersReducedMotion,
   T,
@@ -102,10 +103,7 @@ export default function Home() {
         .from(".hx-eyebrow, .hx-chips, .hx-pills", {
           opacity: 0, y: 16, duration: T.reveal, stagger: T.hover,
         }, T.state)
-        .to(".hx-claim em", {
-          keyframes: [{ x: -4 }, { x: 3 }, { x: -2 }, { x: 1 }, { x: 0 }],
-          duration: T.state, ease: "none",
-        }, T.reveal);
+        .to(".hx-claim em", typeJitter(true), T.hero);
       // Once per session. A second page view in the same tab goes straight to
       // the page; sessionStorage, not localStorage, so a new visit still gets
       // the opening.
