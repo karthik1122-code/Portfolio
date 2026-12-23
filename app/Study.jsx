@@ -1,6 +1,7 @@
 "use client";
 import gsap from "gsap";
 import { Flip } from "gsap/Flip";
+import { T } from "./motion";
 import { useRef, useLayoutEffect, useState } from "react";
 import { projects, details } from "./projects";
 import { order } from "./Console";
@@ -383,7 +384,7 @@ export default function Study({ id, close, open, quiet = false }) {
     );
     const panel = dialog.querySelector("#study-name");
     let closing = false;
-    let exit;
+    let exit, flight;
     advance.current = () => open(nextId);
     const ctx = gsap.context(() => {
       leave.current = close;
@@ -420,6 +421,23 @@ export default function Study({ id, close, open, quiet = false }) {
         tl.add(
           Flip.to(home, { scale: true, duration: 0.64, ease: "power3.inOut" }),
         );
+        // The screenshot the reader clicked travels to the study's own frame
+        // and gives way to it there, so the two read as one object.
+        const shot = document.querySelector(`[data-entry="${project.slug}"] .project-window .scene`);
+        const frame = dialog.querySelector("#study-panel > *");
+        const a = shot?.getBoundingClientRect(), z = frame?.getBoundingClientRect();
+        if (a && z && a.width && z.width && a.bottom > 0 && a.top < innerHeight) {
+          const ghost = /** @type {HTMLImageElement} */ (shot.querySelector("img").cloneNode());
+          ghost.setAttribute("aria-hidden", "true");
+          ghost.className = "flight";
+          gsap.set(ghost, { left: a.left, top: a.top, width: a.width, height: a.height });
+          dialog.append(ghost);
+          flight = ghost;
+          tl.set(frame, { opacity: 0 }, 0)
+            .to(ghost, { x: z.left - a.left, y: z.top - a.top, scaleX: z.width / a.width, scaleY: z.height / a.height, duration: T.reveal, ease: "enter" }, 0)
+            .set(frame, { opacity: 1 }, T.reveal - 0.1)
+            .to(ghost, { opacity: 0, duration: T.state, ease: "none" }, T.reveal - 0.1);
+        }
       } else
         tl.from(panel, {
           xPercent: 12,
@@ -462,6 +480,7 @@ export default function Study({ id, close, open, quiet = false }) {
     return () => {
       exit?.revert();
       ctx.revert();
+      flight?.remove();
     };
   }, [id, quiet]);
   function dismiss() {

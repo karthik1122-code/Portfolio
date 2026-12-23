@@ -89,7 +89,7 @@ export default function Home() {
     return onReducedMotion(setReduced);
   }, []);
   // One entrance, in reading order: the claim, then what backs it. The marks
-  // run their own second of drawing in Evidence. Nothing covers the page.
+  // act out their own tests in Evidence. Nothing covers the page.
   useGSAP(
     () => {
       if (quiet || location.hash || window.scrollY) return;
@@ -304,7 +304,9 @@ export default function Home() {
                 <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé</a>
               </div>
             </div>
-            <p className="hz-key">One mark is one test I ran. Below the line, it failed.</p>
+            <p className="hz-key">One mark is one test I ran. Below the line, it failed.{" "}
+              <button type="button" onClick={() => document.dispatchEvent(new Event("ku:run"))}>Run again</button>
+            </p>
             <div className="hz-tests">
               {[["documind", 2], ["agentgate", 3], ["recoverflow", 1]].map(([set, id]) => (
                 <Evidence key={set} set={set}>

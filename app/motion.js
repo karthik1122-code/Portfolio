@@ -22,7 +22,8 @@ CustomEase.create("leave", EASE.leave);
 // One duration scale: fast, base, slow, and hero for the page-load sequence
 // only. Durations inside a scrubbed timeline are shares of scroll distance,
 // not time, and are deliberately left off this scale.
-export const T = { hover: 0.15, state: 0.3, reveal: 0.6, hero: 0.9 };
+// "scene" is for one thing: the marks acting out the test they stand for.
+export const T = { hover: 0.15, state: 0.3, reveal: 0.6, hero: 0.9, scene: 2.6 };
 
 // The media conditions, written once. Everything scroll-linked or
 // pointer-driven is desktop-and-fine only; a phone gets the end state.

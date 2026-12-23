@@ -27,6 +27,7 @@ are watching.
 | base | 0.3 | entrances, state changes, almost everything |
 | slow | 0.6 | section reveals, scroll-linked only |
 | hero | 0.9 | page-load sequence only, once per page |
+| scene | 2.6 | the evidence marks acting out their test, once when seen and again on "Run again" |
 
 All six references cluster between 0.1s and 0.35s. Long values (0.7s–1.4s)
 appear only on hero reveals that play once, which is what `hero` is for and
