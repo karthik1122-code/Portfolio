@@ -45,12 +45,12 @@
     },
     {
       "source": "/cognispace",
-      "destination": "/work/cognispace/",
+      "destination": "/work/dogear/",
       "permanent": false
     },
     {
       "source": "/projects/cognispace",
-      "destination": "/work/cognispace/",
+      "destination": "/work/dogear/",
       "permanent": false
     },
     {

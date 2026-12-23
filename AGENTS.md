@@ -3,14 +3,14 @@ Hard cap of 45 lines forever. Merge and prune before adding.
 - Identity: Karthik Uppari, AI and systems engineer, CS (AI/ML) at NIAT, Hyderabad. Email: upparikarthik505@gmail.com. GitHub: karthik1122-code.
 - Hero copy never changes: "I build AI products and test them until the numbers hold up."
 - The idea: the products run on the page. `app/live/demos.js` loads each engine from `public/engine`, copied unchanged from its own repo. Never fake an answer. If a product needs a server, show a recording and say so.
-- Layout: one dark room. The projects hang on the inside of a curved wall (`hang` in `app/live/boot.js`), as real pages placed with CSS 3D, so every screen is live. The screen facing you can be used; the others are inert. Phones, small windows and reduced motion get the same products in a column.
-- Big type belongs to the page. Inside a product use normal interface sizes (14 to 26px) and real detail from the engine: the rule, the source, the confidence. No giant words, no tilted stamps, no red on blue.
-- `app/live/film.js` plays each product as a short live film: a drawn cursor works the real product, a camera zooms, one caption at a time. It must never fake a result, and it must hand over as soon as the visitor moves onto it.
-- Every screen on the wall wears its own project's colours, typeface and frame, copied from that project's site (the skins in `app/home.css`). Never restyle a project to match the portfolio.
-- Portfolio colours: room `#07080c`, white text `#f3f4fa`, cobalt `#1e2bd6`, lavender `#d9deff`. Red, amber and green only mean blocked, on hold and allowed. No purple or pink gradients. No decorative pictures: the work is the picture.
-- Type: Mona Sans everywhere, weight 500 for headlines, tracking no tighter than -.034em, big jumps in size. Second half of a headline is grey. Nothing under 14px.
+- Layout: eight slabs on a 3D ring (`hang` in `app/live/boot.js`). Each holds a close-up of one product (`app/live/pieces.js`) that plays when it faces you, and its colour pours over the whole page. Phones, small windows and reduced motion get the same slabs in a column.
+- `/work/<slug>/` opens in the project's colour: the film, then the real product to use, then how it was built and what it can't do.
+- Inside a product use normal interface sizes (14 to 26px) and real detail from the engine: the rule, the source, the confidence.
+- Films live in `public/films`. `video/scene.js` writes them and `node video/render.mjs <slug>` renders one with `OUT=path` (needs esbuild, playwright and ffmpeg). The cursor works the real product. Never fake a result in a film.
+- Colours: each project's field, ink and highlight are the `[data-p]` rules in `app/live/pieces.css`, and match its own site. The page itself is only paper `#f1f1ee`, ink `#0d0e14` and night `#0c0c0e`. No portfolio accent colour, no orange, no purple or pink gradients outside a project's own colours.
+- Type: Mona Sans for the page, and each project's own typeface for its name. Second half of a headline is grey. Nothing under 14px.
 - `app/live/dots.js` draws one dot per real test from `app/evidence.js`. Rerun the command named there before changing a row. A failure stays in the picture.
-- Names: Footnote (repo documind), Signoff (repo agentgate), Comeback (repo recoverflow). Old links redirect in `vercel.json` and `products.js`.
+- Names: Footnote (repo documind), Signoff (repo agentgate), Comeback (repo recoverflow), Dogear (repo cognispace). Old links redirect in `vercel.json` and `products.js`.
 - One scroll position and one GSAP ticker drive all motion. Reduced motion shows the same content, still.
 - Every public number needs a source, a sample size and a limit. Say when something is a recording, test mode or sample data.
 - Gate before a commit: `bash scripts/audit.sh && npx tsc --noEmit && npm run build`. Push a branch. Karthik opens the PR.

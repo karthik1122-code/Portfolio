@@ -135,8 +135,18 @@ async function comeback(box) {
   slide.oninput = run; why.forEach((w) => { const b = chip(w[0], () => { cause = w; press(picks, b); run(); }); picks.append(b); }); /** @type {any} */ (picks.querySelector("button")).click();
 }
 
-function cognispace(box) {
-  const v = make("video"); v.muted = v.loop = v.playsInline = true; v.preload = "none"; v.poster = "/assets/loop-cognispace.webp"; v.src = "/assets/loop-cognispace.mp4"; v.setAttribute("aria-label", "Recording of the CogniSpace editor"); box.classList.add("cg"); box.replaceChildren(v);
-  if (!quiet()) new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.3 }).observe(v); else v.controls = true;
+async function dogear(box) {
+  const { readOwnerAndDue } = await engine("dogear/actionItems.mjs"), el = make("div", "dg"), page = make("div", "dg-page"), side = make("div", "dg-side"), list = make("ul"), left = make("b"), top = make("h4", "", "To do"); top.append(left); side.setAttribute("aria-live", "polite"); side.append(top, list); page.append(make("i", "dg-ear"), make("h3", "", "Monday sync")); el.append(page, side); box.replaceChildren(el);
+  const lines = ["Priya will redesign the sign-up page by Friday", "Pricing stays free until January", "Arjun to fix slow photo uploads by tomorrow", "The beta opens on 28 November", ""].map((text) => ({ text, on: false, done: false }));
+  const count = () => { left.textContent = String(lines.filter((l) => l.on && !l.done).length); el.classList.toggle("has", lines.some((l) => l.on)); };
+  lines.forEach((l, n) => {
+    const r = make("div", "dg-l"), t = make("input"), f = make("button", "dg-f", "Fold"); let card = null; t.value = l.text; t.maxLength = 60; t.placeholder = "Write a line"; t.setAttribute("aria-label", "Line " + (n + 1)); f.type = "button";
+    const fill = () => { if (!card) return; const { assignee, due } = readOwnerAndDue(l.text); card.querySelector("p").textContent = l.text; card.querySelector("div").replaceChildren(make("span", "", assignee || "You"), make("span", "", due || "No date")); };
+    const fold = (on) => {
+      l.on = on; l.done = false; r.classList.toggle("on", on); r.classList.remove("done"); f.textContent = on ? "Folded" : "Fold"; f.setAttribute("aria-pressed", String(on));
+      if (on) { card = make("li"); const c = make("button", "dg-c"); c.type = "button"; c.setAttribute("aria-label", "Done"); const me = card; c.onclick = () => { l.done = !l.done; me.classList.toggle("done", l.done); r.classList.toggle("done", l.done); c.setAttribute("aria-pressed", String(l.done)); count(); }; card.append(c, make("p"), make("div")); fill(); list.append(card); if (!quiet()) gsap.from(card, { x: -260, rotation: -5, opacity: 0, duration: 0.7, ease: "back.out(1.2)", clearProps: "all" }); } else { card?.remove(); card = null; } count();
+    };
+    f.onclick = () => { if (l.text.trim()) fold(!l.on); else t.focus(); }; t.oninput = () => { l.text = t.value; if (l.on && !l.text.trim()) fold(false); else fill(); }; t.onkeydown = (e) => { if (e.key === "Enter") f.click(); }; r.append(t, f); page.append(r);
+  }); count();
 }
-export const demos = { kvstore, signoff, footnote, tinygpt, nanoscope, evalkit, comeback, cognispace };
+export const demos = { kvstore, signoff, footnote, tinygpt, nanoscope, evalkit, comeback, dogear };

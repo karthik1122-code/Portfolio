@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { products, pulls, road, skills } from "./products";
-import { CV, EMAIL, Mark, Poster } from "./parts";
+import { CV, EMAIL, Mark, Slab } from "./parts";
 import { boot } from "./live/boot";
+import "./live/pieces.css";
 import "./home.css";
 
 const Letters = ({ text }) => <>{text.split(" ").map((w, i) => <span className="nw" key={i}>{Array.from(w, (c, j) => <i key={j}>{c}</i>)}</span>)}</>;
@@ -24,10 +25,11 @@ export default function Home() {
       <header className="bar"><a className="me" href="#top"><img src="/avatar.webp" width="64" height="64" alt="" />Karthik Uppari</a><nav aria-label="Main"><a href="#signoff"><Roll>Projects</Roll></a><a href="#experience"><Roll>Experience</Roll></a><a href="#skills"><Roll>Skills</Roll></a><a href="#contact"><Roll>Contact</Roll></a><button type="button" onClick={() => { setQuery(""); dialog.current.showModal(); }}><Roll>Search</Roll></button></nav><a className="pill" href={CV}><Roll>Résumé</Roll></a></header>
 
       <main>
-        <section className="wall" id="work" aria-label="Projects"><div className="room"><div className="haze" aria-hidden="true" />
+        <section className="wall" id="work" aria-label="Projects"><div className="room"><div className="fields" aria-hidden="true">{products.map((p) => <i key={p.slug} data-p={p.slug} />)}</div>
           <div className="open" id="top"><h1><span className="sr">Karthik Uppari. </span>I build AI products <span>and test them until the numbers hold up.</span></h1>
-            <div className="foot"><p>Second-year CS student in Hyderabad, looking for an internship. Seven of these run right here. Go on, break one.</p><p className="go"><a className="btn light" href="#signoff"><Roll>See the work</Roll></a><a className="btn glass" href={"mailto:" + EMAIL}><Roll>Email me</Roll></a></p></div></div>
-          {products.map((p) => <Poster p={p} key={p.slug} />)}
+            <div className="foot"><p>I’m a second-year CS student in Hyderabad, looking for an internship. These eight all run. Open one, watch it, then break it.</p><p className="go"><a className="btn light" href="#signoff"><Roll>See the work</Roll></a><a className="btn glass" href={"mailto:" + EMAIL}><Roll>Email me</Roll></a></p></div></div>
+          {products.map((p) => <Slab p={p} key={p.slug} />)}
+          <span className="peek" aria-hidden="true">Watch and try</span>
           <nav className="index" aria-label="Jump to a project">{products.map((p) => <a key={p.slug} href={"#" + p.slug}>{p.name}</a>)}</nav></div></section>
 
         <section className="proof" id="proof" aria-label="Proof"><div className="pin"><canvas id="dots" role="img" aria-label="3,809 dots, one for each test or write that was checked" /><div className="says">
@@ -36,7 +38,7 @@ export default function Home() {
         <section className="road" id="experience" aria-labelledby="road-t"><div className="pin"><canvas id="night" aria-hidden="true" /><h2 id="road-t">From streetlights <span>to AI.</span></h2><ol className="lamps">{road.map(([y, n, r, t]) => <li key={n}><Lamp /><p className="yr">{y}</p><h3>{n}</h3><p className="role">{r}</p><p>{t}</p></li>)}
           <li className="next"><Lamp /><p className="yr">Next</p><h3>Your team?</h3><p>This one’s still off.</p><a href={"mailto:" + EMAIL}>Switch it on</a></li></ol></div></section>
 
-        <section className="skills" id="skills" aria-labelledby="skills-t"><h2 id="skills-t">What I can do, <span>and where to check.</span></h2><ul>{skills.map(([n, t, s]) => <li key={n}><a href={"#" + s}><b>{n}</b><span>{t}</span><em><Mark slug={s} />{products.find((p) => p.slug === s).name}</em></a></li>)}</ul>
+        <section className="skills" id="skills" aria-labelledby="skills-t"><h2 id="skills-t">What I can do, <span>and where to check.</span></h2><ul>{skills.map(([n, t, s]) => <li key={n} data-p={s}><a href={"#" + s}><b>{n}</b><span>{t}</span><em><Mark slug={s} />{products.find((p) => p.slug === s).name}</em></a></li>)}</ul>
           <h3>Open source, waiting for review</h3><ul className="pulls">{pulls.map(([o, t, u]) => <li key={u}><a href={u}><b>{o}</b><span>{t}</span></a></li>)}</ul></section>
 
         <section className="end" id="contact" aria-label="Contact"><h2>If you’re building something that has to work, <span>I’d like to help build it and test it.</span></h2>
@@ -53,5 +55,5 @@ export default function Home() {
 }
 
 function Lamp() {
-  return <svg className="lamp" viewBox="0 0 220 300" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><defs><linearGradient id="lb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c9cdff" stopOpacity=".85" /><stop offset=".45" stopColor="#5e6bff" stopOpacity=".5" /><stop offset="1" stopColor="#1e2bd6" stopOpacity="0" /></linearGradient></defs><path className="beam" fill="url(#lb)" d="M100 62 6 300h244L140 62z" /><path className="pole" d="M34 300V66c0-26 16-42 44-42h34" /><path className="head" d="M92 44h56c0 12-8 20-28 20s-28-8-28-20z" /><path className="bulb" d="M104 63c4 6 28 6 32 0" /></svg>;
+  return <svg className="lamp" viewBox="0 0 220 300" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><defs><linearGradient id="lb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff6d6" stopOpacity=".85" /><stop offset=".45" stopColor="#ffdf8a" stopOpacity=".38" /><stop offset="1" stopColor="#ffcf5c" stopOpacity="0" /></linearGradient></defs><path className="beam" fill="url(#lb)" d="M100 62 6 300h244L140 62z" /><path className="pole" d="M34 300V66c0-26 16-42 44-42h34" /><path className="head" d="M92 44h56c0 12-8 20-28 20s-28-8-28-20z" /><path className="bulb" d="M104 63c4 6 28 6 32 0" /></svg>;
 }

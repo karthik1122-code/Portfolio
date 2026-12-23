@@ -28,7 +28,7 @@ export function dots(canvas) {
       const stop = f > 0.5 ? s + 1 : s; (on < 0.5 ? faint : stop === 1 && i >= 30 && i < a ? missed : (stop === 2 && hollow.has(i)) || (stop === 3 && i > b) ? ring : bright).push(x, y, r);
     }
     const fill = (l, col) => { cx.fillStyle = col; cx.beginPath(); for (let i = 0; i < l.length; i += 3) { if (l[i + 2] < 1.7) cx.rect(l[i] - l[i + 2], l[i + 1] - l[i + 2], l[i + 2] * 2, l[i + 2] * 2); else { cx.moveTo(l[i] + l[i + 2], l[i + 1]); cx.arc(l[i], l[i + 1], l[i + 2], 0, 7); } } cx.fill(); };
-    fill(faint, "#2a2e63"); fill(bright, "#aab3ff"); fill(missed, "#ff6b7d"); cx.strokeStyle = "#aab3ff"; cx.lineWidth = 2; cx.beginPath(); for (let i = 0; i < ring.length; i += 3) { cx.moveTo(ring[i] + ring[i + 2] - 1, ring[i + 1]); cx.arc(ring[i], ring[i + 1], Math.max(1, ring[i + 2] - 1), 0, 7); } cx.stroke();
+    fill(faint, "#333338"); fill(bright, "#f4f4f2"); fill(missed, "#ff6b7d"); cx.strokeStyle = "#f4f4f2"; cx.lineWidth = 2; cx.beginPath(); for (let i = 0; i < ring.length; i += 3) { cx.moveTo(ring[i] + ring[i + 2] - 1, ring[i + 1]); cx.arc(ring[i], ring[i + 1], Math.max(1, ring[i + 2] - 1), 0, 7); } cx.stroke();
   }
   return { lay, draw };
 }
