@@ -5,6 +5,8 @@ import { useRef, useLayoutEffect, useState } from "react";
 import { projects, details } from "./projects";
 import { order } from "./Console";
 import css from "./Study.module.css";
+import { Evidence as Marks, sets } from "./Evidence";
+import { attacks, questions } from "./evidence";
 import dynamic from "next/dynamic";
 const Telemetry = dynamic(() => import("./Telemetry"), { ssr: false });
 
@@ -185,6 +187,48 @@ function Evidence({ study, data, quiet }) {
         </p>
       ))}
       {data.limit && <p className={css.limit}>{data.limit}</p>}
+    </section>
+  );
+}
+
+// The rows a reader would ask about first, then all of them.
+const cases = {
+  documind: {
+    title: "The five it missed",
+    why: "The right passage was not in the top three. Three of the five are not in the top five at all.",
+    rows: questions.filter(([, rank]) => !rank || rank > 3)
+      .map(([text, rank]) => [text, rank ? `Rank ${rank}` : "Not in the top five"]),
+    more: "All 35 questions",
+    all: questions.map(([text, rank]) => [text, rank ? `Rank ${rank}` : "Missed"]),
+  },
+  agentgate: {
+    title: "The seven it held for a person",
+    why: "These calls are sometimes legitimate, so the gate stops and asks. The other 37 were denied outright.",
+    rows: attacks.filter(([, outcome]) => outcome === "hold").map(([text]) => [text, "Held"]),
+    more: "All 44 attacks",
+    all: attacks.map(([text, outcome]) => [text, outcome === "hold" ? "Held" : "Denied"]),
+  },
+};
+
+function Rows({ rows }) {
+  return (
+    <ul className="case-rows">
+      {rows.map(([text, outcome]) => <li key={text}><span>{text}</span><b>{outcome}</b></li>)}
+    </ul>
+  );
+}
+
+function Cases({ slug }) {
+  const set = cases[slug];
+  return (
+    <section className="cases">
+      <Marks set={slug} ground="paper" strip />
+      {set && <>
+        <h3>{set.title}</h3>
+        <p>{set.why}</p>
+        <Rows rows={set.rows} />
+        <details><summary>{set.more}</summary><Rows rows={set.all} /></details>
+      </>}
     </section>
   );
 }
@@ -456,10 +500,12 @@ export default function Study({ id, close, open, quiet = false }) {
           <a href={project.repo}>Source ↗</a>
         </div>
         <Viewer project={project} data={data} study={study} />
-        <div className="finding">
-          <strong>{project.result}</strong>
-          <p>{project.finding}</p>
-        </div>
+        {project.slug in sets ? <Cases slug={project.slug} /> : (
+          <div className="finding">
+            <strong>{project.result}</strong>
+            <p>{project.finding}</p>
+          </div>
+        )}
         <Evidence study={study} data={data} quiet={quiet} />
         <small>Engineering decisions</small>
         {data.dec.map(([title, body]) => (

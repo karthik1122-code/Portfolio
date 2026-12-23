@@ -357,19 +357,6 @@ export function choreograph(root, active, go, reduced) {
         });
       }
     });
-    const orbit = gsap.timeline({
-      defaults: { ease: "enter" },
-      scrollTrigger: {
-        trigger: panels[0],
-        start: "top top",
-        end: "bottom top",
-        scrub: 0.25,
-      },
-    });
-    orbit
-      .to(".signal h1 span:first-of-type", { xPercent: -12, duration: 0.8 }, 0)
-      .to(".signal h1 span:last-of-type", { xPercent: 9, duration: 0.8 }, 0)
-      .to(".signal h1", { yPercent: -12, opacity: 0, duration: 0.48 }, 0.22);
     // Animate only visible titles. The catalog also has a screen-reader heading.
     const titles = [
       ".browse-work > span", ".research-list > h3", ".manifesto h2 b",

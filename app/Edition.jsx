@@ -8,6 +8,7 @@ import {
 } from "./motion";
 import { projects, details, systems } from "./projects";
 import { order } from "./Console";
+import { Evidence, sets } from "./Evidence";
 
 export function Dial() {
   return (
@@ -135,7 +136,9 @@ export function Gallery({ open }) {
               <h3><span className="work-name">{project.name}</span></h3>
               <p className="show-question">{story.question}</p>
               <p className="show-text">{story.text}</p>
-              <p className="show-result">{project.result}</p>
+              {project.slug in sets
+                ? <Evidence set={project.slug} ground="paper" strip />
+                : <p className="show-result">{project.result}</p>}
               <div className="work-links">
                 <button type="button" aria-haspopup="dialog" onClick={() => open(id)}>Case study</button>
                 <a href={project.live}>Demo ↗</a>

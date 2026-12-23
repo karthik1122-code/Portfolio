@@ -16,6 +16,12 @@ const history = [
     "I learned Python and machine learning by building prediction models with stock-market data.",
   ],
   [
+    "Aug 2024",
+    "Rubaroo",
+    "STEM Volunteer",
+    "I ran STEM sessions for more than 100 students.",
+  ],
+  [
     "2025 – 2029",
     "NIAT, Hyderabad",
     "B.Tech · Computer Science (AI/ML)",
@@ -66,15 +72,6 @@ export function Experience() {
     <>
       <section className="chapter history ink" aria-labelledby="experience-title">
         <About />
-        <div className="history-band" aria-hidden="true">
-          <div>
-            {[0, 1, 2, 3].map((i) => (
-              <span key={i}>
-                Experience <i>✳</i> <em>Education</em> <i>✳</i>{" "}
-              </span>
-            ))}
-          </div>
-        </div>
         <div className="sheet">
           <div className="sheet-head">
             <h2 className="mask" id="experience-title">
@@ -86,7 +83,7 @@ export function Experience() {
           </div>
           {history.map(([date, name, role, text], i) => (
             <div key={name}>
-              {i === 2 && <h3>Education</h3>}
+              {i === 3 && <h3>Education</h3>}
               <div className="record">
                 <small>{date}</small>
                 <div>

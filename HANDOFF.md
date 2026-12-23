@@ -43,6 +43,13 @@ bash scripts/audit.sh && npx tsc --noEmit && npm run build
 8. **Ask before changing any colour.**
 9. CogniSpace is excluded from UI/UX redesign work.
 
+## First screen: every test
+
+The hero and the project strips draw one mark per real test (`app/Evidence.jsx`,
+data in `app/evidence.js`). Failures sit below the line. The commands that
+produce each set are at the top of the data file. The case studies list the
+same rows as text. There is no curtain and no wave.
+
 ## Design system
 
 | Token | Value | Notes |
