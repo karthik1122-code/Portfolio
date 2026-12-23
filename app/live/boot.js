@@ -3,9 +3,11 @@ import Lenis from "lenis";
 import { old, products } from "../products";
 import { demos } from "./demos";
 import { dots } from "./dots";
+import { film } from "./film";
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), smooth = (t) => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
-const GLOW = { light: "#8d97ff", blue: "#1e2bd6", dark: "#3a3f6e", tint: "#7f8bff", film: "#8d97ff" };
+// The room takes the colour of the project in front of you.
+const GLOW = { signoff: "#5a34e6", kvstore: "#0b7f86", tinygpt: "#a14bb4", nanoscope: "#d6195b", footnote: "#1b7a50", comeback: "#2347f5", evalkit: "#1f55f5", cognispace: "#5b5bd6" };
 
 /** Everything that moves on the home page. One scroll position and one clock drive all of it. */
 export function boot(root) {
@@ -14,12 +16,14 @@ export function boot(root) {
   const see = (f, o) => { const w = new IntersectionObserver(f, o); watch.push(w); return w; };
   const wall = $(".wall"), room = $(".room"), cards = all(".prod"), stages = all(".stage"), heads = all(".prod header"), links = all(".index a"), index = $(".index"), bar = $(".bar"), nav = all(".bar nav a"), intro = $(".open"), N = cards.length;
 
+  // One film plays at a time: the one on the screen that faces you.
+  const films = [], reel = see((l) => l.forEach((e) => { if (fly) return; const f = films[stages.indexOf(e.target)]; if (e.isIntersecting) f?.play(); else f?.cut(); }), { threshold: 0.55 });
   // Products start one after another, so the first paint is never blocked.
-  const begun = new Set(), begin = async (i) => { if (begun.has(i)) return; begun.add(i); const box = stages[i].querySelector(".demo"); try { await demos[products[i].slug](box); } catch (err) { console.error(err); const p = document.createElement("p"); p.className = "load"; p.textContent = "This one didn’t start. Open the project instead."; box.replaceChildren(p); } };
+  const begun = new Set(), begin = async (i) => { if (begun.has(i)) return; begun.add(i); const box = stages[i].querySelector(".demo"); try { await demos[products[i].slug](box); } catch (err) { console.error(err); const p = document.createElement("p"); p.className = "load"; p.textContent = "This one didn’t start. Open the project instead."; box.replaceChildren(p); return; } if (!still && !gone) { films[i] = film(stages[i], products[i].slug, (t) => links[i].style.setProperty("--t", t.toFixed(3))); if (!fly) reel.observe(stages[i]); } };
   let fly = false, lenis = null, pw = 1000, ph = 600, gone = false;
   const lay = () => {
     const can = !still && innerWidth >= 1000 && innerHeight >= 620; if (can !== fly) { fly = can; root.classList.toggle("fly", fly); if (!fly) { stages.forEach((s) => { s.style.transform = s.style.visibility = ""; s.firstElementChild.inert = false; s.classList.remove("front"); s.style.removeProperty("--dim"); }); heads.forEach((h) => { h.style.cssText = ""; h.inert = false; }); intro.style.cssText = ""; intro.inert = false; } }
-    if (!fly) return; ph = innerHeight - 262; pw = Math.min(innerWidth * 0.76, ph * 1.95); root.style.setProperty("--long", (N + 1.7) * 100 + "svh"); room.style.setProperty("--pw", pw + "px"); room.style.setProperty("--ph", ph + "px"); room.style.setProperty("--cy", 76 + ph / 2 + "px");
+    if (!fly) return; ph = innerHeight - 262; pw = Math.min(innerWidth * 0.76, ph * 1.95); root.style.setProperty("--long", (N + 1.7) * 100 + "svh"); room.style.setProperty("--pw", pw + "px"); room.style.setProperty("--ph", ph + "px"); room.style.setProperty("--z", clamp(ph / 640, 1, 1.5).toFixed(3)); room.style.setProperty("--cy", 76 + ph / 2 + "px");
   };
   lay();
   if (fly) (async () => { for (let i = 0; i < N && !gone; i++) { await begin([0, 1, 7, 2, 6, 3, 5, 4][i]); await new Promise((r) => setTimeout(r, 60)); } })();
@@ -61,7 +65,7 @@ export function boot(root) {
   const field = dots($("#dots")), says = all(".says p"), proof = $(".proof"), road = $(".road"), lamps = $(".lamps"), posts = all(".lamps li"), haze = $(".haze"); let mx = -999, my = -999, ex = 0.5, ey = 0.44, gx = 0.5, gy = 0.44; document.fonts.ready.then(() => field.lay());
   let w = innerWidth; on(window, "resize", () => { lay(); if (innerWidth !== w || !phone.matches) { w = innerWidth; field.lay(); } }); on(proof, "pointermove", (e) => { mx = e.clientX; my = e.clientY; }); on(proof, "pointerleave", () => { mx = my = -999; }); if (fine) on(room, "pointermove", (e) => { gx = 0.5 + (e.clientX / innerWidth - 0.5) * 0.16; gy = 0.44 + (e.clientY / innerHeight - 0.5) * 0.12; });
   const show = { in: 0 }; gsap.to(show, { in: 1, duration: 2.2, ease: "expo.out", delay: 0.1 }); let at = -2, hue = "";
-  const step = (22 + 10) * Math.PI / 180;
+  const step = (22 + 10) * Math.PI / 180; let rolling = -1, settled = 0;
 
   /** Hang the screens on the inside of a cylinder. p is which one faces you; far is how far back you stand. */
   const hang = (time, s) => {
@@ -70,7 +74,9 @@ export function boot(root) {
     let best = 0, low = 9; stages.forEach((el, i) => { let d = ((i - turn) % N + N) % N; if (d > N / 2) d -= N; const a = d * step, deg = Math.abs(a); if (Math.abs(i - p) < low) { low = Math.abs(i - p); best = i; } if (deg > 1.75) { el.style.visibility = "hidden"; return; } el.style.visibility = "visible"; const x = R * Math.sin(a), z = R * (1 - Math.cos(a)) - far, flat = out < 0.001 && Math.abs(d) < 0.001 && !leave; el.style.transform = flat ? "none" : `translate3d(${x.toFixed(2)}px,${lift.toFixed(2)}px,${z.toFixed(2)}px) rotateY(${(-a * 57.2958).toFixed(3)}deg)`; el.style.setProperty("--dim", (Math.min(0.62, Math.abs(d) * 0.5) * (1 - out * 0.72) + (1 - show.in) * 0.5).toFixed(3)); });
     heads.forEach((h, i) => { const d = i - p, o = clamp(1 - Math.abs(d) * 3) * clamp((s - 0.55) / 0.3) * (1 - leave * 1.6); h.style.opacity = o.toFixed(3); h.style.visibility = o > 0.01 ? "visible" : "hidden"; h.style.setProperty("--d", (100 - Math.min(1, Math.abs(d) * 2.6) * 25 + 6).toFixed(1)); h.style.transform = `translateX(${(d * 90).toFixed(1)}px)`; });
     intro.style.opacity = String(clamp(1 - s * 2.4)); intro.style.transform = `translateY(${-s * 90}px)`; intro.style.visibility = s < 0.42 ? "visible" : "hidden"; index.style.opacity = String(clamp((s - 0.6) / 0.3) * (1 - leave)); index.style.visibility = s > 0.6 && leave < 1 ? "visible" : "hidden";
-    const now = s > 0.6 ? best : -1; if (now !== at) { at = now; stages.forEach((el, i) => { el.classList.toggle("front", i === now); el.firstElementChild.inert = i !== now; }); links.forEach((l, i) => (i === now ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current"))); const c = now < 0 ? "#1e2bd6" : GLOW[products[now].tone]; if (c !== hue) { hue = c; gsap.to(haze, { "--glow": c, duration: 0.9 }); } }
+    const now = s > 0.6 ? best : -1; if (now !== at) { at = now; stages.forEach((el, i) => { el.classList.toggle("front", i === now); el.firstElementChild.inert = i !== now; }); links.forEach((l, i) => (i === now ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current"))); const c = now < 0 ? "#1e2bd6" : GLOW[products[now].slug]; if (c !== hue) { hue = c; gsap.to(haze, { "--glow": c, duration: 0.9 }); } }
+    // The film starts once the wall has stopped in front of you, and is cut as soon as it moves on.
+    const calm = now >= 0 && Math.abs(turn - Math.round(turn)) < 0.001 && out < 0.001 && !leave ? now : -1; if (calm !== rolling) { if (rolling >= 0) films[rolling]?.cut(); rolling = calm; settled = time; } else if (calm >= 0 && time - settled > 0.5) films[calm]?.play();
   };
 
   let eased = 0; const through = (el) => { const r = el.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
@@ -83,5 +89,5 @@ export function boot(root) {
   };
   gsap.ticker.add(frame); gsap.ticker.lagSmoothing(0);
   const next = $(".next"), mail = $(".next a"); for (const t of ["pointerenter", "focus"]) on(mail, t, () => next.classList.add("lit")); for (const t of ["pointerleave", "blur"]) on(mail, t, () => next.classList.remove("lit"));
-  return () => { end(); gsap.ticker.remove(frame); };
+  return () => { end(); films.forEach((f) => f?.end()); gsap.ticker.remove(frame); };
 }

@@ -4,7 +4,10 @@ Hard cap of 45 lines forever. Merge and prune before adding.
 - Hero copy never changes: "I build AI products and test them until the numbers hold up."
 - The idea: the products run on the page. `app/live/demos.js` loads each engine from `public/engine`, copied unchanged from its own repo. Never fake an answer. If a product needs a server, show a recording and say so.
 - Layout: one dark room. The projects hang on the inside of a curved wall (`hang` in `app/live/boot.js`), as real pages placed with CSS 3D, so every screen is live. The screen facing you can be used; the others are inert. Phones, small windows and reduced motion get the same products in a column.
-- Colours: room `#07080c`, white text `#f3f4fa`, cobalt `#1e2bd6`, lavender `#d9deff`. Red, amber and green only mean blocked, on hold and allowed. No purple or pink gradients. No decorative pictures: the work is the picture.
+- Big type belongs to the page. Inside a product use normal interface sizes (14 to 26px) and real detail from the engine: the rule, the source, the confidence. No giant words, no tilted stamps, no red on blue.
+- `app/live/film.js` plays each product as a short live film: a drawn cursor works the real product, a camera zooms, one caption at a time. It must never fake a result, and it must hand over as soon as the visitor moves onto it.
+- Every screen on the wall wears its own project's colours, typeface and frame, copied from that project's site (the skins in `app/home.css`). Never restyle a project to match the portfolio.
+- Portfolio colours: room `#07080c`, white text `#f3f4fa`, cobalt `#1e2bd6`, lavender `#d9deff`. Red, amber and green only mean blocked, on hold and allowed. No purple or pink gradients. No decorative pictures: the work is the picture.
 - Type: Mona Sans everywhere, weight 500 for headlines, tracking no tighter than -.034em, big jumps in size. Second half of a headline is grey. Nothing under 14px.
 - `app/live/dots.js` draws one dot per real test from `app/evidence.js`. Rerun the command named there before changing a row. A failure stays in the picture.
 - Names: Footnote (repo documind), Signoff (repo agentgate), Comeback (repo recoverflow). Old links redirect in `vercel.json` and `products.js`.
