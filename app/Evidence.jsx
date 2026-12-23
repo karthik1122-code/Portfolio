@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { onReducedMotion, prefersReducedMotion } from "./motion";
+import { T, onReducedMotion, prefersReducedMotion } from "./motion";
 import { attacks, deliveries, questions, rounds } from "./evidence";
 
 /**
@@ -52,6 +52,63 @@ const COLOURS = {
 };
 const settle = k => 1 - (1 - k) ** 4;
 
+const span = (t, from, to) => Math.min(1, Math.max(0, (t - from) / (to - from)));
+const order = ["documind", "agentgate", "recoverflow", "kvstore"];
+
+/**
+ * How each set acts out its own test while t runs from 0 to 1. Every scene
+ * ends on the resting layout, so t = 1 is the picture reduced motion shows.
+ * One object is reused: kvstore poses 3,530 marks a frame.
+ */
+const at = { x: 0, y: 0, alpha: 1, kind: "solid", grow: 1 };
+const scenes = {
+  // Every question starts unanswered in one grid. The search checks them in
+  // turn, then the misses fall through the line and the rest close up.
+  documind(m, t, { pitch, base, cols }) {
+    const x = (m.i % cols) * pitch, y = base - pitch * (1 + Math.floor(m.i / cols));
+    const check = 0.1 + (m.i / questions.length) * 0.44, seen = span(t, check, check + 0.08);
+    const miss = m.kind === "fail", go = miss ? span(t, 0.62, 0.84) : settle(span(t, 0.76, 1));
+    at.kind = seen ? m.kind : "hollow";
+    at.alpha = span(t, 0, 0.08) * (seen ? 1 : 0.55);
+    at.grow = seen ? 1 + 0.3 * (1 - seen) : 1;
+    at.x = x + (m.x - x) * (miss ? settle(go) : go);
+    at.y = y + (m.y - y) * (miss ? go * go : go);
+  },
+  // Every attack falls toward the line and stops on it. Seven then turn
+  // hollow: held for a person instead of denied.
+  agentgate(m, t, { pitch, base }) {
+    const from = m.order * 0.72 + (m.i * 7 % 11) / 11 * 0.08, fall = span(t, from, from + 0.2);
+    const top = Math.min(-pitch, base - pitch * 10), land = span(t, from + 0.2, from + 0.27);
+    at.kind = m.kind === "hollow" && t > 0.84 + m.order * 0.12 ? "hollow" : "solid";
+    at.alpha = fall ? 1 : 0;
+    at.grow = 1;
+    at.x = m.x;
+    at.y = m.y + (top - m.y) * (1 - fall * fall) - Math.sin(land * Math.PI) * pitch * 0.16;
+  },
+  // 200 deliveries land together. One commits, and word of it spreads from
+  // that mark: each of the others is recognised as a repeat.
+  recoverflow(m, t, { pitch, base, cols }) {
+    const land = settle(span(t, (m.i * 13 % 17) / 17 * 0.08, 0.3));
+    const far = Math.hypot(m.x, base - pitch - m.y) / Math.hypot(cols * pitch, base);
+    const told = span(t, 0.42 + far * 0.48, 0.5 + far * 0.48);
+    at.kind = m.i && told ? "hollow" : "solid";
+    at.alpha = land * (m.i && told ? 0.4 + told * 0.6 : 1);
+    at.grow = m.i ? 1 - Math.sin(told * Math.PI) * 0.35 : 1 + Math.sin(span(t, 0.3, 0.52) * Math.PI) * 1.1;
+    at.x = m.x;
+    at.y = m.y - (1 - land) * base * 0.4;
+  },
+  // Each round writes, is killed, and is read back from the first write up.
+  kvstore(m, t) {
+    const from = m.i / rounds.length * 0.6, wrote = span(t, from + m.part * 0.13, from + m.part * 0.13 + 0.02);
+    const dead = t > from + 0.16, read = span(t, from + 0.23 + m.part * 0.14, from + 0.26 + m.part * 0.14);
+    at.kind = "solid";
+    at.alpha = dead ? 0.2 + read * 0.8 : wrote;
+    at.grow = 1;
+    at.x = m.x;
+    at.y = m.y;
+  },
+};
+
 /** Where every mark sits, in CSS pixels, for a box of this size. */
 function plan(set, w, h, strip) {
   if (set === "kvstore") {
@@ -62,13 +119,13 @@ function plan(set, w, h, strip) {
       across = Math.max(1, Math.floor((col - pitch) / pitch));
       if (Math.ceil(most / across) * pitch <= base - 2) break;
     }
-    const at = [];
+    const placed = [];
     rounds.forEach((n, r) => {
-      for (let i = 0; i < n; i++) at.push({
-        x: r * col + (i % across) * pitch, y: base - pitch * (1 + Math.floor(i / across)), i: r, kind: "solid", order: r / rounds.length * 0.5 + i / n * 0.5,
+      for (let i = 0; i < n; i++) placed.push({
+        x: r * col + (i % across) * pitch, y: base - pitch * (1 + Math.floor(i / across)), i: r, kind: "solid", part: i / n, order: 0,
       });
     });
-    return { at, pitch, base };
+    return { at: placed, pitch, base, cols: rounds.length };
   }
   const { marks } = sets[set];
   const up = marks.filter(m => m.kind !== "fail").length, down = marks.length - up;
@@ -76,17 +133,22 @@ function plan(set, w, h, strip) {
   let pitch = strip ? 18 : 30, rows = 1, cols = 1;
   for (; pitch > 4; pitch -= 0.5) {
     cols = Math.floor(w / pitch);
-    rows = Math.ceil(up / cols);
+    // The opening grid holds the misses too, so it needs their row.
+    rows = Math.ceil((strip ? up : marks.length) / cols);
     if (rows * pitch + under * (pitch + 8) <= h) break;
   }
   const base = strip ? rows * pitch + 1 : h - under * (pitch + 8) - 1;
-  let a = 0, b = 0;
-  const at = marks.map((m, i) => {
+  let b = 0;
+  // A mark keeps its opening place. Only those past the end of the resting
+  // grid move, into the gaps the misses leave.
+  const gaps = marks.flatMap((m, i) => m.kind === "fail" && i < up ? [i] : []);
+  const slot = marks.map((m, i) => m.kind === "fail" ? -1 : i < up ? i : gaps.shift());
+  const placed = marks.map((m, i) => {
     if (m.kind === "fail") return { x: b++ * pitch, y: base + 8, i, kind: m.kind, order: 0.5 + b / down * 0.4 };
-    const n = a++;
+    const n = slot[i];
     return { x: (n % cols) * pitch, y: base - pitch * (1 + Math.floor(n / cols)), i, kind: m.kind, order: n / up * 0.75 };
   });
-  return { at, pitch, base, height: strip ? base + under * (pitch + 8) + 2 : h };
+  return { at: placed, pitch, base, cols, height: strip ? base + under * (pitch + 8) + 2 : h };
 }
 
 export function Evidence({ set, ground = "ink", strip = false, children = undefined }) {
@@ -103,28 +165,27 @@ export function Evidence({ set, ground = "ink", strip = false, children = undefi
       pen.setTransform(scale, 0, 0, scale, 0, 0);
       pen.clearRect(0, 0, el.clientWidth, el.clientHeight);
       const size = layout.pitch * (set === "kvstore" ? 0.74 : 0.7);
-      for (const kind of ["solid", "hollow", "fail"]) {
-        pen.fillStyle = pen.strokeStyle = tone[kind];
-        pen.lineWidth = Math.max(1, size * 0.1);
-        for (const m of layout.at) {
-          if (m.kind !== kind) continue;
-          const q = Math.min(1, Math.max(0, (k - m.order * 0.7) / 0.3));
-          if (!q) continue;
-          const lift = kind === "fail" ? (1 - settle(q)) * -(m.y * 0.6) : (1 - settle(q)) * -10;
-          pen.globalAlpha = Math.min(1, q * 3) * (over >= 0 && over !== m.i ? 0.32 : 1);
-          if (kind === "hollow") {
-            const d = pen.lineWidth / 2;
-            pen.strokeRect(m.x + d, m.y + lift + d, size - pen.lineWidth, size - pen.lineWidth);
-          } else pen.fillRect(m.x, m.y + lift, size, size);
-        }
+      const rest = k === 1, act = scenes[set], thin = Math.max(1, size * 0.1);
+      pen.lineWidth = thin;
+      let kind = "";
+      for (const m of layout.at) {
+        if (rest) { at.x = m.x; at.y = m.y; at.kind = m.kind; at.alpha = 1; at.grow = 1; }
+        else act(m, k, layout);
+        if (at.alpha <= 0) continue;
+        if (at.kind !== kind) { kind = at.kind; pen.fillStyle = pen.strokeStyle = tone[kind]; }
+        pen.globalAlpha = at.alpha * (over >= 0 && over !== m.i ? 0.32 : 1);
+        const wide = size * at.grow, off = (size - wide) / 2;
+        if (kind === "hollow") pen.strokeRect(at.x + off + thin / 2, at.y + off + thin / 2, wide - thin, wide - thin);
+        else pen.fillRect(at.x + off, at.y + off, wide, wide);
       }
       pen.globalAlpha = 1;
       pen.fillStyle = tone.line;
       pen.fillRect(0, layout.base, el.clientWidth, 1);
     };
     const tick = now => {
-      start ||= now;
-      k = Math.min(1, (now - start) / 1100);
+      // The hero plays its four scenes one after another, overlapping.
+      start ||= now + (strip ? 0 : order.indexOf(set) * T.state * 1000);
+      k = Math.min(1, Math.max(0, now - start) / (T.scene * 1000));
       paint();
       frame = k < 1 ? requestAnimationFrame(tick) : 0;
     };
@@ -147,6 +208,15 @@ export function Evidence({ set, ground = "ink", strip = false, children = undefi
     }, { threshold: 0.3 });
     watch.observe(el);
     const events = new AbortController();
+    const again = () => {
+      if (prefersReducedMotion()) return;
+      cancelAnimationFrame(frame);
+      seen = true;
+      start = k = 0;
+      paint();
+      frame = requestAnimationFrame(tick);
+    };
+    if (!strip) document.addEventListener("ku:run", again, { signal: events.signal });
     const pick = event => {
       const box = el.getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top;
       let near = -1, best = (layout.pitch * 1.2) ** 2;
