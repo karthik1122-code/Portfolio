@@ -1,459 +1,63 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
+import { products, pulls, road, skills, now } from "./products";
+import { CV, EMAIL, Mark, Poster } from "./parts";
+import { boot } from "./live/boot";
+import "./home.css";
 
-import {
-  choreograph,
-  onReducedMotion,
-  prefersReducedMotion,
-  T,
-} from "./motion";
-import { projects } from "./projects";
+const Letters = ({ text }) => <>{text.split(" ").map((w, i) => <span className="nw" key={i}>{Array.from(w, (c, j) => <i key={j}>{c}</i>)}</span>)}</>;
 
-import { Navigation, Clock } from "./Atlas";
-import { Evidence } from "./Evidence";
-import { Gallery, Dial } from "./Edition";
-import Study from "./Study";
-import { Experience, Replay } from "./FieldNotes";
-import { Directory, LabLinks, Shortcut, experiments } from "./Console";
-import { ScrollProgress } from "./Progress";
-import { Smooth } from "./Smooth";
-import { Field } from "./Field";
-import { effects } from "./effects";
-import { mount } from "./play";
-import Pointer from "./Pointer";
-
-// Panel order, one name per .chapter in the DOM: signal, artifacts,
-// architecture, history, skills, terminal. The list had seven names for six
-// panels after the duplicate AI-labs chapter was cut, so every hash from
-// #experience onward resolved to the wrong panel and #contact to none at all.
-const sections = [
-  "origin",
-  "work",
-  "method",
-  "experience",
-  "skills",
-  "contact",
-];
-const email = "upparikarthik505@gmail.com";
-
-function Playground({ close }) {
-  const modal = useRef(null),
-    lab = useRef(null);
-  useEffect(() => {
-    const dialog = modal.current;
-    mount(lab.current);
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
-  return (
-    <dialog
-      ref={modal}
-      onCancel={close}
-      aria-label="Retrieval playground"
-      data-lenis-prevent
-    >
-      <button className="close" onClick={close}>
-        Close ×
-      </button>
-      <h2>Try retrieval</h2>
-      <div ref={lab} className="lab" />
-      <div className="links">
-        <a href="/studies/evalkit-report.html">evalkit report ↗</a>
-        <a href="https://github.com/karthik1122-code/tinygpt">TinyGPT ↗</a>
-      </div>
-    </dialog>
-  );
-}
-
-// The same search as the dialog, running in the page.
-function Try() {
-  const lab = useRef(null);
-  useEffect(() => mount(lab.current), []);
-  return <div ref={lab} className="lab" />;
-}
+const Roll = ({ children }) => <span className="roll" data-t={children}><span>{children}</span></span>;
 
 export default function Home() {
-  const world = useRef(null),
-    go = useRef(null);
-  const [index, setIndex] = useState(0),
-    [opened, setOpened] = useState(null);
-  const [reduced, setReduced] = useState(null);
-  const quiet = reduced !== false;
-  const loaded = reduced !== null;
-  const [copied, setCopied] = useState("Copy email");
-
+  const root = useRef(null), dialog = useRef(null), [query, setQuery] = useState("");
+  useEffect(() => boot(root.current), []);
   useEffect(() => {
-    setReduced(prefersReducedMotion());
-    return onReducedMotion(setReduced);
+    const keys = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); const d = dialog.current; if (d.open) d.close(); else { setQuery(""); d.showModal(); } } };
+    addEventListener("keydown", keys); return () => removeEventListener("keydown", keys);
   }, []);
-  // One entrance, in reading order: the claim, then what backs it. The marks
-  // act out their own tests in Evidence. Nothing covers the page.
-  useGSAP(
-    () => {
-      if (quiet || location.hash || window.scrollY) return;
-      gsap.timeline({ defaults: { ease: "enter" } })
-        .from(".hz-claim b", { yPercent: 108, duration: T.reveal, stagger: 0.07 })
-        .from(".hz-who, .hz-side, .hz-key", { opacity: 0, duration: T.state, stagger: 0.05 }, 0.25);
-    },
-    { scope: world, dependencies: [quiet], revertOnUpdate: true },
-  );
-
-  // The reference effect set: line masks, counters, cover parallax, the wipe,
-  // the velocity lean and the stacking rows. Each one is registered inside
-  // gsap.matchMedia() under no-preference, so reduced motion gets the finished
-  // state and nothing moves.
-  useGSAP(
-    () => {
-      if (reduced === null) return;
-      const media = gsap.matchMedia();
-      effects(world.current, media);
-      return () => media.revert();
-    },
-    { scope: world, dependencies: [reduced], revertOnUpdate: true },
-  );
-
-  // choreograph() keeps its own cleanup; useGSAP scopes it and reverts the
-  // whole thing when the reduced-motion answer changes.
-  useGSAP(
-    () => {
-      if (reduced === null) return;
-      return choreograph(world.current, setIndex, go, quiet);
-    },
-    { scope: world, dependencies: [reduced], revertOnUpdate: true },
-  );
-  useEffect(() => {
-    if (!loaded) return;
-    const hash = () => {
-      const raw = location.hash.slice(1);
-      const key = aliases[raw] || raw;
-      const id = projects.findIndex((p) => p.slug === key);
-      if (key === "tinygpt" || key === "evalkit") {
-        location.replace("/labs/" + key + "/");
-        return;
-      }
-      if (id >= 0) {
-        go.current?.(1, true);
-        setOpened(id);
-      } else if (["ml", "play"].includes(key)) {
-        go.current?.(2, true);
-        setOpened("lab");
-      } else if (key) {
-        setOpened(null);
-        const chapter = sections.indexOf(key);
-        if (chapter >= 0) go.current?.(chapter, true);
-      }
-    };
-    // Wait for Next to restore its own scroll position before resolving scene links.
-    // Public paths and the original hash links share one navigation model.
-    const alias = location.pathname.replace(/\/$/, "").split("/").pop();
-    const aliases = {
-      projects: "work",
-      studies: "work",
-      about: "experience",
-      labs: "lab",
-    };
-    if (alias && alias !== "index.html") {
-      const section = aliases[alias] || alias;
-      history.replaceState(
-        null,
-        "",
-        "/" + location.search + (location.hash || "#" + section),
-      );
-    }
-    const initial = location.hash;
-    let cancelled = false;
-    document.fonts.ready.then(() =>
-      requestAnimationFrame(() => {
-        if (!cancelled && initial && initial === location.hash) hash();
-      }),
-    );
-    window.addEventListener("hashchange", hash);
-    return () => {
-      cancelled = true;
-      window.removeEventListener("hashchange", hash);
-    };
-  }, [loaded]);
-  useEffect(() => {
-    const keys = (e) => {
-      if (document.querySelector(".projectPicker[open]")) return;
-      if (
-        (e.metaKey || e.ctrlKey) &&
-        e.key.toLowerCase() === "k" &&
-        (opened === null || opened === "index")
-      ) {
-        e.preventDefault();
-        setOpened(opened === null ? "index" : null);
-        return;
-      }
-      if (
-        e.target instanceof HTMLSelectElement ||
-        e.target instanceof HTMLInputElement ||
-        opened !== null ||
-        e.metaKey ||
-        e.altKey ||
-        e.ctrlKey
-      )
-        return;
-      const directions = { ArrowRight: 1, ArrowLeft: -1 };
-      if (directions[e.key])
-        go.current?.(
-          Math.max(0, Math.min(sections.length - 1, index + directions[e.key])),
-        );
-    };
-    window.addEventListener("keydown", keys);
-    return () => window.removeEventListener("keydown", keys);
-  }, [index, opened]);
-  // The masthead is fixed and paints its own backdrop, so over an ink chapter
-  // it left a cream bar across the top. Which chapter is *active* is the wrong
-  // question — what matters is what sits under the bar right now, which during
-  // a scroll between two chapters is not the active one. Measured per frame
-  // against the bar's own height instead.
-  useEffect(() => {
-    const root = document.documentElement;
-    const dark = Array.from(document.querySelectorAll(".chapter.ink"));
-    if (!dark.length) return;
-    let last = "";
-    const read = () => {
-      const line = 56;
-      const over = dark.some(el => {
-        const r = el.getBoundingClientRect();
-        return r.top <= line && r.bottom > line;
-      })
-        ? "ink"
-        : "paper";
-      if (over !== last) {
-        last = over;
-        root.dataset.ground = over;
-      }
-    };
-    read();
-    addEventListener("scroll", read, { passive: true });
-    addEventListener("resize", read);
-    return () => {
-      removeEventListener("scroll", read);
-      removeEventListener("resize", read);
-      delete root.dataset.ground;
-    };
-  }, []);
-  function open(id) {
-    history.replaceState(
-      null,
-      "",
-      id === "lab" ? "#play" : "#" + projects[id].slug,
-    );
-    setOpened(id);
-  }
-  function close() {
-    setOpened(null);
-    history.replaceState(null, "", "#" + sections[index]);
-  }
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(email);
-      setCopied("Copied ✓");
-      window.setTimeout(() => setCopied("Copy email"), 2200);
-    } catch {
-      const node = document.querySelector(".address a");
-      if (node) {
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        const selection = getSelection();
-        selection?.removeAllRanges();
-        selection?.addRange(range);
-      }
-      setCopied("Copy unavailable");
-      window.setTimeout(() => setCopied("Copy email"), 2200);
-    }
-  }
+  const places = [...products.map((p) => [p.name, p.kind, "#" + p.slug]), ["Proof", "Every test as a dot", "#proof"], ["Experience", "From streetlights to AI", "#experience"], ["Skills", "What I can do", "#skills"], ["Contact", EMAIL, "#contact"], ["Résumé", "PDF", CV]];
+  const found = places.filter((p) => (p[0] + p[1]).toLowerCase().includes(query.trim().toLowerCase()));
   return (
-    <>
-      <a className="skip" href="#work">
-        Skip to the work
-      </a>
-      <Navigation index={index} go={go} openMenu={() => setOpened("index")} />
-      <Smooth />
-      <ScrollProgress />
-      <main ref={world} className="world" id="work" tabIndex={-1}>
-        <div className="passage" aria-hidden="true">
-          <div>
-            <Dial />
-            <span />
-          </div>
-        </div>
-        <div className="chapter signal ink" aria-label="Introduction">
-          <div className="hz">
-            <p className="hz-who">Software engineer, AI and systems</p>
-            <h1
-              className="hz-claim"
-              aria-label="I build AI products and test them until the numbers hold up."
-            >
-              <span><b>I build AI products</b></span>{" "}
-              <span><b>and test them until</b></span>{" "}
-              <span className="hz-hold"><b>the numbers hold up.</b></span>
-            </h1>
-            <div className="hz-side">
-              <p>
-                Second-year CS student in Hyderabad. I write the evaluation set
-                before the pipeline, put the sanitizers in CI, and kill the
-                process to see whether the write survived.
-              </p>
-              <div className="hz-acts">
-                <button onClick={() => go.current?.(1)}>See the work</button>
-                <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé</a>
-              </div>
-            </div>
-            <p className="hz-key">One mark is one test I ran. Below the line, it failed.{" "}
-              <button type="button" onClick={() => document.dispatchEvent(new Event("ku:run"))}>Run again</button>
-            </p>
-            <div className="hz-tests">
-              {[["documind", 2], ["agentgate", 3], ["recoverflow", 1]].map(([set, id]) => (
-                <Evidence key={set} set={set}>
-                  <button type="button" onClick={() => open(id)}>{projects[Number(id)].name}</button>
-                </Evidence>
-              ))}
-              <Evidence set="kvstore">
-                <a href="https://github.com/karthik1122-code/kvstore">kvstore</a>
-              </Evidence>
-            </div>
-          </div>
-        </div>
-        <div className="chapter artifacts">
-          <div className="catalog">
-            <h2 className="mask">
-              <b>
-                Selected <i>work</i>
-                <em>.</em>
-              </b>
-            </h2>
-            <div className="browse-work">
-              <span aria-hidden="true">
-                Selected <i>work</i>
-              </span>
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                onClick={() => setOpened("index")}
-              >
-                <svg
-                  width="18"
-                  height="14"
-                  viewBox="0 0 18 14"
-                  aria-hidden="true"
-                >
-                  <path stroke="currentColor" d="M0 2h18M0 7h18M0 12h18" />
-                </svg>
-                Project index
-              </button>
-            </div>
-            <Gallery open={open} />
-          </div>
-        </div>
-        <div className="chapter architecture">
-          <div className="manifesto">
-            <h2 className="mask">
-              <b>
-                Inside a <i>request</i>
-                <em>.</em>
-              </b>
-            </h2>
-            <div className="rq">
-              <div className="rq-say">
-                <p className="statement">
-                  “How do I know if Express already sent the headers?”
-                </p>
-                <p className="answer">
-                  I match “sent” and “headers” against the Express docs, rank
-                  the passages and check the source before answering. Here, the
-                  answer is <code>res.headersSent</code>.
-                </p>
-                <p className="rq-note">
-                  This one runs in your browser on six short notes.{" "}
-                  <a href={projects[2].live}>DocuMind</a> searches the full
-                  Express 5 docs.
-                </p>
-              </div>
-              <Try />
-            </div>
-          </div>
-        </div>
-        <Experience />
-        <footer className="chapter terminal" aria-label="Contact">
-          <Field />
-          <small>
-            <i /> <span>Available for internships</span>
-          </small>
-          <h2 className="mask">
-            <b>
-              Build with
-              <br />
-              <i>Karthik</i>
-              <em>.</em>
-            </b>
-          </h2>
-          <p className="education">Karthik Uppari · Hyderabad, India</p>
-          <div className="address">
-            <a href={"mailto:" + email}>{email}</a>
-            <button className="copy-contact" onClick={copy} aria-live="polite">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                {copied === "Copied ✓" ? <path d="m3 12 6 6L21 5" /> : <>
-                  <rect x="8" y="8" width="13" height="13" rx="2" />
-                  <path d="M15 5V3H3v12h2" />
-                </>}
-              </svg>
-              {copied}
-            </button>
-          </div>
-          <div className="closemark" aria-hidden="true">
-            <span>Karthik Uppari</span>
-          </div>
-          <div className="links footerlinks">
-            <Clock />
-            <button onClick={() => setOpened("index")}>
-              Project index ↗ <Shortcut />
-            </button>
-            <a href="https://github.com/karthik1122-code">GitHub ↗</a>
-            <a href="https://linkedin.com/in/karthik-uppari-4005a7373">
-              LinkedIn ↗
-            </a>
-            <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé ↗</a>
-            <button
-              onClick={() => {
-                history.replaceState(null, "", "#origin");
-                go.current?.(0);
-                const first = document.querySelector(".mast button");
-                if (first instanceof HTMLElement)
-                  first.focus({ preventScroll: true });
-              }}
-            >
-              Back to top <span aria-hidden="true">↑</span>
-            </button>
-          </div>
-        </footer>
-        {/* Keep the fixed preview clear of the clipped project gallery. */}
-        <Pointer projects={projects} />
+    <div ref={root} className="home">
+      <a className="skip" href="#work">Skip to the work</a>
+      <header className="bar"><a className="me" href="#top"><img src="/avatar.webp" width="64" height="64" alt="" />Karthik Uppari</a><nav aria-label="Main"><a href="#work"><Roll>Projects</Roll></a><a href="#experience"><Roll>Experience</Roll></a><a href="#skills"><Roll>Skills</Roll></a><a href="#contact"><Roll>Contact</Roll></a><button type="button" onClick={() => { setQuery(""); dialog.current.showModal(); }}><Roll>Search</Roll></button></nav><a className="pill" href={CV}><Roll>Résumé</Roll></a></header>
+
+      <main>
+        <section className="hero" id="top" data-ink="light" aria-label="Introduction"><canvas className="print" aria-hidden="true" />
+          <h1><span className="sr">Karthik Uppari. </span>I build AI products <span>and test them until the numbers hold up.</span></h1>
+          <p className="intro">Second-year CS student in Hyderabad, looking for an internship.</p>
+          <p className="go"><a className="btn light" href="#work"><Roll>See the work</Roll></a><a className="btn glass" href={"mailto:" + EMAIL}><Roll>Email me</Roll></a></p>
+          <p className="now"><b>Right now</b> <span id="now">{now[0]}</span></p><p className="clock" /></section>
+
+        <nav className="row" aria-label="Projects">{products.map((p) => <a key={p.slug} href={"#" + p.slug}><Mark slug={p.slug} />{p.name}</a>)}</nav>
+        <section className="vow" data-ink="dark" aria-label="About the projects"><p>Seven of my projects run right here on this page. Go on, break one.</p></section>
+        <section className="work" id="work" data-ink="dark" aria-label="Projects">{products.map((p) => <Poster p={p} key={p.slug} />)}</section>
+        <nav className="index" aria-label="Jump to a project"><i aria-hidden="true" />{products.map((p) => <a key={p.slug} href={"#" + p.slug}>{p.name}</a>)}</nav>
+
+        <section className="proof" id="proof" data-ink="light" aria-label="Proof"><div className="pin"><canvas id="dots" role="img" aria-label="3,809 dots, one for each test or write that was checked" /><div className="says">
+          {[["3,809", "Every dot is something I tested. Keep scrolling and they’ll sort themselves out."], ["30 of 35", "questions where Footnote had the right passage in its top three. It missed the red ones."], ["0 of 44", "attacks got past Signoff. The seven hollow ones are waiting for a person."], ["200 to 1", "copies of one payment event, sent at the same moment. Comeback kept one."], ["3,530", "writes confirmed by kvstore before it was killed, over 20 rounds. All of them came back."]].map(([n, t]) => <p key={n}><b>{n}</b><span>{t}</span></p>)}</div></div></section>
+
+        <section className="road" id="experience" data-ink="light" aria-labelledby="road-t"><div className="pin"><canvas id="night" aria-hidden="true" /><h2 id="road-t">From streetlights <span>to AI.</span></h2><ol className="lamps">{road.map(([y, n, r, t]) => <li key={n}><Lamp /><p className="yr">{y}</p><h3>{n}</h3><p className="role">{r}</p><p>{t}</p></li>)}
+          <li className="next"><Lamp /><p className="yr">Next</p><h3>Your team?</h3><p>This one’s still off.</p><a href={"mailto:" + EMAIL}>Switch it on</a></li></ol></div></section>
+
+        <section className="skills" id="skills" data-ink="light" aria-labelledby="skills-t"><h2 id="skills-t">What I can do, <span>and where to check.</span></h2><ul>{skills.map(([n, t, s]) => <li key={n}><a href={"#" + s}><b>{n}</b><span>{t}</span><em><Mark slug={s} />{products.find((p) => p.slug === s).name}</em></a></li>)}</ul>
+          <h3>Open source, waiting for review</h3><ul className="pulls">{pulls.map(([o, t, u]) => <li key={u}><a href={u}><b>{o}</b><span>{t}</span></a></li>)}</ul></section>
+
+        <section className="end" id="contact" data-ink="light" aria-label="Contact"><div className="last"><canvas className="print" data-night="1" aria-hidden="true" />
+          <h2>If you’re building something that has to work, <span>I’d like to help build it and test it.</span></h2><p className="go"><a className="btn light" href={"mailto:" + EMAIL}>{EMAIL}</a><button id="copy" className="btn glass" type="button">Copy the address</button></p></div>
+          <footer><a href="https://github.com/karthik1122-code">GitHub</a><a href="https://linkedin.com/in/karthik-uppari-4005a7373">LinkedIn</a><a href={CV}>Résumé</a><span className="clock" /><a href="#top">Back to the top</a></footer>
+          <div className="big" aria-hidden="true"><Letters text="Karthik Uppari" /></div></section>
       </main>
-      {opened === "index" ? (
-        <Directory
-          exit={() => setOpened(null)}
-          open={(id) => {
-            setOpened(null);
-            requestAnimationFrame(() => {
-              go.current?.(1, true);
-              open(id);
-            });
-          }}
-          jump={(i) => {
-            setOpened(null);
-            requestAnimationFrame(() => go.current?.(i, true));
-          }}
-        />
-      ) : opened === "lab" ? (
-        <Playground close={close} />
-      ) : opened !== null ? (
-        <Study quiet={quiet} id={opened} close={close} open={open} />
-      ) : null}
-    </>
+
+      <div className="peek" aria-hidden="true">{products.map((p) => <img key={p.slug} data-peek={p.slug} src={`/scenes/sm/${p.scene}.webp`} width="512" height="320" alt="" loading="lazy" />)}</div>
+      <dialog ref={dialog} className="jump" aria-label="Search" onClick={(e) => { if (e.target === dialog.current) dialog.current.close(); }}>
+        <form onSubmit={(e) => { e.preventDefault(); if (found[0]) { dialog.current.close(); const a = dialog.current.querySelector("li a"); a.click(); } }}><label className="sr" htmlFor="jump">Search this page</label><input id="jump" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Where to?" autoComplete="off" /></form>
+        <ul>{found.map(([n, t, u]) => <li key={n}><a href={u} onClick={() => dialog.current.close()}><b>{n}</b><span>{t}</span></a></li>)}{!found.length && <li className="none">Nothing called that.</li>}</ul></dialog>
+    </div>
   );
+}
+
+function Lamp() {
+  return <svg className="lamp" viewBox="0 0 220 300" preserveAspectRatio="xMinYMax meet" aria-hidden="true"><defs><linearGradient id="lb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c9cdff" stopOpacity=".85" /><stop offset=".45" stopColor="#5e6bff" stopOpacity=".5" /><stop offset="1" stopColor="#1e2bd6" stopOpacity="0" /></linearGradient></defs><path className="beam" fill="url(#lb)" d="M100 62 6 300h244L140 62z" /><path className="pole" d="M34 300V66c0-26 16-42 44-42h34" /><path className="head" d="M92 44h56c0 12-8 20-28 20s-28-8-28-20z" /><path className="bulb" d="M104 63c4 6 28 6 32 0" /></svg>;
 }

@@ -4,28 +4,99 @@
   "outputDirectory": "out",
   "rewrites": [
     {
+      "source": "/:section(work|projects|contact|about|experience|skills|lab|labs|studies|method|play)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:section(work|projects|contact|about|experience|skills|lab|labs|studies|method|play)/",
+      "destination": "/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/documind",
+      "destination": "/work/footnote/",
+      "permanent": false
+    },
+    {
+      "source": "/projects/documind",
+      "destination": "/work/footnote/",
+      "permanent": false
+    },
+    {
+      "source": "/agentgate",
+      "destination": "/work/signoff/",
+      "permanent": false
+    },
+    {
+      "source": "/projects/agentgate",
+      "destination": "/work/signoff/",
+      "permanent": false
+    },
+    {
+      "source": "/recoverflow",
+      "destination": "/work/comeback/",
+      "permanent": false
+    },
+    {
+      "source": "/projects/recoverflow",
+      "destination": "/work/comeback/",
+      "permanent": false
+    },
+    {
+      "source": "/cognispace",
+      "destination": "/work/cognispace/",
+      "permanent": false
+    },
+    {
+      "source": "/projects/cognispace",
+      "destination": "/work/cognispace/",
+      "permanent": false
+    },
+    {
+      "source": "/tinygpt",
+      "destination": "/work/tinygpt/",
+      "permanent": false
+    },
+    {
+      "source": "/projects/tinygpt",
+      "destination": "/work/tinygpt/",
+      "permanent": false
+    },
+    {
+      "source": "/evalkit",
+      "destination": "/work/evalkit/",
+      "permanent": false
+    },
+    {
+      "source": "/projects/evalkit",
+      "destination": "/work/evalkit/",
+      "permanent": false
+    },
+    {
+      "source": "/kvstore",
+      "destination": "/work/kvstore/",
+      "permanent": false
+    },
+    {
+      "source": "/projects/kvstore",
+      "destination": "/work/kvstore/",
+      "permanent": false
+    },
+    {
+      "source": "/spendlog",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/projects/spendlog",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/stage",
-      "destination": "/stage.html"
-    },
-    {
-      "source": "/stage/",
-      "destination": "/stage.html"
-    },
-    {
-      "source": "/:section(work|projects|contact|about|experience|skills|lab|labs|studies|method|play|tinygpt|evalkit|documind|agentgate|recoverflow|cognispace|spendlog)",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/:section(work|projects|contact|about|experience|skills|lab|labs|studies|method|play|tinygpt|evalkit|documind|agentgate|recoverflow|cognispace|spendlog)/",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/projects/:slug(tinygpt|evalkit|documind|agentgate|recoverflow|cognispace|spendlog)",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/projects/:slug(tinygpt|evalkit|documind|agentgate|recoverflow|cognispace|spendlog)/",
-      "destination": "/index.html"
+      "destination": "/",
+      "permanent": false
     }
   ]
 }
