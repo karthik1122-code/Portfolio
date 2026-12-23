@@ -1,20 +1,19 @@
 # Portfolio workflow
 Hard cap of 45 lines forever. Merge and prune before adding.
-- Identity: Karthik Uppari — AI & systems engineer, CS (AI/ML) at NIAT, Hyderabad. Email: upparikarthik505@gmail.com. GitHub: karthik1122-code.
-- Non-Negotiable Copy & Projects: "I build AI products and test them until the numbers hold up.", "Inside a request" (T-Works smart street lights + NIAT Hyderabad), Header (KU, Projects, Experience, Skills, Contact). Use system reduced motion with no sound or pause controls, Projects (`01 DocuMind`, `02 AgentGate`, `03 RecoverFlow`, `04 CogniSpace`, `05 SpendLog`), Lab (`Retrieval playground`, `evalkit` +34.6 pts / 52 tests, `TinyGPT` 0.3550 synthetic validation b/b / 12 tests), Systems & research (`kvstore` 3,530 acknowledged writes read back after SIGKILL over 20 rounds / 13 tests, `nanoscope` 76.8% residual variance explained / 16 tests — repos with no deployed surface, so text-forward, never given invented screenshots).
-- Editorial palette (both grounds: hero, story and contact on ink, work and labs on paper; `[data-ground]` on `:root` keeps the masthead in step): `#fdfcf8` ground, `#f0efe9` raised surface, `#10100f` text, `#646460` muted mono (5.59:1 on ground), `rgba(0,0,0,.12)` hairline, `#2536f6` Electric Cobalt accent (`#8e99ff` on ink — cobalt is 2.1:1 there), `#3fb950` dot ONLY for "Available for internships". Ask before changing any colour.
-- The hero and project strips draw one mark per real test from `app/evidence.js`. Rerun the command named there before changing a row. A failure goes below the line, never out of the data. No curtain, no wave, no italic accent words.
-- Treat supplied metrics as historical until reproduced. Label their runs and flag discrepancies before publishing.
-- Banned AI Slop: NO purple/indigo/pink gradients, NO soft drop shadows (`shadow-md/lg/xl`), NO generic SaaS 3-column icon cards, NO fake metrics, NO lorem/placeholder text, NO mismatched border radii.
-- Free Stack Only: React Bits (`npx shadcn@latest add @react-bits/...`), EvilCharts, Three.js, GSAP ScrollTrigger, Lenis, Lucide (`1.5px` stroke).
-- Motion: read `docs/motion-reference.md` before any motion change and use its two eases and three durations. No one-off curves or durations.
-- Token Hygiene: Read only target files. Output max 6 lines (changed files, gate results, blockers). Run `scripts/audit.sh && npx tsc --noEmit && npm run build` BEFORE opening Playwright MCP.
-- Learned Rules (Max 8 bullets — refine/deduplicate instead of appending endlessly):
-  - Use natural page scrolling. Experience, education and skills belong directly in the homepage scroll. Header links are shortcuts.
-  - Keep Selected Work full-width and still. Use static diagrams and a title transition. Product previews belong inside studies.
-  - Bind every public result to a reproducible source, sample size and limitation. Distinguish replay from live inference.
-  - Restore selection, focus and scroll position on close. System reduced motion must expose the same information immediately.
-  - Keep one renderer and ticker. Test halfway through transitions in both directions and record active frame times separately from idle.
+- Identity: Karthik Uppari, AI and systems engineer, CS (AI/ML) at NIAT, Hyderabad. Email: upparikarthik505@gmail.com. GitHub: karthik1122-code.
+- Hero copy never changes: "I build AI products and test them until the numbers hold up."
+- The idea: the products run on the page. `app/live/demos.js` loads each engine from `public/engine`, copied unchanged from its own repo. Never fake an answer. If a product needs a server, show a recording and say so.
+- Layout: eight slabs on a 3D ring (`hang` in `app/live/boot.js`). Each is a screen that plays a few seconds of its launch film when it faces you, and its colour pours over the whole page. Phones, small windows and reduced motion get the same screens in a column.
+- `/work/<slug>/` opens in the project's colour: the film, then the real product to use, then how it was built and what it can't do.
+- Inside a product use normal interface sizes (14 to 26px) and real detail from the engine: the rule, the source, the confidence.
+- Films live in `public/films`. Each is its own file in `video/films/<slug>.js` with its own scenes, type and cuts: never share them between films. `OUT=path node video/render.mjs <slug>` renders one, and adding `3.5,9` draws just those seconds. `node video/pack.mjs <folder>` makes the site's copies, posters and home page cuts; the cut times are `cut` in `app/products.js`. Numbers come from `video/data.json` or a README: never fake a result in a film.
+- Colours: each project's field, ink and highlight are the `[data-p]` rules in `app/live/worlds.css`, taken from its film. The page itself is only paper `#f1f1ee`, ink `#0d0e14` and night `#0c0c0e`. No portfolio accent colour, no orange, no purple or pink gradients outside a project's own colours.
+- Type: Mona Sans for the page, and each project's own typeface for its name. Second half of a headline is grey. Nothing under 14px.
+- `app/live/dots.js` draws one dot per real test from `app/evidence.js`. Rerun the command named there before changing a row. A failure stays in the picture.
+- Names: Footnote (repo documind), Signoff (repo agentgate), Comeback (repo recoverflow), Dogear (repo cognispace). Old links redirect in `vercel.json` and `products.js`.
+- One scroll position and one GSAP ticker drive all motion. Reduced motion shows the same content, still.
+- Every public number needs a source, a sample size and a limit. Say when something is a recording, test mode or sample data.
+- Gate before a commit: `bash scripts/audit.sh && npx tsc --noEmit && npm run build`. Push a branch. Karthik opens the PR.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

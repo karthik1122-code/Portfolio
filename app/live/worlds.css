@@ -1,0 +1,9 @@
+/* Each project's world, taken from its film: --c1 the field, a shade off the film so the screen has an edge, --t1 ink on it, --hi the highlight, --pc ink on its button, --pf its type. */
+[data-p=signoff]{--c1:radial-gradient(64% 74% at 50% 42%,#170d3d,#07050f 72%),#040307;--t1:#fff;--hi:#9d82ff;--pc:#120a2e;--pf:"Schibsted"}
+[data-p=kvstore]{--c1:linear-gradient(#0a4a4f,#05292d);--t1:#e4fff5;--hi:#17a39b;--pc:#04282c;--pf:"Inter Tight"}
+[data-p=tinygpt]{--c1:radial-gradient(70% 80% at 12% 18%,#7a45b8,#7a45b800),linear-gradient(#2a2676,#6b3fae 52%,#a8479b);--t1:#fff;--hi:#ff9cc9;--pc:#2b1a78;--pf:"Figtree"}
+[data-p=nanoscope]{--c1:#ffc6d9;--t1:#2b0513;--hi:#e8336c;--pc:#fff;--pf:"Instrument Sans"}
+[data-p=footnote]{--c1:#fdfdf9;--t1:#0d3325;--hi:#ffd94a;--pc:#fff;--pf:"Instrument Sans"}
+[data-p=comeback]{--c1:#1a3ada;--t1:#fff;--hi:#ffd23f;--pc:#0a1560;--pf:"Geist"}
+[data-p=evalkit]{--c1:#bccdff;--t1:#0d1b4a;--hi:#7f9dff;--pc:#fff;--pf:"Host Grotesk"}
+[data-p=dogear]{--c1:#f4d02a;--t1:#161613;--hi:#ffdf3d;--pc:#fff;--pf:"Funnel Display"}

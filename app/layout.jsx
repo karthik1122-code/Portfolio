@@ -1,40 +1,15 @@
-import Script from "next/script";
 import "./fonts.css";
-import "./style.css";
-import "./edition.css";
+import "./base.css";
+const title = "Karthik Uppari, AI and systems engineer", description = "I build AI products and test them until the numbers hold up. Watch each one work, then try it yourself.";
 export const metadata = {
-  icons: { icon: "/ku.svg" },
-  title: "Karthik Uppari — AI & systems engineering",
-  description:
-    "Retrieval, model evaluation and reliable agent tools. Interactive engineering studies by Karthik Uppari, Hyderabad.",
-  openGraph: { images: ["https://karthikuppari.vercel.app/og.png"] },
+  metadataBase: new URL("https://karthikuppari.vercel.app"), title, description, icons: { icon: "/ku.svg" },
+  openGraph: { title, description, url: "/", images: ["/og.png"] }, twitter: { card: "summary_large_image" },
 };
+export const viewport = { themeColor: "#f1f1ee" };
 export default function Layout({ children }) {
   return (
-    <html lang="en">
-      <head>
-        {/* Only the two faces that render above the fold, latin subset.
-            Preloading more would compete with them for the first connections. */}
-        <link
-          rel="preload"
-          as="font"
-          type="font/woff2"
-          href="/fonts/instrument-serif-latin-400-normal.woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          as="font"
-          type="font/woff2"
-          href="/fonts/archivo-latin-wght-normal.woff2"
-          crossOrigin="anonymous"
-        />
-        <link rel="stylesheet" href="/cues.css" />
-      </head>
-      <body>
-        {children}
-        <Script src="/cues.js" strategy="afterInteractive" />
-      </body>
-    </html>
+    <html lang="en"><head>
+      <link rel="preload" as="font" type="font/woff2" href="/fonts/mona-sans-latin-standard-normal.woff2" crossOrigin="anonymous" />
+    </head><body>{children}</body></html>
   );
 }
