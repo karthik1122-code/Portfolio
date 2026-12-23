@@ -8,6 +8,6 @@ next-env.d.ts
 /public/labs/gsap.min.js
 
 # Third-party skill code: installed with `npx skills add`, not vendored here.
-.claude/skills/
+.*/skills/
 .agents/
 skills-lock.json

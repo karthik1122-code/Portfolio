@@ -3361,7 +3361,7 @@ html {
 
 /* ---------------------------------------------------------------
    Motion grade pass. One appended block; each rule says what it beats.
-   Values come from .claude/motion-reference.md: 0.15s hover, and the
+   Values come from docs/motion-reference.md: 0.15s hover, and the
    two eases that CustomEase registers in app/motion.js.
    --------------------------------------------------------------- */
 
@@ -3398,7 +3398,7 @@ html {
 }
 
 /* ---------------------------------------------------------------
-   Motion unify pass. The two curves from .claude/motion-reference.md,
+   Motion unify pass. The two curves from docs/motion-reference.md,
    mirrored from the CustomEase control points registered in
    app/motion.js, so a transition and a tween cannot drift apart.
    Every easing curve that used to be written out in these stylesheets

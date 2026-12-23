@@ -1,6 +1,6 @@
 # Portfolio system
 
-One locked system for this site. `.claude/motion-reference.md` owns motion and
+One locked system for this site. `docs/motion-reference.md` owns motion and
 is authoritative wherever the two could disagree; this file does not restate
 its numbers. `AGENTS.md` owns the pinned copy and project list.
 
@@ -77,7 +77,7 @@ strings joined with middle dots; `→` appended to link text.
 
 ## 3. Motion
 
-`.claude/motion-reference.md` is authoritative: two eases (`enter`, `leave`),
+`docs/motion-reference.md` is authoritative: two eases (`enter`, `leave`),
 four durations (`fast` `base` `slow` `hero`), and the rules on what may be
 animated. It was measured from six reference sites and 69 scattered literals
 across this tree were migrated onto it.
@@ -173,7 +173,7 @@ Installed with `npx skills add`, gitignored, never vendored.
 | `greensock/gsap-skills` | core, timeline, ScrollTrigger, plugins, React, performance | working |
 | `mobbin/skills` | `search`, `redesign-screen`, `best-practices`, `plain-writing` | installed; the Mobbin MCP it reads needs a paid plan |
 
-GSAP's performance skill and `.claude/motion-reference.md` agree on the
+GSAP's performance skill and `docs/motion-reference.md` agree on the
 important things — transforms over layout properties, no tween per pointer
 event. Where they differ, motion-reference wins, because its numbers were
 measured against the six reference sites this site is calibrated to.

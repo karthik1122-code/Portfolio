@@ -9,7 +9,7 @@ import { useGSAP } from "@gsap/react";
 // Registered once for the module, not once per call of choreograph().
 gsap.registerPlugin(ScrollTrigger, SplitText, Flip, CustomEase, useGSAP);
 
-// Two eases for the whole site, from .claude/motion-reference.md: "enter"
+// Two eases for the whole site, from docs/motion-reference.md: "enter"
 // for anything arriving, opening or settling, "leave" for anything departing
 // or collapsing. The same control points are mirrored as CSS custom
 // properties in app/edition.css, so a curve cannot drift between a tween and
