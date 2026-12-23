@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { products, pulls, road, skills, now } from "./products";
+import { products, pulls, road, skills } from "./products";
 import { CV, EMAIL, Mark, Poster } from "./parts";
 import { boot } from "./live/boot";
 import "./home.css";
@@ -26,9 +26,7 @@ export default function Home() {
       <main>
         <section className="hero" id="top" data-ink="light" aria-label="Introduction"><canvas className="print" aria-hidden="true" />
           <h1><span className="sr">Karthik Uppari. </span>I build AI products <span>and test them until the numbers hold up.</span></h1>
-          <p className="intro">Second-year CS student in Hyderabad, looking for an internship.</p>
-          <p className="go"><a className="btn light" href="#work"><Roll>See the work</Roll></a><a className="btn glass" href={"mailto:" + EMAIL}><Roll>Email me</Roll></a></p>
-          <p className="now"><b>Right now</b> <span id="now">{now[0]}</span></p><p className="clock" /></section>
+          <div className="foot"><p className="intro">Second-year CS student in Hyderabad, looking for an internship.</p><p className="go"><a className="btn light" href="#work"><Roll>See the work</Roll></a><a className="btn glass" href={"mailto:" + EMAIL}><Roll>Email me</Roll></a></p></div></section>
 
         <nav className="row" aria-label="Projects">{products.map((p) => <a key={p.slug} href={"#" + p.slug}><Mark slug={p.slug} />{p.name}</a>)}</nav>
         <section className="vow" data-ink="dark" aria-label="About the projects"><p>Seven of my projects run right here on this page. Go on, break one.</p></section>
