@@ -4,7 +4,7 @@ import { Mark, Product } from "../../parts";
 import Film from "./film";
 import { studies } from "../../studies";
 import Live from "./live";
-import "../../live/pieces.css";
+import "../../live/worlds.css";
 import "../../home.css";
 import "./study.css";
 

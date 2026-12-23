@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { products, pulls, road, skills } from "./products";
 import { CV, EMAIL, Mark, Slab } from "./parts";
 import { boot } from "./live/boot";
-import "./live/pieces.css";
+import "./live/worlds.css";
 import "./home.css";
 
 const Letters = ({ text }) => <>{text.split(" ").map((w, i) => <span className="nw" key={i}>{Array.from(w, (c, j) => <i key={j}>{c}</i>)}</span>)}</>;
