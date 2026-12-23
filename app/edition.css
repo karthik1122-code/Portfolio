@@ -6110,3 +6110,62 @@ html {
 .type-word, .type-char { display: inline-block; }
 .type-line { display: block; }
 .work-entry > .work-skill { grid-column: 1; width: fit-content; padding-block: 8px; color: #2536f6; font: 450 12px/1.4 var(--mono); text-underline-offset: 3px; }
+
+/* Selected work: one project per row. The real interface is the picture, shown
+   whole and large enough to read, with the claim beside it. */
+.world .artifacts .folio.work-edition { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 0; }
+.world .work-edition > .work-entry.show {
+  width: 100%;
+  margin: 0;
+  justify-self: stretch;
+  display: grid;
+  gap: 28px;
+  padding-block: 56px;
+  border-top: 1px solid var(--line);
+}
+.world .work-edition > .show:first-child { border-top: 0; }
+.show-copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.show-copy > small { font: 450 12px/1.4 var(--mono); color: #646460; }
+.world .artifacts .show-copy h3 {
+  margin: 10px 0 0;
+  overflow: hidden;
+  padding-bottom: .12em;
+  font: 400 clamp(48px, 5.2vw, 88px)/1 var(--serif);
+  letter-spacing: -.045em;
+}
+.world .show-copy p { margin: 0; font-family: "Archivo Variable", sans-serif; }
+.world .show-copy .show-question { margin-top: 22px; font-size: clamp(20px, 1.6vw, 26px); font-weight: 550; line-height: 1.25; letter-spacing: -.02em; }
+.world .show-copy .show-text { margin-top: 12px; font-size: 16px; line-height: 1.5; color: #646460; max-width: 44ch; }
+.world .show-copy .show-result { margin-top: 22px; font: 400 clamp(26px, 2.1vw, 36px)/1.1 var(--serif); font-style: italic; letter-spacing: -.02em; color: #2536f6; }
+.show .work-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 18px; font: 450 13px/1.4 var(--mono); }
+.world .show .work-links button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #10100f;
+  color: #fdfcf8;
+  font: 550 14px/1 "Archivo Variable", sans-serif;
+  cursor: pointer;
+  transition: background .15s var(--ease-enter);
+}
+.world .show .work-links button:hover { background: #2536f6; }
+.world .chapter .show .cover.exhibit {
+  aspect-ratio: 16/10;
+  background: #f0efe9;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+.world .chapter .show .exhibit .device { width: 100%; translate: none; rotate: none; }
+.world .show .exhibit .device::before { content: none; }
+.world .chapter .show .exhibit .scene { aspect-ratio: 16/10; border-radius: 0; box-shadow: none; }
+.world .chapter .show .exhibit .scene :is(img, video) { width: 100%; height: 100%; object-fit: cover; transform: none; }
+.world .chapter .show .exhibit::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); pointer-events: none; }
+@media (min-width: 960px) {
+  .world .work-edition > .work-entry.show {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(36px, 4vw, 72px);
+    align-items: center;
+    padding-block: clamp(72px, 7vw, 120px);
+  }
+}

@@ -247,20 +247,6 @@ export function choreograph(root, active, go, reduced) {
       title.chars.forEach((letter, i) => {
         if (letter instanceof HTMLElement) letter.style.setProperty("--letter", String(i));
       });
-      // Measure the untransformed article, moving its contents together.
-      const travel = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: project, start: "top bottom", end: "bottom top",
-          scrub: true, invalidateOnRefresh: true,
-        },
-      });
-      travel.fromTo(project.querySelector(".print-travel"),
-        { y: () => -frame.clientHeight * 0.105 },
-        { y: () => frame.clientHeight * 0.105 }, 0,
-      ).fromTo(project.querySelector(".print-art"),
-        { yPercent: 4 }, { yPercent: -4 }, 0,
-      );
       const offset = () => Math.min(innerHeight * .23, frame.clientHeight * .46);
       const rise = gsap.timeline({
         defaults: { ease: "none" },
@@ -272,7 +258,6 @@ export function choreograph(root, active, go, reduced) {
       rise.from(project.children, { y: offset, duration: 1 }, 0)
         .fromTo(frame, { clipPath: "inset(0% 0% 90% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: .86 }, 0)
         .from(project.querySelector(".work-name"), { yPercent: 155, duration: .42 }, .52)
-        .from(project.querySelector(".work-caption i"), { yPercent: 200, rotation: 35, duration: .42 }, .54)
         .from(project, { "--sweep": 0, duration: .45 }, .55);
     }
     for (const row of root.querySelectorAll(

@@ -335,7 +335,7 @@ export default function Study({ id, close, open, quiet = false }) {
     dialog.scrollTop = 0;
     dialog.querySelector("header button").focus({ preventScroll: true });
     const source = document.querySelector(
-      `.artifacts:not([inert]) [data-slug="${project.slug}"] span`,
+      `.artifacts:not([inert]) [data-entry="${project.slug}"] .work-name`,
     );
     const panel = dialog.querySelector("#study-name");
     let closing = false;

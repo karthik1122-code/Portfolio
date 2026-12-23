@@ -24,7 +24,7 @@ export function Dial() {
   );
 }
 
-export function Plate({ id = undefined, lab = undefined }) {
+export function Plate({ id = undefined, lab = undefined, full = false }) {
   const frame = useRef(null);
   const slug = lab || projects[id].slug;
   useEffect(() => {
@@ -43,11 +43,11 @@ export function Plate({ id = undefined, lab = undefined }) {
         (row ? row.hasAttribute("data-current") : media(CONDITIONS.fine) ? hovering || focused : slug !== "play");
       if (play === active) return;
       active = play;
-      gsap.to(slug === "play" ? surface : el.querySelector(".device"), {scale: play && media(CONDITIONS.fine) ? 1.055 : 1, duration: prefersReducedMotion() ? 0 : T.state,
+      gsap.to(slug === "play" ? surface : el.querySelector(".device"), {scale: play && !full && media(CONDITIONS.fine) ? 1.055 : 1, duration: prefersReducedMotion() ? 0 : T.state,
         ease: play ? "enter" : "leave", overwrite: true});
       if (play) {
         // Touch previews load only while the frame is in view.
-        if (!video.src) video.src = (['agentgate','documind'].includes(slug) ? '/assets/loop-' : '/previews/') + slug + '.mp4';
+        if (!video.src) video.src = (full ? '/assets/loop-' : '/previews/') + slug + '.mp4';
         video.play().catch(() => video.classList.remove('playing'));
       } else {
         video.pause();
@@ -77,14 +77,14 @@ export function Plate({ id = undefined, lab = undefined }) {
       gsap.killTweensOf([surface, el.querySelector(".device")]);
       video.pause();
     };
-  }, [slug]);
+  }, [slug, full]);
   return (
     <div className="cover exhibit" data-film={slug} ref={frame} aria-hidden="true">
-      {slug !== "play" && <div className="print-art" />}
+      {slug !== "play" && !full && <div className="print-art" />}
       <div className="print-travel">
         <div className="device">
           <div className="scene">
-            <img src={`/previews/${slug}.webp`} alt="" loading="lazy" width="1200" height="750" />
+            <img src={full ? `/assets/loop-${slug}.webp` : `/previews/${slug}.webp`} alt="" loading="lazy" width={full ? 1760 : 1200} height={full ? 1100 : 750} />
             <video muted loop playsInline preload="none" />
           </div>
         </div>
@@ -97,22 +97,18 @@ const stories = {
   documind: {
     question: "Can I trust the citation?",
     text: "I wrote the questions before building the search engine. Combining keyword and semantic rankings put the right passage in the top three for 30 of my 35 answerable questions.",
-    path: ["Express docs", "BM25 + LSA", "Cited passage"],
   },
   agentgate: {
     question: "Who gets to run a tool?",
     text: "I tied each approval to one exact tool call. In my simulation, the gate denied 37 attacks and held seven for review. All 12 legitimate calls passed the denial check.",
-    path: ["Tool call", "Policy check", "Approval log"],
   },
   recoverflow: {
     question: "What if a payment event arrives twice?",
     text: "I sent the same webhook 200 times at once. Saving the event and its unique key in one Postgres transaction kept the sandbox ledger down to one record.",
-    path: ["Webhook", "Deduplication", "Audit record"],
   },
   cognispace: {
     question: "Whose edit survives a reconnect?",
     text: "An offline draft can overwrite a newer edit. I added version checks so the writer can choose which copy to keep.",
-    path: ["Local draft", "Version check", "Confirmed save"],
   },
 
 };
@@ -133,23 +129,23 @@ export function Gallery({ open }) {
         const project = projects[id];
         const story = stories[project.slug];
         return (
-          <article className="work-entry" key={project.slug} aria-label={project.name}>
-            <button className="project-window" data-slug={project.slug} aria-label={`Open ${project.name} case study`} aria-haspopup="dialog" onClick={() => open(id)}>
-              <Plate id={id} />
-              <Caption name={project.name} />
-            </button>
-            <div className="work-links">
-              <a href={project.live}>Demo ↗</a><a href={project.repo}>Code ↗</a>
-            </div>
-            <details className="work-notes">
-              <summary>{project.result}</summary>
+          <article className="work-entry show" key={project.slug} data-entry={project.slug} aria-label={project.name}>
+            <div className="show-copy">
               <small>{details[id].kind}</small>
-              <strong>{story.question}</strong>
-              <p>{story.text}</p>
-              <p>{story.path.join(" → ")}</p>
-              <small>{project.stack}</small>
-            </details>
-            {project.skillUrl && <a className="work-skill" href={project.skillUrl}>Agent skill · Available on Agensi ↗</a>}
+              <h3><span className="work-name">{project.name}</span></h3>
+              <p className="show-question">{story.question}</p>
+              <p className="show-text">{story.text}</p>
+              <p className="show-result">{project.result}</p>
+              <div className="work-links">
+                <button type="button" aria-haspopup="dialog" onClick={() => open(id)}>Case study</button>
+                <a href={project.live}>Demo ↗</a>
+                <a href={project.repo}>Code ↗</a>
+              </div>
+              {project.skillUrl && <a className="work-skill" href={project.skillUrl}>Agent skill on Agensi ↗</a>}
+            </div>
+            <button className="project-window" data-slug={project.slug} aria-label={`Open ${project.name} case study`} aria-haspopup="dialog" onClick={() => open(id)}>
+              <Plate id={id} full />
+            </button>
           </article>
         );
       })}
