@@ -130,7 +130,7 @@ export function Gallery({ open }) {
         const project = projects[id];
         const story = stories[project.slug];
         return (
-          <article className="work-entry show" key={project.slug} data-entry={project.slug} aria-label={project.name}>
+          <article className="work-entry show" key={project.slug} data-entry={project.slug} data-arrives={project.slug in sets ? "" : undefined} aria-label={project.name}>
             <div className="show-copy">
               <small>{details[id].kind}</small>
               <h3><span className="work-name">{project.name}</span></h3>

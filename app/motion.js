@@ -56,6 +56,9 @@ export function onMedia(query, fn) {
   return () => entry.subscribers.delete(fn);
 }
 
+// The first screen's marks follow the reader into Selected Work on a wide
+// screen with motion on. Elsewhere each strip draws its own.
+export const travels = () => media(CONDITIONS.desktop) && !media(CONDITIONS.reduce);
 export const prefersReducedMotion = () => media(CONDITIONS.reduce);
 export const onReducedMotion = (fn) => onMedia(CONDITIONS.reduce, fn);
 

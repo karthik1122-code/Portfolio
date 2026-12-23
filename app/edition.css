@@ -6379,3 +6379,7 @@ dialog[aria-labelledby="study-name"] :is(a, header button, [role="tab"], summary
 /* Blurring the whole page behind a study cost more frames than the motion
    in front of it. A denser veil of the same paper does the same job. */
 dialog:not(.trail, .projectPicker)::backdrop { background: #fdfcf8eb; backdrop-filter: none; }
+
+/* The marks in transit between the first screen and their projects. */
+.travel { position: fixed; inset: 0; z-index: 3; width: 100vw; height: 100vh; pointer-events: none; }
+@media (max-width: 759px), (prefers-reduced-motion: reduce) { .travel { display: none; } }

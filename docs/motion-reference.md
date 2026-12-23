@@ -65,3 +65,10 @@ diff.
   gsap.com has its marquee, and that is the whole budget.
 - Anthropic and Vercel animate essentially nothing above the fold and still
   read as the most expensive pages of the six.
+
+## Marks that travel
+
+`app/Travel.jsx` moves the first screen's marks into their projects as the
+reader scrolls. Its state comes from box positions alone, never from time, so
+it reverses and survives a jump. Desktop only; a phone and reduced motion get
+each strip drawn in place. It uses no easing of its own beyond `settle`.

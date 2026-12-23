@@ -13,6 +13,7 @@ import { projects } from "./projects";
 
 import { Navigation, Clock } from "./Atlas";
 import { Evidence } from "./Evidence";
+import { Travel } from "./Travel";
 import { Gallery, Dial } from "./Edition";
 import Study from "./Study";
 import { Experience, Replay } from "./FieldNotes";
@@ -433,6 +434,7 @@ export default function Home() {
         </footer>
         {/* Keep the fixed preview clear of the clipped project gallery. */}
         <Pointer projects={projects} />
+        {reduced === false && <Travel />}
       </main>
       {opened === "index" ? (
         <Directory

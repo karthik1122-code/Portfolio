@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { T, onReducedMotion, prefersReducedMotion } from "./motion";
+import { T, travels, onReducedMotion, prefersReducedMotion } from "./motion";
 import { attacks, deliveries, questions, rounds } from "./evidence";
 
 /**
@@ -46,11 +46,11 @@ export const sets = {
   },
 };
 
-const COLOURS = {
+export const COLOURS = {
   ink: { solid: "#8e99ff", hollow: "#8e99ff", fail: "#fdfcf8", line: "rgba(253,252,248,.34)" },
   paper: { solid: "#2536f6", hollow: "#2536f6", fail: "#10100f", line: "rgba(16,16,15,.4)" },
 };
-const settle = k => 1 - (1 - k) ** 4;
+export const settle = k => 1 - (1 - k) ** 4;
 
 const span = (t, from, to) => Math.min(1, Math.max(0, (t - from) / (to - from)));
 const order = ["documind", "agentgate", "recoverflow", "kvstore"];
@@ -110,7 +110,7 @@ const scenes = {
 };
 
 /** Where every mark sits, in CSS pixels, for a box of this size. */
-function plan(set, w, h, strip) {
+export function plan(set, w, h, strip) {
   if (set === "kvstore") {
     // Each round is a column that stops at the write where the kill landed.
     const most = Math.max(...rounds), base = h - 1, col = w / rounds.length;
@@ -201,6 +201,8 @@ export function Evidence({ set, ground = "ink", strip = false, children = undefi
     const size = new ResizeObserver(fit);
     size.observe(el.parentElement);
     fit();
+    // Marks that travel here from the first screen have already acted.
+    if (strip && el.closest("[data-arrives]") && travels()) { seen = true; k = 1; paint(); }
     const watch = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting || seen) return;
       seen = true;
