@@ -218,7 +218,7 @@ export const systems = [
     lede: "A crash-safe, log-structured key-value store in C++17. A put is one sequential append, a get is one disk read, and the log is the only source of truth: the in-memory index is rebuilt from it every time the store opens.",
     stack: ["C++17", "CMake", "Group commit", "pthread rwlock"],
     result:
-      "395 acknowledged writes verified after SIGKILL, 0 torn records at the tail",
+      "3,530 acknowledged writes read back after SIGKILL, over 20 rounds (./crash_test 20). SIGKILL is not power loss",
     proof: "./build/crash_test, 13 unit tests, ASan, TSan and UBSan in CI",
     repo: "https://github.com/karthik1122-code/kvstore",
   },

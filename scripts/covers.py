@@ -252,7 +252,7 @@ def kvstore():
     c.set_font_size(22)
     c.move_to(kill_x + 16, 76)
     c.show_text("SIGKILL")
-    label(c, "395 acknowledged writes survived", CREAM)
+    label(c, "3,530 acknowledged writes survived", CREAM)
     return s
 
 

@@ -14,7 +14,7 @@ gsap.registerPlugin(ScrollTrigger);
  * Native scrolling is untouched: this reads the position the browser already
  * scrolled to and writes one custom property, so any element can respond by
  * reading a variable rather than adding a listener of its own. There is no
- * smooth-scroll wrapper and no hijack, per .claude/motion-reference.md.
+ * smooth-scroll wrapper and no hijack, per docs/motion-reference.md.
  *
  * It rides ScrollTrigger, which already runs on scroll, rather than adding a
  * per-frame callback that would do work while the page is still.

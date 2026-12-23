@@ -12,8 +12,8 @@ import {
 import { projects } from "./projects";
 
 import { Navigation, Clock } from "./Atlas";
-import { Wave } from "./Wave";
-import { Gallery, Dial, Plate } from "./Edition";
+import { Evidence } from "./Evidence";
+import { Gallery, Dial } from "./Edition";
 import Study from "./Study";
 import { Experience, Replay } from "./FieldNotes";
 import { Directory, LabLinks, Shortcut, experiments } from "./Console";
@@ -67,6 +67,13 @@ function Playground({ close }) {
   );
 }
 
+// The same search as the dialog, running in the page.
+function Try() {
+  const lab = useRef(null);
+  useEffect(() => mount(lab.current), []);
+  return <div ref={lab} className="lab" />;
+}
+
 export default function Home() {
   const world = useRef(null),
     go = useRef(null);
@@ -81,145 +88,14 @@ export default function Home() {
     setReduced(prefersReducedMotion());
     return onReducedMotion(setReduced);
   }, []);
-  // The page-load sequence: one orchestrated moment, scoped to the page so
-  // useGSAP reverts it on unmount and re-runs it only when the reduced-motion
-  // answer changes.
+  // One entrance, in reading order: the claim, then what backs it. The marks
+  // run their own second of drawing in Evidence. Nothing covers the page.
   useGSAP(
     () => {
-      // The curtain is a sibling of <main class="world">, so it is outside
-      // this hook's scope. Resolve its parts to elements; selector strings
-      // would be looked up inside the scope and silently match nothing.
-      const curtain = document.querySelector(".curtain");
-      if (location.pathname !== "/" || location.hash || window.scrollY) {
-        curtain?.setAttribute("hidden", "");
-        return;
-      }
-      const heroIn = () => gsap.timeline({ defaults: { ease: "enter" } })
-        .from(".hx-claim b", {
-          yPercent: 110, rotation: 2, transformOrigin: "left bottom",
-          opacity: 0, duration: T.hero, stagger: T.hover,
-        })
-        .from(".hx-eyebrow, .hx-chips, .hx-pills", {
-          opacity: 0, y: 16, duration: T.reveal, stagger: T.hover,
-        }, T.state);
-      // Once per session. A second page view in the same tab goes straight to
-      // the page; sessionStorage, not localStorage, so a new visit still gets
-      // the opening.
-      let seen = false;
-      try {
-        seen = sessionStorage.getItem("opened") === "1";
-      } catch {
-        // Private mode or a blocked store: play the curtain as usual.
-      }
-      if (quiet || !curtain || seen) {
-        curtain?.setAttribute("hidden", "");
-        if (!quiet) heroIn();
-        return;
-      }
-      // Marked seen here, not above: `quiet` is true until the reduced-motion
-      // query resolves, so this effect always runs once with quiet=true and
-      // takes the branch above. Writing the flag there marked the opening as
-      // seen before it had ever played, and the second pass then skipped it,
-      // which is why the curtain was gone inside 600ms on a cold load.
-      try {
-        sessionStorage.setItem("opened", "1");
-      } catch {
-        // Private mode: the opening simply plays again next time.
-      }
-      // The quiet first pass hid it; this pass is the one that plays.
-      curtain.removeAttribute("hidden");
-
-      // Dennis Snellenberg's opening cycles a greeting in a new language every
-      // few hundred milliseconds. These are the languages actually spoken
-      // around Hyderabad first - Telugu, then Hindi - rather than his list.
-      const greetings = [
-        "Hello",
-        "\u0c28\u0c2e\u0c38\u0c4d\u0c15\u0c3e\u0c30\u0c02",
-        "\u0928\u092e\u0938\u094d\u0924\u0947",
-        "Hola",
-        "Bonjour",
-        "\u3053\u3093\u306b\u3061\u306f",
-        "Ciao",
-      ];
-      const dial = curtain.querySelector(".opening-name .dial");
-      const letters = curtain.querySelectorAll(".opening-name b");
-      const caption = curtain.querySelector("small");
-      const status = curtain.querySelector(".opening-status");
-      const rule = curtain.querySelector(".opening-rule i");
-      // About 3s, after rekhchandsahu.com and dennissnellenberg.com, which
-      // both hold roughly four. The name resolves, a status line moves from
-      // "Hold tight" to "Hi there" while a rule fills, and the curtain lifts.
-      // Three rather than four: the theatre is the point, but a recruiter
-      // should not wait a second longer than it takes to land.
-      // Once per session, and skipped entirely under reduced motion.
-      gsap
-        .timeline({ defaults: { ease: "enter" } })
-        .fromTo(
-          dial,
-          { rotation: -180, scale: 0 },
-          { rotation: 90, scale: 1, duration: T.state },
-          0,
-        )
-        .fromTo(
-          letters,
-          { y: 0, yPercent: 112 },
-          { yPercent: 0, duration: T.state, stagger: 0.04 },
-          0,
-        )
-        .fromTo(
-          caption,
-          { opacity: 0, y: 9 },
-          { opacity: 1, y: 0, duration: T.hover },
-          0.15,
-        )
-        .add(() => {
-          // Each greeting fades through at its own small horizontal offset, so
-          // the line reads as a sequence of arrivals rather than one element
-          // swapping its text.
-          greetings.forEach((word, i) => {
-            gsap.to(status, {
-              duration: T.hover,
-              delay: 0.45 + i * 0.3,
-              opacity: 0,
-              onComplete: () => {
-                status.textContent = word;
-                gsap.set(status, { x: (i % 2 ? 1 : -1) * (4 + (i % 3) * 5) });
-                gsap.to(status, { opacity: 1, x: 0, duration: T.hover });
-              },
-            });
-          });
-        }, 0)
-        .fromTo(
-          rule,
-          { scaleX: 0 },
-          { scaleX: 1, duration: 2.3, ease: "none" },
-          0.45,
-        )
-        .add(() => {}, 0)
-        .to(status, { opacity: 0, duration: T.hover, ease: "leave" }, 2.55)
-        .to(caption, { opacity: 0, duration: T.hover, ease: "leave" }, 2.55)
-        .to(
-          letters,
-          { yPercent: -110, stagger: 0.03, duration: T.state, ease: "leave" },
-          2.55,
-        )
-        .to(
-          dial,
-          { rotation: 270, scale: 0, duration: T.state, ease: "leave" },
-          2.55,
-        )
-        .to(
-          curtain.querySelectorAll(".opening-panels i"),
-          {
-            yPercent: -101,
-            duration: T.reveal,
-            ease: "leave",
-            stagger: 0.055,
-            onComplete: () => curtain?.setAttribute("hidden", ""),
-          },
-          2.62,
-        )
-        .add(heroIn(), 2.62 + T.state);
+      if (quiet || location.hash || window.scrollY) return;
+      gsap.timeline({ defaults: { ease: "enter" } })
+        .from(".hz-claim b", { yPercent: 108, duration: T.reveal, stagger: 0.07 })
+        .from(".hz-who, .hz-side, .hz-key", { opacity: 0, duration: T.state, stagger: 0.05 }, 0.25);
     },
     { scope: world, dependencies: [quiet], revertOnUpdate: true },
   );
@@ -397,43 +273,8 @@ export default function Home() {
         Skip to the work
       </a>
       <Navigation index={index} go={go} openMenu={() => setOpened("index")} />
-      <div aria-hidden="true" className="curtain">
-        <div className="opening-name">
-          <span>
-            <b>
-              K<i>ar</i>th<i>ik</i>
-            </b>
-          </span>
-          <Dial />
-          <span>
-            <b>
-              U<i>pp</i>ar<i>i</i>
-            </b>
-          </span>
-        </div>
-        <small>AI &amp; systems engineer</small>
-        <p className="opening-status">Hello</p>
-        <div className="opening-rule">
-          <i />
-        </div>
-        {/* Rekhchand's curtain does not lift as one sheet; it leaves as a row
-            of columns, each a beat behind the last, so the page appears to be
-            uncovered rather than slid out from under. Five is enough to read
-            as a sequence at 1440 and still cheap on a phone. */}
-        <div className="opening-panels" aria-hidden="true">
-          <i /><i /><i /><i /><i />
-        </div>
-      </div>
       <Smooth />
       <ScrollProgress />
-      {/* The margin rule. Its CSS was written and never rendered, so the tick
-          it positions from --progress sat at zero on a page 13,000px tall.
-          A gauge in the margin suits an edition better than a bar across the
-          top of the window. Decorative: the sections it tracks are already
-          named in the masthead, so it is hidden from assistive tech. */}
-      <div className="ruler" aria-hidden="true">
-        <i />
-      </div>
       <main ref={world} className="world" id="work" tabIndex={-1}>
         <div className="passage" aria-hidden="true">
           <div>
@@ -442,59 +283,38 @@ export default function Home() {
           </div>
         </div>
         <div className="chapter signal ink" aria-label="Introduction">
-          <Wave />
-          <div className="hx" data-lean>
-            <div className="hx-eyebrow">
-              <strong className="hx-byline">Karthik <em>Uppari</em></strong>
-              <i aria-hidden="true" />
-              <span data-reveal="scramble">Software engineer · AI &amp; systems</span>
-            </div>
+          <div className="hz">
+            <p className="hz-who">Software engineer, AI and systems</p>
             <h1
-              className="hx-claim"
+              className="hz-claim"
               aria-label="I build AI products and test them until the numbers hold up."
             >
               <span><b>I build AI products</b></span>{" "}
               <span><b>and test them until</b></span>{" "}
-              <span><b><em>the numbers hold up.</em></b></span>
+              <span className="hz-hold"><b>the numbers hold up.</b></span>
             </h1>
-            <p className="hx-lede" data-lines>
-              Second-year CS student in Hyderabad. I write the evaluation set
-              before the pipeline, put the sanitizers in CI, and kill the
-              process to see whether the write survived.
-            </p>
-            <ul className="hx-chips" aria-label="What I work on">
-              {["Retrieval", "AI safety", "Storage engines"].map(
-                tag => <li key={tag}>{tag}</li>,
-              )}
-            </ul>
-            <div className="hx-pills">
-              <button className="hx-solid" onClick={() => go.current?.(1)}>
-                See the work
-              </button>
-              <a className="hx-outline" href="/assets/Karthik_Uppari_Resume.pdf">
-                Résumé ↗
-              </a>
+            <div className="hz-side">
+              <p>
+                Second-year CS student in Hyderabad. I write the evaluation set
+                before the pipeline, put the sanitizers in CI, and kill the
+                process to see whether the write survived.
+              </p>
+              <div className="hz-acts">
+                <button onClick={() => go.current?.(1)}>See the work</button>
+                <a href="/assets/Karthik_Uppari_Resume.pdf">Résumé</a>
+              </div>
             </div>
-            <dl className="hx-figures" aria-label="Measured results">
-              {[
-                ["85.7%", "recall@3 · DocuMind", 2],
-                ["0 of 44", "attacks executed · AgentGate", 3],
-                ["395", "writes survived SIGKILL · kvstore", null],
-                ["76.8%", "variance explained · nanoscope", null],
-              ].map(([figure, caption, index]) => (
-                <div key={String(figure)}>
-                  <dt data-count={String(figure)}>{figure}</dt>
-                  <dd>{caption}</dd>
-                  {typeof index === "number" ? (
-                    <dd style={{ margin: 0 }}>
-                      <button type="button" onClick={() => open(index)}>
-                        {projects[index].name} ↗
-                      </button>
-                    </dd>
-                  ) : null}
-                </div>
+            <p className="hz-key">One mark is one test I ran. Below the line, it failed.</p>
+            <div className="hz-tests">
+              {[["documind", 2], ["agentgate", 3], ["recoverflow", 1]].map(([set, id]) => (
+                <Evidence key={set} set={set}>
+                  <button type="button" onClick={() => open(id)}>{projects[Number(id)].name}</button>
+                </Evidence>
               ))}
-            </dl>
+              <Evidence set="kvstore">
+                <a href="https://github.com/karthik1122-code/kvstore">kvstore</a>
+              </Evidence>
+            </div>
           </div>
         </div>
         <div className="chapter artifacts">
@@ -536,44 +356,29 @@ export default function Home() {
                 <em>.</em>
               </b>
             </h2>
-            <div className="trace" role="group" aria-label="Request pipeline">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 500 12"
-                preserveAspectRatio="none"
-              >
-                <path stroke="currentColor" d="M0 6 H500" />
-                <circle r="5" cy="6" cx="0" fill="#2536F6" />
-              </svg>
-              <span>Input</span>
-              <span>Parse</span>
-              <span>
-                Retrieval
-                <br />
-                BM25 + LSA
-              </span>
-              <span>Eval</span>
-              <span>Dispatch</span>
-            </div>
-            <p className="statement">
-              “How do I know if Express already sent the headers?”
-            </p>
-            <p className="answer">
-              I match “sent” and “headers” against the Express docs, rank the
-              passages and check the source before answering. Here, the answer
-              is <code>res.headersSent</code>.
-            </p>
-            <div className="links">
-              <button className="play-film" onClick={() => open("lab")}>
-                <Plate lab="play" />Try retrieval ↗
-              </button>
+            <div className="rq">
+              <div className="rq-say">
+                <p className="statement">
+                  “How do I know if Express already sent the headers?”
+                </p>
+                <p className="answer">
+                  I match “sent” and “headers” against the Express docs, rank
+                  the passages and check the source before answering. Here, the
+                  answer is <code>res.headersSent</code>.
+                </p>
+                <p className="rq-note">
+                  This one runs in your browser on six short notes.{" "}
+                  <a href={projects[2].live}>DocuMind</a> searches the full
+                  Express 5 docs.
+                </p>
+              </div>
+              <Try />
             </div>
           </div>
         </div>
         <Experience />
         <footer className="chapter terminal" aria-label="Contact">
           <Field />
-          <Wave />
           <small>
             <i /> <span>Available for internships</span>
           </small>
