@@ -3,10 +3,9 @@ Hard cap of 45 lines forever. Merge and prune before adding.
 - Identity: Karthik Uppari, AI and systems engineer, CS (AI/ML) at NIAT, Hyderabad. Email: upparikarthik505@gmail.com. GitHub: karthik1122-code.
 - Hero copy never changes: "I build AI products and test them until the numbers hold up."
 - The idea: the products run on the page. `app/live/demos.js` loads each engine from `public/engine`, copied unchanged from its own repo. Never fake an answer. If a product needs a server, show a recording and say so.
-- Layout: a big project name, a small paragraph, then the product. Four sit in a window on an engraving; four fill the stage with no window. Calm and small, never heavy. Day at the top, night at the end.
-- Colours: paper `#f3f4f8`, ink `#0d0e14`, night `#0b0c12`. Cobalt lives in the engravings and as a small accent (`#1e2bd6`), never as a flat full screen. Red, amber and green only mean blocked, on hold and allowed. No purple or pink gradients.
-- Type: Mona Sans everywhere, weight 500 for headlines, tracking no tighter than -.032em, and big jumps in size: 17px text beside 84px names. Second half of a headline is grey. Nothing under 14px.
-- `app/live/print.js` draws the live engraved Charminar; the cursor is the sun. The three lightings live in `public/charminar.webp`. The still scenes in `public/scenes` come from the same model.
+- Layout: one dark room. The projects hang on the inside of a curved wall (`hang` in `app/live/boot.js`), as real pages placed with CSS 3D, so every screen is live. The screen facing you can be used; the others are inert. Phones, small windows and reduced motion get the same products in a column.
+- Colours: room `#07080c`, white text `#f3f4fa`, cobalt `#1e2bd6`, lavender `#d9deff`. Red, amber and green only mean blocked, on hold and allowed. No purple or pink gradients. No decorative pictures: the work is the picture.
+- Type: Mona Sans everywhere, weight 500 for headlines, tracking no tighter than -.034em, big jumps in size. Second half of a headline is grey. Nothing under 14px.
 - `app/live/dots.js` draws one dot per real test from `app/evidence.js`. Rerun the command named there before changing a row. A failure stays in the picture.
 - Names: Footnote (repo documind), Signoff (repo agentgate), Comeback (repo recoverflow). Old links redirect in `vercel.json` and `products.js`.
 - One scroll position and one GSAP ticker drive all motion. Reduced motion shows the same content, still.
