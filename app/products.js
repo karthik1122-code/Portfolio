@@ -12,23 +12,25 @@ export const products = [
 ];
 export const old = { documind: "footnote", agentgate: "signoff", recoverflow: "comeback", cognispace: "dogear" };
 
-export const pulls = [
-  ["OpenTelemetry", "Tests for click commands when tracing is switched off", "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/5519"],
-  ["OpenTelemetry", "The same tests for async click", "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/5524"],
-  ["Kubeflow", "Unit tests for the Katib optimiser helpers", "https://github.com/kubeflow/sdk/pull/1116"],
-];
+/** Each stop on the street: when, where, as what, and what came of it. */
 export const road = [
-  ["2024", "Airbac Labs", "Student intern", "Learned Python and machine learning by building prediction models on stock-market data."],
-  ["2024", "Rubaroo", "STEM volunteer", "Ran sessions for more than 100 students."],
-  ["2024", "T-Works", "Prototype developer", "Calibrated sensors and wired them to a model, for street lights that decide when to switch on."],
-  ["2025", "NIAT, Hyderabad", "B.Tech, Computer Science (AI/ML)", "Studying until 2029. 9.52 SGPA in semester 3."],
-  ["2026", "Eight products", "Built, tested and online", "You just used most of them."],
+  ["2 months in 2024", "T-Works", "Prototype developer", "Worked on street lights that decide when to switch on. I calibrated the sensors, wired the hardware and got it online."],
+  ["4 months in 2024", "Airbac Labs", "Student intern", "Learned Python and machine learning by building models that predict stock prices."],
+  ["August 2024", "Rubaroo", "Volunteer", "Ran sessions about careers in science and technology for more than 100 students."],
+  ["2025 to 2029", "NIAT, Hyderabad", "B.Tech, Computer Science (AI/ML)", "9.52 SGPA in semester 3."],
+  ["2026", "Eight products", "Built, tested and online", "The ones you just scrolled past."],
 ];
+/** Every skill, with the products whose code uses it. One without a product is coursework or everyday work.
+ * @type {Array<[string, string[][]]>} */
 export const skills = [
-  ["Systems", "C++, crash recovery, WebAssembly", "kvstore"],
-  ["AI safety", "Policy checks, approvals, audit logs", "signoff"],
-  ["Search", "Ranking, sources, refusals", "footnote"],
-  ["Machine learning", "Python, PyTorch, training from scratch", "tinygpt"],
-  ["Testing AI", "Test sets, error bars, regression checks", "evalkit"],
-  ["Full stack", "React, Node.js, Express, MongoDB, Postgres", "dogear"],
+  ["Languages", [["Python", "tinygpt", "nanoscope", "evalkit"], ["C++", "kvstore"], ["JavaScript", "footnote", "signoff", "comeback", "dogear"], ["SQL", "signoff", "comeback", "footnote"], ["HTML and CSS", "dogear", "footnote"]]],
+  ["Generative AI", [["RAG", "footnote", "dogear"], ["LLM APIs", "footnote", "dogear", "signoff"], ["Agent safety", "signoff"], ["Prompt-injection defence", "footnote", "signoff"], ["Streaming answers", "footnote", "dogear"]]],
+  ["Machine learning", [["PyTorch", "tinygpt", "nanoscope"], ["Transformers from scratch", "tinygpt"], ["Interpretability", "nanoscope"], ["Evaluation", "evalkit", "footnote"], ["Search ranking", "footnote"]]],
+  ["Backend", [["Node.js", "signoff", "comeback", "footnote", "dogear"], ["Express", "dogear"], ["PostgreSQL", "signoff", "comeback", "footnote"], ["MongoDB", "dogear"], ["Accounts and roles", "signoff", "comeback", "dogear"], ["Webhooks", "comeback"]]],
+  ["Systems", [["Storage engines", "kvstore"], ["Crash recovery", "kvstore"], ["Concurrency", "kvstore", "comeback"], ["WebAssembly", "kvstore"]]],
+  ["Frontend", [["React", "dogear"], ["Next.js"], ["Tailwind CSS", "dogear"], ["GSAP"], ["Canvas"]]],
+  ["Tools", [["Git"], ["GitHub Actions", "kvstore", "signoff", "dogear"], ["Docker", "signoff", "comeback", "footnote"], ["Playwright", "footnote", "dogear"], ["Vercel"], ["Render"]]],
+  ["Coursework", [["Data structures and algorithms"], ["Databases"], ["Operating systems"], ["Networks"]]],
 ];
+/** The two products whose servers sleep when idle: Signoff and Dogear. */
+export const servers = ["https://agentgate-api-hbbt.onrender.com/api/health", "https://cognispace-h5c9.onrender.com/health"];
