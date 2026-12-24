@@ -1,0 +1,15 @@
+import { h, scenes } from "./kit";
+// Questions from eval/questions.json. The coverage numbers come from running the two questions through the pipeline.
+const asked = [["What Node.js version does Express 5 require?"], ["How do I store user sessions in Redis?", 1], ["Are stack traces sent to the client in production?"], ["How do I leave a Router and pass control back to the app?"], ["Why is setting NODE_DEBUG to http risky?"], ["How do I implement JWT authentication?", 1], ["What does Express do when the response was already streaming?"], ["How do I protect against CSRF attacks?", 1], ["Can I limit a route parameter to digits?"], ["How do I set up GraphQL with Express?", 1]];
+const text = [92, 100, 84, 0, 100, 96, 70, 0, 88, 100, 94, 52], heads = new Set([0, 4, 8]);
+export default (stage) => {
+  const { tl } = stage;
+  const slips = asked.map(([q, no]) => h("li" + (no ? ".no" : ""), q, no ? h("em", "Not in the docs") : null));
+  const sheet = (cuts, name, score, k) => { const lines = text.map((w, i) => h("i" + (heads.has(i) ? ".head" : w ? "" : ".gap"), { "--w": w + "%" })), marks = cuts.map((c) => h("s", { "--at": c })); return h("div.fn-sheet." + k, h("div.fn-page2", lines, marks), h("div.fn-score", h("b", score), h("span", name))); };
+  const bad = sheet([2.55, 5.4, 9.5], "right passage first, cut every 800 characters", "51.4%", "bad"), good = sheet([3.5, 7.5], "right passage first, cut at the headings", "65.7%", "good");
+  const meter = (q, v, a, k) => h("div.fn-meter." + k, h("p", q), h("div.fn-bar", { "--v": v / 100 }, h("i"), h("s")), h("strong", h("span", v + "% covered"), a)), low = meter("How do I set a cookie on the response with res.cookie?", 42, "The docs don’t say.", "low"), high = meter("Are stack traces sent to the client in production?", 66, h("mark", "The stack trace is not included in the production environment."), "high");
+  scenes(stage, h("ul.fn-slips", slips), h("div.fn-cuts", bad, good), h("div.fn-meters", high, low, h("small", "It needs half of the question covered before it answers.")));
+  tl.from(slips, { opacity: 0, y: 70, rotation: (i) => (i % 2 ? 4 : -4), duration: 0.2, stagger: 0.032, ease: "power3.out" }, 0.01).from(stage.box.querySelectorAll(".fn-slips em"), { opacity: 0, scale: 1.4, duration: 0.1, stagger: 0.06, ease: "power3.in" }, 0.5);
+  for (const [i, s] of [bad, good].entries()) { const at = 1.03 + i * 0.28; tl.from(s.querySelectorAll(".fn-page2 i"), { scaleX: 0, duration: 0.12, stagger: 0.008, ease: "power2.out" }, at).from(s.querySelectorAll("s"), { scaleX: 0, duration: 0.12, stagger: 0.05, ease: "power2.inOut" }, at + 0.16).from(s.querySelector(".fn-score"), { opacity: 0, y: 16, duration: 0.12, ease: "power3.out" }, at + 0.32); }
+  for (const [i, m] of [high, low].entries()) { const at = 2.03 + i * 0.32; tl.from(m.children[0], { opacity: 0, y: 20, duration: 0.12, ease: "power3.out" }, at).from(m.querySelector("i"), { scaleX: 0, duration: 0.2, ease: "power2.out" }, at + 0.08).from(m.querySelector("strong"), { opacity: 0, x: -16, duration: 0.12, ease: "power3.out" }, at + 0.26); }
+};
