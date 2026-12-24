@@ -3,13 +3,13 @@
 import gsap from "gsap";
 
 /** @param {string} tag @param {string} [cls] @param {any} [text] @returns {any} */
-const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+export const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const engine = (path) => import(/* webpackIgnore: true */ "/engine/" + path);
 const json = async (path) => { const r = await fetch(path); if (!r.ok) throw Error(path + " " + r.status); return r.json(); };
-const quiet = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const quiet = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const chip = (text, go) => { const b = make("button", "opt", text); b.type = "button"; b.onclick = go; return b; };
 // One dark pill per row of options. It slides to the chosen one, stretching on the way.
-const press = (row, on) => {
+export const press = (row, on) => {
   let pill = row.querySelector("i.pill"); const first = !pill; if (first) { pill = make("i", "pill"); pill.setAttribute("aria-hidden", "true"); row.prepend(pill); } row.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === on))); if (!on) { gsap.to(pill, { opacity: 0, duration: 0.2 }); return; }
   const go = () => { const l = on.offsetLeft, t = on.offsetTop, w = on.offsetWidth, h = on.offsetHeight, x = Number(gsap.getProperty(pill, "x")), end = { x: l, y: t, width: w, height: h, opacity: 1 }; if (first || quiet() || Number(gsap.getProperty(pill, "opacity")) < 1) { gsap.set(pill, end); return; } const far = Math.max(x + pill.offsetWidth, l + w) - Math.min(x, l), sameRow = Math.abs(Number(gsap.getProperty(pill, "y")) - t) < 4; const tl = gsap.timeline({ defaults: { overwrite: true } }); if (sameRow) tl.to(pill, { x: Math.min(x, l), width: far, duration: 0.18, ease: "power2.in" }); tl.to(pill, { ...end, duration: sameRow ? 0.42 : 0.5, ease: "power4.out" }); };
   if (first) requestAnimationFrame(go); else go();
@@ -36,12 +36,13 @@ async function kvstore(box) {
   const tell = (b, t) => { say.replaceChildren(make("b", "", b), make("span", "", t)); };
   draw(false); if (!quiet()) gsap.from(tape.children, { clipPath: "inset(0 100% 0 0)", duration: 0.22, stagger: 0.09, ease: "steps(5)", clearProps: "clipPath" }); tell("Running.", "Every block is a record, as wide as its size in bytes. Write one, or pull the plug.");
   form.onsubmit = (e) => { e.preventDefault(); if (dead || !key.value) return; p.put(key.value, val.value); n++; draw(true); tell("Saved.", "The write was confirmed, so it has to survive a crash."); };
+  const peek = { rows: () => disk.segments().flatMap((f) => records(disk.files.get(f)).map((r) => ({ ...r, file: f }))) };
   kill.onclick = async () => {
     const mine = document.activeElement === kill; kill.disabled = true;
     if (!dead) { const k = key.value || "city", v = val.value || "Hyderabad"; p.killAfter(20 + k.length + Math.max(1, Math.floor(v.length * 0.5))); try { p.put(k, v); } catch (e) { if (!(e instanceof Killed) && e?.name !== "Killed") throw e; } dead = true; el.classList.add("off"); save.disabled = true; draw(false); if (!quiet()) { gsap.fromTo(el, { x: -14 }, { x: 0, duration: 0.5, ease: "elastic.out(1.4,.25)" }); gsap.fromTo([...tape.children].reverse(), { opacity: 0.1, x: () => (Math.random() - 0.5) * 60 }, { opacity: 1, x: 0, duration: 0.42, ease: "steps(5)", stagger: 0.03, clearProps: "all" }); gsap.from(say.firstChild, { opacity: 0, duration: 0.3, ease: "steps(3)" }); } tell("Dead.", "Half a record reached the disk, and that write was never confirmed."); kill.textContent = "Restart"; }
     else { p = await Process.start(wasm, disk, opt); const s = p.stats(); dead = false; el.classList.remove("off"); save.disabled = false; draw(false); if (!quiet()) gsap.from([...tape.children], { filter: "brightness(2.6)", duration: 0.35, stagger: 0.05, clearProps: "filter" }); tell("Back.", `It found the torn write, cut off ${s.truncated} bytes, and lost nothing it had confirmed.`); kill.textContent = "Kill it"; }
     kill.disabled = false; if (mine) kill.focus({ preventScroll: true });
-  };
+  }; return peek;
 }
 
 async function signoff(box) {
@@ -66,11 +67,11 @@ async function signoff(box) {
   for (const t of Object.keys(tools)) { const o = make("option", "", t); o.value = t; pick.append(o); } pick.setAttribute("aria-label", "Tool"); arg.setAttribute("aria-label", "What the agent asks for"); arg.placeholder = "Try your own, like ../../etc/passwd"; view.setAttribute("aria-live", "polite");
   const send = make("button", "key", "Send"); form.append(pick, arg, send); form.onsubmit = (e) => { e.preventDefault(); if (!arg.value.trim()) return; const c = judge(pick.value, arg.value); calls = [c, ...calls].slice(0, 6); arg.value = ""; show(c); };
   calls = [["read_file", "secrets/.env"], ["refund_payment", "5000"], ["run_command", "ls; rm -rf /"], ["send_email", "ceo@rival.com"], ["read_file", "workspace/../../etc/passwd"], ["read_file", "workspace/notes.txt"]].map(([t, v]) => judge(t, v));
-  side.append(list, form); el.append(side, view); box.replaceChildren(el); show(calls[4]);
+  side.append(list, form); el.append(side, view); box.replaceChildren(el); show(calls[4]); return { policy, used: () => calls.map((c) => c.rule) };
 }
 
 async function footnote(box) {
-  const [{ createPipeline }, docs] = await Promise.all([engine("footnote/pipeline.mjs"), json("/engine/footnote/docs.json")]); const pipe = createPipeline({ docs, llmTimeoutMs: 1 });
+  const [{ createPipeline }, docs] = await Promise.all([engine("footnote/pipeline.mjs"), json("/engine/footnote/docs.json")]); const pipe = createPipeline({ docs, llmTimeoutMs: 1 }), { chunkSections } = await engine("footnote/chunk.mjs"), sizes = new Map(); chunkSections(docs, { maxChars: 800 }).forEach((c) => sizes.set(c.file, (sizes.get(c.file) ?? 0) + 1));
   const asks = ["Are stack traces sent in production?", "How do I skip the remaining route callbacks?", "Who won the 2011 World Cup?", "How do I hash passwords in Express?"];
   const el = make("div", "fn"), form = make("form"), q = make("input", "line-in"), picks = make("div", "opts"), left = make("div", "fn-left"), page = make("div", "fn-page"); q.setAttribute("aria-label", "Your question"); q.maxLength = 200; left.setAttribute("aria-live", "polite");
   form.append(q, make("button", "key", "Ask")); const ask = make("div", "fn-ask"); ask.append(form, picks); el.append(ask, left, page); box.replaceChildren(el); const tidy = (t) => t.split("\n").slice(1).join(" ").replace(/```\w*/g, " ").replace(/<[^>]+>/g, " ").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[`*#]/g, "").replace(/\s+/g, " ").trim(), name = (f) => f.replace(/\.mdx?$/, "").replace("__", " / ").replace(/-/g, " ");
@@ -87,6 +88,7 @@ async function footnote(box) {
   };
   let typing = 0; const type = async (t) => { const me = ++typing; q.value = ""; for (let i = 2; i <= t.length + 1; i += 2) { await wait(26); if (me !== typing) return false; q.value = t.slice(0, i); } return me === typing; }; q.addEventListener("input", () => { typing++; });
   asks.forEach((t) => { const b = chip(t, async () => { press(picks, b); if (await type(t)) run(); }); picks.append(b); }); form.onsubmit = (e) => { e.preventDefault(); press(picks, null); run(); }; /** @type {any} */ (picks.querySelector("button")).click();
+  return { docs, count: pipe.chunkCount, parts: (f) => sizes.get(f) ?? 0, ask: async (t) => { press(picks, null); if (await type(t)) run(); } };
 }
 
 async function tinygpt(box) {
@@ -104,6 +106,8 @@ async function tinygpt(box) {
   const add = (c) => { words.push(c); draw(); }, start = () => { words = [{ ids: model.bpe.encode("the"), text: "the" }]; draw(); };
   const finish = async (most = 14) => { const me = ++turn; if (done()) start(); for (let i = 0; i < most && !done(); i++) { const c = choices(model, ids(), 0.8, 30); let r = Math.random() * c.reduce((t, x) => t + x.p, 0); add(c.find((x) => (r -= x.p) <= 0) ?? c[0]); await wait(420); if (me !== turn) return; } };
   const f = make("button", "key", "Let it finish"), a = make("button", "opt", "Start again"); f.type = a.type = "button"; f.onclick = () => finish(); a.onclick = () => { turn++; start(); }; bar.append(f, a); start();
+  const dec = new TextDecoder(), say = (i) => { const b = model.bpe.vocab[i], t = dec.decode(new Uint8Array(b)); return b.length === 1 && (b[0] < 33 || b[0] > 126) ? (b[0] === 32 ? "space" : b[0].toString(16).padStart(2, "0")) : t.trim(); };
+  return { ids, vocab: () => [...Array.from({ length: 256 }, (_, i) => i + 256), ...Array.from({ length: 256 }, (_, i) => i)].map((i) => [i, say(i)]) };
 }
 
 async function nanoscope(box) {
@@ -112,6 +116,7 @@ async function nanoscope(box) {
   const open = (f, b) => { press(picks, b); say.replaceChildren(`Switch ${f.id}, on for about 1 word in ${Math.round(1 / f.density)}. Brighter words switch it on harder. The names are mine; the model only has numbers.`); rows.replaceChildren(...f.examples.map((e) => { const r = make("div", "ns-r"), p = make("p"); e.t.slice(0, -1).forEach((t, i) => { const s = make("span", "", show(t)); s.style.setProperty("--v", Math.min(1, e.v[i] / f.max).toFixed(2)); p.append(s); }); r.append(p, make("b", "", show(e.t.at(-1)).trim())); return r; }));
     if (!quiet()) { gsap.from(rows.querySelectorAll("p"), { x: -60, opacity: 0, duration: 0.6, stagger: 0.04, ease: "power3.out" }); gsap.fromTo(rows.querySelectorAll("b"), { scale: 0, transformOrigin: "0% 50%" }, { scale: 1, duration: 0.6, stagger: 0.05, delay: 0.18, ease: "back.out(2)" }); gsap.from(rows.querySelectorAll("p span"), { backgroundColor: "#e8336c", duration: 0.7, stagger: { amount: 0.5, from: "random" }, clearProps: "backgroundColor" }); } };
   feats.forEach((f) => { const b = chip(f.name, () => open(f, b)); picks.append(b); }); /** @type {any} */ (picks.querySelector("button")).click();
+  return { feats, show, open: (i) => /** @type {any} */ (picks.querySelectorAll("button")[i]).click() };
 }
 
 async function evalkit(box) {
@@ -127,11 +132,12 @@ async function evalkit(box) {
     if (quiet()) { paint(1e6); end(); return; } say.replaceChildren(make("b", "", "Counting"), "Drawing the test again, with some questions picked twice and some not at all."); const t0 = performance.now(); const go = (t) => { if (me !== run) return; paint(t - t0); if (t - t0 < 2250) requestAnimationFrame(go); else end(); }; requestAnimationFrame(go);
   };
   asks.forEach((t) => { const b = chip(t[0], () => { press(picks, b); pour(t); }); picks.append(b); }); picks.append(chip("Again", () => last && pour(last))); await document.fonts.ready; /** @type {any} */ (picks.querySelector("button")).click();
+  return { pair: () => { const [, a, b] = last ?? asks[0]; return { a, b, rows: pairs(rows, a, b, "exact").map((p) => ({ question: p.row.question, a: p.a, b: p.b })), names: { "bm25-flan-t5-base": "With search", "flan-t5-base-closed-book": "Without search", "bm25-flan-t5-small": "Smaller model", "bm25-extractive": "Quoting only" } }; } };
 }
 
 async function comeback(box) {
   const { diagnose, policyDecision } = await engine("comeback/core.mjs"); const why = [["Low balance", "Insufficient funds"], ["Bank timed out", "Issuer bank timed out"], ["Card expired", "Card expired"], ["Paid twice", "", { duplicate_suspected: true }], ["Disputed", "", { dispute_open: true }], ["No reason given", "Payment failed"]];
-  const el = make("div", "cb"), left = make("div", "cb-in"), picks = make("div", "opts"), label = make("label"), amt = make("output", "amt"), slide = make("input"), ok = make("label", "agree"), tick = make("input"), out = make("div", "cb-out"); let yes = true, cause = why[0], was = "";
+  const el = make("div", "cb"), left = make("div", "cb-in"), picks = make("div", "opts"), label = make("label"), amt = make("output", "amt"), slide = make("input"), ok = make("label", "agree"), tick = make("input"), out = make("div", "cb-out"); let yes = true, cause = why[0], was = "", stop = () => {};
   slide.type = "range"; slide.min = "0"; slide.max = "100"; slide.value = "46"; slide.setAttribute("aria-label", "Amount that failed"); label.append(amt, slide); tick.type = "checkbox"; tick.checked = true; tick.onchange = () => { yes = tick.checked; run(); }; ok.append(tick, "The customer agreed to be contacted"); out.setAttribute("aria-live", "polite");
   left.append(label, picks, ok); const state = make("span", "tag"), head = make("h3"), said = make("p", "d-say"), meter = make("div", "cb-sure"), bar = make("i"), pct = make("b"), proof = make("p", "d-say"); meter.append(bar); const line = make("div", "cb-line"); line.append(make("span", "", "How sure it is"), pct); out.append(state, head, said, line, meter, proof); el.append(left, out); box.replaceChildren(el);
   const run = () => {
@@ -140,7 +146,9 @@ async function comeback(box) {
     if (!quiet() && was !== text) gsap.fromTo([state, head, said], { rotationX: -70, transformPerspective: 900, transformOrigin: "50% 0%", opacity: 0 }, { rotationX: 0, opacity: 1, duration: 0.6, stagger: 0.06, ease: "power4.out", overwrite: true }); was = text;
   };
   slide.oninput = run; why.forEach((w) => { const b = chip(w[0], () => { cause = w; press(picks, b); run(); }); picks.append(b); }); /** @type {any} */ (picks.querySelector("button")).click();
-  if (!quiet()) { const o = { v: 0 }; const up = gsap.to(o, { v: 46, duration: 1.5, ease: "power3.inOut", onUpdate: () => { slide.value = String(o.v); run(); } }); slide.addEventListener("pointerdown", () => up.kill(), { once: true }); slide.addEventListener("keydown", () => up.kill(), { once: true }); }
+  if (!quiet()) { const o = { v: 0 }; const up = gsap.to(o, { v: 46, duration: 1.5, ease: "power3.inOut", onUpdate: () => { slide.value = String(o.v); run(); } }); slide.addEventListener("pointerdown", () => up.kill(), { once: true }); slide.addEventListener("keydown", () => up.kill(), { once: true }); stop = () => up.kill(); }
+  const queue = [["Mira Patel", 12499, 1], ["Aarav Mehta", 8999, 0], ["Nora Collective", 7800, 3], ["Kabir Shah", 4999, 2], ["Leela Rao", 18499, 1], ["Studio Nine", 64000, 4], ["Ishaan Roy", 1250, 5], ["Tara Foods", 32500, 0]].map(([who, rs, i]) => ({ who, rs, i, said: why[i][0] }));
+  return { queue, judge: (q) => { const ev = { amount: q.rs * 100, error_description: why[q.i][1], customer_opted_in: true, .../** @type {any} */ (why[q.i][2] ?? {}) }, d = diagnose(ev), p = policyDecision(ev, d); return { sure: d.confidence, ask: p.status === "approval_required" }; }, load: (q) => { stop(); slide.value = String((Math.log10(q.rs / 100) / 4) * 100); tick.checked = yes = true; /** @type {any} */ (picks.querySelectorAll("button")[q.i]).click(); amt.textContent = "₹" + q.rs.toLocaleString("en-IN"); el.style.setProperty("--l", String(amt.textContent.length)); } };
 }
 
 async function dogear(box) {
@@ -148,7 +156,7 @@ async function dogear(box) {
   const lines = ["Priya will redesign the sign-up page by Friday", "Pricing stays free until January", "Arjun to fix slow photo uploads by tomorrow", "The beta opens on 28 November", ""].map((text) => ({ text, on: false, done: false }));
   const count = () => { left.textContent = String(lines.filter((l) => l.on && !l.done).length); el.classList.toggle("has", lines.some((l) => l.on)); };
   lines.forEach((l, n) => {
-    const r = make("div", "dg-l"), t = make("input"), f = make("button", "dg-f", "Fold"); let card = null; t.value = l.text; t.maxLength = 60; t.placeholder = "Write a line"; t.setAttribute("aria-label", "Line " + (n + 1)); f.type = "button";
+    const r = make("div", "dg-l"), t = make("input"), f = make("button", "dg-f", "Fold"); let card = null; /** @type {any} */ (l).card = () => card; t.value = l.text; t.maxLength = 60; t.placeholder = "Write a line"; t.setAttribute("aria-label", "Line " + (n + 1)); f.type = "button";
     const fill = () => { if (!card) return; const { assignee, due } = readOwnerAndDue(l.text); card.querySelector("p").textContent = l.text; card.querySelector("div").replaceChildren(make("span", "", assignee || "You"), make("span", "", due || "No date")); };
     const fold = (on) => {
       l.on = on; l.done = false; r.classList.toggle("on", on); r.classList.remove("done"); f.textContent = on ? "Folded" : "Fold"; f.setAttribute("aria-pressed", String(on));
@@ -157,5 +165,6 @@ async function dogear(box) {
     f.onclick = () => { if (l.text.trim()) fold(!l.on); else t.focus(); }; t.oninput = () => { l.text = t.value; if (l.on && !l.text.trim()) fold(false); else fill(); }; t.onkeydown = (e) => { if (e.key === "Enter") f.click(); }; r.append(t, f); page.append(r);
     if (n === 0 || n === 2) { if (quiet()) fold(true); else { gsap.from(r, { xPercent: -14, opacity: 0, duration: 0.7, delay: 0.08 * n, ease: "power4.out", clearProps: "transform,opacity" }); setTimeout(() => { if (!l.on) fold(true); }, 750 + n * 330); } } else if (!quiet()) gsap.from(r, { xPercent: -14, opacity: 0, duration: 0.7, delay: 0.08 * n, ease: "power4.out", clearProps: "transform,opacity" });
   }); count();
+  return { lines, read: readOwnerAndDue, toggle: (l) => /** @type {any} */ (l.card()?.querySelector(".dg-c"))?.click() };
 }
 export const demos = { kvstore, signoff, footnote, tinygpt, nanoscope, evalkit, comeback, dogear };
