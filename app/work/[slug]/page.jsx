@@ -3,10 +3,12 @@ import { products } from "../../products";
 import { Mark, Product } from "../../parts";
 import Film from "./film";
 import { studies } from "../../studies";
+import Build from "./build";
 import Live from "./live";
 import "../../live/worlds.css";
 import "../../home.css";
 import "./study.css";
+import "./build.css";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => products.map(({ slug }) => ({ slug }));
@@ -21,7 +23,7 @@ export default async function Study({ params }) {
         <section className="st-top"><h1><span className="st-name"><Mark slug={slug} />{p.name}</span>{s.line}</h1><div><p>{s.why}</p><nav aria-label={p.name + " links"}>{p.live && <a href={p.live}>Visit site</a>}<a href={p.repo}>Code</a></nav></div></section>
         <Film slug={slug} name={p.name} />
         <section className="st-try" aria-label={"Try " + p.name}><h2>Now you try it</h2><Product p={p} /><Live slug={slug} /></section>
-        <section className="st-how" id="how"><h2>How it’s built</h2><ol>{s.steps.map(([h, t]) => <li key={h}><h3>{h}</h3><p>{t}</p></li>)}</ol></section>
+        <Build slug={slug} steps={s.steps} />
         <section className="st-ends"><div><h2>What it showed</h2><p>{s.found}</p></div><div><h2>What it can’t do</h2><p>{s.limit}</p></div></section>
         <p className="made">Built with {p.stack}. {p.was && `It used to be called ${p.was}, and the repo still is.`} {p.live && <a href={p.live}>Open it</a>} <a href={p.repo}>Read the code</a></p>
         <a className="st-next" data-p={next.slug} href={`/work/${next.slug}/`}><span>Next</span><b>{next.name}</b></a>

@@ -17,11 +17,12 @@ export function boot(root) {
   const see = (f, o) => { const w = new IntersectionObserver(f, o); watch.push(w); return w; };
   const wall = $(".wall"), room = $(".room"), cards = all(".prod"), stages = all(".slab"), fields = all(".fields i"), heads = all(".prod header"), links = all(".index a"), index = $(".index"), bar = $(".bar"), nav = all(".bar nav a"), intro = $(".open"), N = cards.length;
 
-  // Every slab is a screen. It holds a few seconds of its film and rests on the frame its poster shows. The one facing you plays, and so do the ones going past in the opening.
+  // Every slab is a screen. It holds a few seconds of its film, which start on the frame its poster shows. The one facing you plays, and so do the ones going past in the opening.
   const films = stages.map((el) => el.querySelector("video")), run = films.map(() => false), rest = []; let warm = false;
-  const roll = (i, go, top) => { if (run[i] === go) return; run[i] = go; const v = films[i], [from, , cue] = products[i].cut; const back = () => { if (Math.abs(v.currentTime - (cue - from)) > 0.05) v.currentTime = cue - from; }; clearTimeout(rest[i]); if (go) { if (top || !v.currentTime) back(); v.play().catch(() => { if (v.paused) run[i] = false; }); } else { v.pause(); rest[i] = setTimeout(back, 900); } };
-  const fetchNear = (i) => [i + 1, i - 1].forEach((k) => { const v = films[k]; if (warm && v && v.preload !== "auto") v.preload = "auto"; });
-  on(document, "click", (e) => { const a = e.target.closest?.('a[href^="/work/"]'); if (!a) return; const i = products.findIndex((p) => a.pathname === `/work/${p.slug}/`); if (i >= 0 && !films[i].paused) try { sessionStorage.setItem("film", products[i].slug + " " + (products[i].cut[0] + films[i].currentTime)); } catch { /* storage blocked */ } }, { capture: true });
+  const roll = (i, go, top) => { if (run[i] === go) return; run[i] = go; const v = films[i], back = () => { if (v.currentTime > 0.05) v.currentTime = 0; }; clearTimeout(rest[i]); if (go) { if (top) back(); v.play().catch(() => { if (v.paused) run[i] = false; }); } else { v.pause(); rest[i] = setTimeout(back, 900); } };
+  // The film facing you loads first. Its neighbours wait until it can play to the end.
+  const fetchNear = (i) => { const go = () => [i + 1, i - 1].forEach((k) => { const v = films[k]; if (warm && v && v.preload !== "auto") v.preload = "auto"; }); if (films[i].readyState > 3) go(); else on(films[i], "canplaythrough", go, { once: true }); };
+  on(document, "click", (e) => { const a = e.target.closest?.('a[href^="/work/"]'); if (!a) return; const i = products.findIndex((p) => a.pathname === `/work/${p.slug}/`); if (i >= 0 && !films[i].paused) try { sessionStorage.setItem("film", ((p, t) => p.slug + " " + (p.cut[0] + ((p.cut[2] - p.cut[0] + t) % (p.cut[1] - p.cut[0]))))(products[i], films[i].currentTime)); } catch { /* storage blocked */ } }, { capture: true });
   let at0 = 0, wallH = 0, letters = []; const spot = { proof: { top: 0, h: 1 }, road: { top: 0, h: 1 }, skills: { top: 0, h: 1 }, sign: { top: 0, h: 1 } };
   let fly = false, lenis = null, pw = 1000, ph = 600, mid = 380, gone = false;
   const lay = () => {
