@@ -15,7 +15,7 @@ export function boot(root) {
   const $ = (s) => root.querySelector(s), all = (s) => [...root.querySelectorAll(s)], stop = new AbortController(), on = (t, e, f, o = {}) => t.addEventListener(e, f, { signal: stop.signal, ...o });
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches, phone = matchMedia("(max-width: 760px)"), fine = matchMedia("(hover: hover) and (pointer: fine)").matches, watch = [], timers = [];
   const see = (f, o) => { const w = new IntersectionObserver(f, o); watch.push(w); return w; };
-  const wall = $(".wall"), room = $(".room"), cards = all(".prod"), stages = all(".slab"), fields = all(".fields i"), heads = all(".prod header"), links = all(".index a"), index = $(".index"), bar = $(".bar"), nav = all(".bar nav a"), intro = $(".open"), N = cards.length;
+  const wall = $(".wall"), room = $(".room"), cards = all(".prod"), stages = all(".slab"), fields = all(".fields i"), heads = all(".prod header"), links = all(".index a"), index = $(".index"), bar = $(".bar"), nav = all(".bar nav a").filter((a) => a.getAttribute("href").startsWith("#")), intro = $(".open"), N = cards.length;
 
   // Every slab is a screen. It holds a few seconds of its film, which start on the frame its poster shows. The one facing you plays, and so do the ones going past in the opening.
   const films = stages.map((el) => el.querySelector("video")), run = films.map(() => false), rest = []; let warm = false;

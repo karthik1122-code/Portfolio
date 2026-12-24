@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { products } from "../../products";
-import { Mark, Product } from "../../parts";
+import { HANDLE, Mark, Product } from "../../parts";
 import Film from "./film";
 import { studies } from "../../studies";
 import Build from "./build";
@@ -14,13 +14,13 @@ import "./try.css";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => products.map(({ slug }) => ({ slug }));
-export async function generateMetadata({ params }) { const { slug } = await params, p = products.find((x) => x.slug === slug); return { title: `${p.name} by Karthik Uppari`, description: p.say, alternates: { canonical: `/work/${slug}/` } }; }
+export async function generateMetadata({ params }) { const { slug } = await params, p = products.find((x) => x.slug === slug); const title = `${p.name} by Karthik Uppari`, images = [{ url: `/share/${slug}.png`, width: 1200, height: 630, alt: p.say }]; return { title, description: p.say, alternates: { canonical: `/work/${slug}/` }, openGraph: { title, description: p.say, url: `/work/${slug}/`, images }, twitter: { card: "summary_large_image", creator: "@" + HANDLE, title, description: p.say, images } }; }
 
 export default async function Study({ params }) {
   const { slug } = await params, i = products.findIndex((p) => p.slug === slug), p = products[i], s = studies[slug]; if (!p) notFound(); const next = products[(i + 1) % products.length];
   return (
     <div className="home study" data-p={slug}><a className="skip" href="#how">Skip to how it’s built</a>
-      <header className="bar"><a className="me" href="/"><img src="/avatar.webp" width="64" height="64" alt="" />Karthik Uppari</a><nav aria-label="Main"><a href="/#work">Projects</a><a href="/#experience">Experience</a><a href="/#skills">Skills</a><a href="/#contact">Contact</a></nav><a className="pill" href="/assets/Karthik_Uppari_Resume.pdf">Résumé</a></header>
+      <header className="bar"><a className="me" href="/"><img src="/avatar.webp" width="64" height="64" alt="" />Karthik Uppari</a><nav aria-label="Main"><a href="/#work">Projects</a><a href="/broke/">What broke</a><a href="/#experience">Experience</a><a href="/#skills">Skills</a><a href="/#contact">Contact</a></nav><a className="pill" href="/assets/Karthik_Uppari_Resume.pdf">Résumé</a></header>
       <main>
         <section className="st-top"><h1><span className="st-name"><Mark slug={slug} />{p.name}</span><Say slug={slug}>{s.line}</Say></h1><div><p>{s.why}</p><nav aria-label={p.name + " links"}>{p.live && <a href={p.live}>Visit site</a>}<a href={p.repo}>Code</a></nav></div></section>
         <Film slug={slug} name={p.name} />
