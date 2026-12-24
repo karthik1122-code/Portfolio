@@ -2,8 +2,11 @@
 import { useEffect } from "react";
 import { demos } from "../../live/demos";
 
-/** Starts the product inside the poster above it. */
+/** Starts the product inside the box above it, as it comes into view, so its first move is seen. */
 export default function Live({ slug }) {
-  useEffect(() => { const el = document.querySelector(`[data-live="${slug}"]`); Promise.resolve().then(() => demos[slug](el)).catch((e) => { console.error(e); el.textContent = "This one didn’t start. Open the project instead."; }); }, [slug]);
+  useEffect(() => {
+    const el = document.querySelector(`[data-live="${slug}"]`), eye = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; eye.disconnect(); Promise.resolve().then(() => demos[slug](el)).catch((err) => { console.error(err); el.textContent = "This one didn’t start. Open the project instead."; }); }, { rootMargin: "0px 0px -22% 0px" });
+    eye.observe(el); return () => eye.disconnect();
+  }, [slug]);
   return null;
 }
