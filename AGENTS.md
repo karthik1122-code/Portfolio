@@ -15,7 +15,8 @@ Hard cap of 45 lines forever. Merge and prune before adding.
 - `app/live/street.js` draws the Experience street: one smart lamp per entry in `road`, lit as the auto reaches it. T-Works comes first because the headline starts at streetlights; exact months are in the résumé. The last lamp stays off until someone points at "Switch it on".
 - `/broke/` lists real bugs from `app/broke/bugs.js`: only ones written up in a repo. `scripts/share.mjs` redraws the pictures links show when shared. X handle and links live in `app/parts.jsx`.
 - `skills` in `app/products.js`: list a skill only if a repo or the résumé shows it, with the projects that use it. No TypeScript.
-- Names: Footnote (repo documind), Signoff (repo agentgate), Comeback (repo recoverflow), Dogear (repo cognispace). Old links redirect in `vercel.json` and `products.js`.
+- Names: Footnote, Signoff, Comeback and Dogear were DocuMind, AgentGate, RecoverFlow and CogniSpace. The repos carry the new names. Old links redirect in `vercel.json` and `products.js`.
+- `Find` in `parts.jsx` is the bar that stays on screen. `pulls` in `products.js` is the open source row: code I wrote for other projects, never listings of my own. The page asks GitHub for each state. `when` is the first and last commit.
 - One scroll position and one GSAP ticker drive all motion. Reduced motion shows the same content, still.
 - Every public number needs a source, a sample size and a limit. Say when something is a recording, test mode or sample data.
 - Gate before a commit: `bash scripts/audit.sh && npx tsc --noEmit && npm run build`. Push a branch. Karthik opens the PR.
