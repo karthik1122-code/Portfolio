@@ -2,7 +2,6 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "out",
-  "trailingSlash": true,
   "headers": [
     {
       "source": "/films/(.*)",
