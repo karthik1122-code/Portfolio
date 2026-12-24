@@ -27,7 +27,7 @@ export default async function Study({ params }) {
         <section className="st-try" aria-label={"Try " + p.name}><h2>Now you try it</h2><Product p={p} /><Live slug={slug} /></section>
         <Build slug={slug} steps={s.steps} />
         <section className="st-ends"><h2>What it showed</h2><Big slug={slug}>{s.big}</Big><p>{s.found}</p><div><h2>What it can’t do</h2><p>{s.limit}</p></div>
-          <p className="made">Built with {p.stack}. {p.was && `It used to be called ${p.was}, and the repo still is.`} <span>{p.live && <a href={p.live}>Open it</a>}<a href={p.repo}>Read the code</a></span></p></section>
+          <p className="made">Built with {p.stack}, {p.when.includes(" to ") ? "from " + p.when : "in " + p.when}. {p.was && `It used to be called ${p.was}.`} <span>{p.live && <a href={p.live}>Open it</a>}<a href={p.repo}>Read the code</a></span></p></section>
         <a className="st-next" data-p={next.slug} href={`/work/${next.slug}/`}><span>Next</span><b><Say slug={next.slug}>{next.name}</Say></b><img src={`/films/${next.slug}.webp`} width="1920" height="1080" alt="" loading="lazy" /></a>
       </main></div>
   );
