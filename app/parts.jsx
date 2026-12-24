@@ -1,5 +1,5 @@
 import { marks } from "./marks";
-export const EMAIL = "upparikarthik505@gmail.com", CV = "/assets/Karthik_Uppari_Resume.pdf", GITHUB = "https://github.com/karthik1122-code", LINKEDIN = "https://linkedin.com/in/karthik-uppari-4005a7373", HANDLE = "karthiktests", X = "https://x.com/" + HANDLE;
+export const EMAIL = "upparikarthik505@gmail.com", CV = "/assets/Karthik_Uppari_Resume.pdf", GITHUB = "https://github.com/karthik1122-code", LINKEDIN = "https://linkedin.com/in/karthik-uppari-4005a7373", HANDLE = "karthik_uppari", X = "https://x.com/" + HANDLE;
 export const Mark = ({ slug }) => <svg className="mark" viewBox="0 0 32 32" aria-hidden="true" dangerouslySetInnerHTML={{ __html: marks[slug] }} />;
 const Roll = ({ children }) => <span className="roll" data-t={children}><span>{children}</span></span>;
 /** One project on the ring: a screen that plays its film when it faces you. */
