@@ -1,0 +1,12 @@
+// The picture a link shows when it's shared: one per project, one for "What broke", one for the home page.
+// npm run build, serve ./out, then: SITE=http://localhost:4100 node scripts/share.mjs
+import { chromium } from "playwright"; import { products } from "../app/products.js"; import { studies } from "../app/studies.js"; import { marks } from "../app/marks.js"; import fs from "node:fs";
+const SITE = process.env.SITE ?? "http://localhost:4100", b = await chromium.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome" }), p = await b.newPage({ viewport: { width: 1200, height: 630 } });
+fs.mkdirSync("public/share", { recursive: true });
+const css = `<style>body{overflow:hidden}.card{position:fixed;inset:0;z-index:99;background:var(--c1);color:var(--t1);padding:46px 56px;font-family:"Mona"}.card>p{display:flex;align-items:center;gap:14px;font-size:31px;font-weight:500;letter-spacing:-.02em}.card>p span{margin-left:auto;opacity:.72;font-size:26px}.card h1{font-family:var(--pf);font-weight:600;font-size:66px;line-height:1.02;letter-spacing:-.045em;margin:24px 0 0;max-width:15.4em;text-wrap:balance}.card[data-p=footnote] h1{font-family:"Instrument Serif";font-weight:400;letter-spacing:-.02em;font-size:76px}.card img{position:absolute;right:56px;top:272px;width:900px;border-radius:26px 26px 0 0}.card[data-p=footnote] img{box-shadow:0 0 0 1px #0d332526}.card .shown{position:absolute;left:0;right:0;top:178px;margin:0;padding:0 56px;font-size:134px}</style>`;
+const mark = (s) => `<svg class="mark" viewBox="0 0 32 32">${marks[s]}</svg>`, me = "<span>Karthik Uppari</span>";
+await p.goto(SITE + "/broke/");
+const draw = async (name, html) => { await p.evaluate((h) => { document.body.innerHTML = h; }, css + html); await p.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())])); await p.waitForTimeout(250); await p.screenshot({ path: `public/share/${name}.png` }); };
+for (const { slug, name } of products) await draw(slug, `<div class="card" data-p="${slug}"><p>${mark(slug)}${name}${me}</p><h1>${studies[slug].line}</h1><img src="/films/${slug}.webp"></div>`);
+await draw("broke", `<div class="card broke" data-p="comeback"><p>What broke, and what fixed it${me}</p><div class="shown"><p>Insufficient <mark>fund</mark>s</p><p>Re<mark class="bad">fund</mark> processed</p></div></div>`);
+await p.goto(SITE); await p.waitForTimeout(6000); await p.screenshot({ path: "public/og.png" }); await b.close();

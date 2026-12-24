@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { products, road, skills } from "./products";
-import { CV, EMAIL, Mark, Slab } from "./parts";
+import { CV, EMAIL, GITHUB, LINKEDIN, Mark, Slab, X } from "./parts";
 import { boot } from "./live/boot";
 import "./live/worlds.css";
 import "./home.css";
@@ -17,12 +17,12 @@ export default function Home() {
     const keys = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); const d = dialog.current; if (d.open) d.close(); else { setQuery(""); d.showModal(); } } };
     addEventListener("keydown", keys); return () => removeEventListener("keydown", keys);
   }, []);
-  const places = [...products.map((p) => [p.name, p.kind, "#" + p.slug]), ["Proof", "Every test as a dot", "#proof"], ["Experience", "From streetlights to AI", "#experience"], ["Skills", "What I can do", "#skills"], ["Contact", EMAIL, "#contact"], ["Résumé", "PDF", CV]];
+  const places = [...products.map((p) => [p.name, p.kind, "#" + p.slug]), ["Proof", "Every test as a dot", "#proof"], ["What broke", "Seven real bugs", "/broke/"], ["Experience", "From streetlights to AI", "#experience"], ["Skills", "What I can do", "#skills"], ["Contact", EMAIL, "#contact"], ["Résumé", "PDF", CV]];
   const found = places.filter((p) => (p[0] + p[1]).toLowerCase().includes(query.trim().toLowerCase()));
   return (
     <div ref={root} className="home">
       <a className="skip" href="#signoff">Skip to the work</a>
-      <header className="bar"><a className="me" href="#top"><img src="/avatar.webp" width="64" height="64" alt="" />Karthik Uppari</a><nav aria-label="Main"><a href="#signoff"><Roll>Projects</Roll></a><a href="#experience"><Roll>Experience</Roll></a><a href="#skills"><Roll>Skills</Roll></a><a href="#contact"><Roll>Contact</Roll></a><button type="button" onClick={() => { setQuery(""); dialog.current.showModal(); }}><Roll>Search</Roll></button></nav><a className="pill" href={CV}><Roll>Résumé</Roll></a></header>
+      <header className="bar"><a className="me" href="#top"><img src="/avatar.webp" width="64" height="64" alt="" />Karthik Uppari</a><nav aria-label="Main"><a href="#signoff"><Roll>Projects</Roll></a><a href="/broke/"><Roll>What broke</Roll></a><a href="#experience"><Roll>Experience</Roll></a><a href="#skills"><Roll>Skills</Roll></a><a href="#contact"><Roll>Contact</Roll></a><button type="button" onClick={() => { setQuery(""); dialog.current.showModal(); }}><Roll>Search</Roll></button></nav><a className="pill" href={CV}><Roll>Résumé</Roll></a></header>
 
       <main>
         <section className="wall" id="work" aria-label="Projects"><div className="room"><div className="fields" aria-hidden="true">{products.map((p) => <i key={p.slug} data-p={p.slug} />)}</div>
@@ -44,7 +44,7 @@ export default function Home() {
 
         <section className="end" id="contact" aria-label="Contact"><h2>If you’re building something that has to work, <span>I’d like to help build it and test it.</span></h2>
           <p className="go"><a className="btn light" href={"mailto:" + EMAIL}>{EMAIL}</a><button id="copy" className="btn glass" type="button">Copy the address</button></p>
-          <footer><a href="https://github.com/karthik1122-code">GitHub</a><a href="https://linkedin.com/in/karthik-uppari-4005a7373">LinkedIn</a><a href={CV}>Résumé</a><span className="clock" /><a href="#top">Back to the top</a></footer>
+          <footer><a href={GITHUB}>GitHub</a><a href={LINKEDIN}>LinkedIn</a><a href={X}>X</a><a href="/broke/">What broke</a><a href={CV}>Résumé</a><span className="clock" /><a href="#top">Back to the top</a></footer>
           <div className="sign" aria-hidden="true"><div className="big"><Letters text="Karthik Uppari" /></div><div className="big lit"><Letters text="Karthik Uppari" /></div></div></section>
       </main>
 
