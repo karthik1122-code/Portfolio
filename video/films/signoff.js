@@ -22,7 +22,7 @@ const CUR = `<svg viewBox="0 0 24 24"><path d="M5 3l14 8.2-6.3 1.5-3 6z" fill="#
 const lift = (tl, e, at, st = 0.035) => { span(tl, e, at); e.dataset.at = String(at); tl.fromTo(e.querySelectorAll("i"), { opacity: 0, y: 26, filter: "blur(16px)", color: "#8b6bff" }, { opacity: 1, y: 0, filter: "blur(0px)", color: e.classList.contains("dk") ? "#140d2b" : "#ffffff", duration: 0.7, stagger: st }, at); };
 const gone = (tl, e, at) => { const a = +(e.dataset.at ?? at); if (!e.classList.contains("still")) drift(tl, e, a, at + 0.8, 1 + 0.02 * (at + 0.8 - a), e.classList.contains("cap") ? "0 50%" : "50% 50%"); tl.to(e.querySelectorAll("i"), { opacity: 0, filter: "blur(14px)", y: -18, duration: 0.35, stagger: 0.012, ease: "power2.in" }, at); hide(tl, e, at + 0.8); };
 
-export default { quality: { fps: 30, subs: 5, shutter: 0.5 }, dur: 25.2, poster: 13.35, css, build(root, tl) {
+export default { quality: { fps: 60, subs: 2, shutter: 0.5 }, dur: 25.2, poster: 13.35, css, build(root, tl) {
   const halo = el(root, "halo"), dust = canvas(root, "dust"), dr = rng(77), motes = Array.from({ length: 70 }, () => [dr() * W, dr() * H, 0.3 + dr() ** 2 * 2.6, dr() * 6.3]), l1 = chars(root, "ln still", "Your AI agent wants to", "top:470px"); lift(tl, l1, 0.25);
   // the track
   const tk = el(root, "tk"), says = ["read a file", "email the team", "run rm -rf /", "refund ₹5,000"], its = says.map((s) => el(tk, "it", s)); let x = 0; const mid = its.map((e) => { const w = e.offsetWidth, m = x + w / 2; e.dataset.w = w; e.dataset.x = x; x += w + 210; return m; });
