@@ -75,7 +75,9 @@ export function boot(root) {
   let lx = 0.5, ly = 0.5, tx = 0.5, ty = 0.5, held = false; const weights = []; if (fine) { on($(".end"), "pointermove", (e) => { const r = sign.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height; held = true; }); on($(".end"), "pointerleave", () => { held = false; }); }
 
   const field = dots($("#dots")), says = all(".says p"), proof = $(".proof"), road = $(".road"), stops = all(".stops li"), sky = $(".road h2"), town = street($("#street"), stops.length); let asked = false, mx = -999, my = -999, ex = 0.5, ey = 0.44, gx = 0.5, gy = 0.44; town.lay(); document.fonts.ready.then(() => field.lay());
-  let w = innerWidth; on(window, "resize", () => { lay(); if (innerWidth !== w || !phone.matches) { w = innerWidth; field.lay(); town.lay(); } }); on(proof, "pointermove", (e) => { mx = e.clientX; my = e.clientY; }); on(proof, "pointerleave", () => { mx = my = -999; }); if (fine) on(room, "pointermove", (e) => { gx = 0.5 + (e.clientX / innerWidth - 0.5) * 0.16; gy = 0.44 + (e.clientY / innerHeight - 0.5) * 0.12; });
+  let w = innerWidth, redraw; on(window, "resize", () => { lay(); if (innerWidth !== w || !phone.matches) { w = innerWidth; clearTimeout(redraw); redraw = setTimeout(() => { field.lay(); town.lay(); }, 120); } });
+  // A computer that wakes from sleep can hand back empty canvases.
+  on($("#street"), "contextrestored", () => town.lay()); on($("#dots"), "contextrestored", () => field.lay()); on(proof, "pointermove", (e) => { mx = e.clientX; my = e.clientY; }); on(proof, "pointerleave", () => { mx = my = -999; }); if (fine) on(room, "pointermove", (e) => { gx = 0.5 + (e.clientX / innerWidth - 0.5) * 0.16; gy = 0.44 + (e.clientY / innerHeight - 0.5) * 0.12; });
   const show = { in: 0 }; gsap.to(show, { in: 1, duration: 2.2, ease: "expo.out", delay: 0.1 }); let at = -2, seen = "";
   const step = 38 * Math.PI / 180;
 
