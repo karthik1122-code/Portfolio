@@ -37,7 +37,7 @@ export default function Home() {
       <main>
         <section className="wall" id="work" aria-label="Projects"><div className="room"><div className="fields" aria-hidden="true">{products.map((p) => <i key={p.slug} data-p={p.slug} />)}</div>
           <div className="open" id="top"><h1><span className="sr">Karthik Uppari. </span>I build AI products <span>and test them until the numbers hold up.</span></h1>
-            <div className="foot"><div className="who"><img src="/avatar.webp" width="160" height="160" alt="" /><p aria-hidden="true">Karthik Uppari</p></div><p>I’m a second-year CS student in Hyderabad, looking for an internship. These eight all run. Open one, watch it, then break it.</p><p className="go"><a className="btn light" href="#signoff"><Roll>See the work</Roll></a><a className="btn glass" href={"mailto:" + EMAIL}><Roll>Email me</Roll></a></p></div></div>
+            <div className="foot"><div className="who"><img src="/avatar.webp" width="160" height="160" alt="" /><p aria-hidden="true">Karthik Uppari</p></div><p>I’m a second-year CS student in Hyderabad, looking for an internship in AI engineering or backend. These eight all run. Open one, watch it, then break it.</p><p className="go"><a className="btn light" href="#signoff"><Roll>See the work</Roll></a><a className="btn glass" href={"mailto:" + EMAIL}><Roll>Email me</Roll></a></p></div></div>
           {products.map((p) => <Slab p={p} key={p.slug} />)}
           <span className="peek" aria-hidden="true">Watch and try</span>
           <nav className="index" aria-label="Jump to a project">{products.map((p) => <a key={p.slug} href={"#" + p.slug}>{p.name}</a>)}</nav></div></section>
