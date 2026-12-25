@@ -1,12 +1,16 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { products, pulls, road, skills } from "./products";
 import { CV, EMAIL, Find, GITHUB, LINKEDIN, Mark, Slab, X } from "./parts";
 import { boot } from "./live/boot";
+import { early, long } from "./live/size";
 import "./live/worlds.css";
 import "./home.css";
 
 const Letters = ({ text }) => <>{text.split(" ").map((w, i) => <span className="nw" key={i}>{Array.from(w, (c, j) => <i key={j}>{c}</i>)}</span>)}</>;
+
+/** Words that rise one after another, from the nth. */
+const Rise = ({ text, from = 0 }) => <>{text.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span className="rw"><span className="rw-i" style={/** @type {any} */ ({ "--i": from + i })}>{w}</span></span></Fragment>)}</>;
 
 const Roll = ({ children }) => <span className="roll" data-t={children}><span>{children}</span></span>;
 
@@ -28,7 +32,7 @@ export default function Home() {
   const places = [...products.map((p) => [p.name, p.kind, "#" + p.slug]), ["Proof", "Every test as a dot", "#proof"], ["What broke", "Seven real bugs", "/broke/"], ["Experience", "From streetlights to AI", "#experience"], ["Skills", "What I can do", "#skills"], ["Contact", EMAIL, "#contact"], ["Résumé", "PDF", CV]];
   const found = places.filter((p) => (p[0] + p[1]).toLowerCase().includes(query.trim().toLowerCase()));
   return (
-    <div ref={root} className="home">
+    <div ref={root} className="home" suppressHydrationWarning><script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: early(long(products.length)) }} />
       <a className="skip" href="#signoff">Skip to the work</a>
       <header className="bar"><a className="me" href="#top"><img src="/avatar.webp" width="64" height="64" alt="" />Karthik Uppari</a><nav aria-label="Main"><a href="#signoff"><Roll>Projects</Roll></a><a href="/broke/"><Roll>What broke</Roll></a><a href="#experience"><Roll>Experience</Roll></a><a href="#skills"><Roll>Skills</Roll></a><a href="#contact"><Roll>Contact</Roll></a><button type="button" onClick={() => { setQuery(""); dialog.current.showModal(); }}><Roll>Search</Roll></button></nav><a className="pill" href={CV}><Roll>Résumé</Roll></a></header>
 
@@ -36,7 +40,7 @@ export default function Home() {
 
       <main>
         <section className="wall" id="work" aria-label="Projects"><div className="room"><div className="fields" aria-hidden="true">{products.map((p) => <i key={p.slug} data-p={p.slug} />)}</div>
-          <div className="open" id="top"><h1><span className="sr">Karthik Uppari. </span>I build AI products <span>and test them until the numbers hold up.</span></h1>
+          <div className="open" id="top"><h1><span className="sr">Karthik Uppari. </span><Rise text="I build AI products" /> <span><Rise text="and test them until the numbers hold up." from={4} /></span></h1>
             <div className="foot"><div className="who"><img src="/avatar.webp" width="160" height="160" alt="" /><p aria-hidden="true">Karthik Uppari</p></div><p>I’m a second-year CS student in Hyderabad, looking for an internship in AI engineering or backend. These eight all run. Open one, watch it, then break it.</p><p className="go"><a className="btn light" href="#signoff"><Roll>See the work</Roll></a><a className="btn glass" href={"mailto:" + EMAIL}><Roll>Email me</Roll></a></p></div></div>
           {products.map((p) => <Slab p={p} key={p.slug} />)}
           <span className="peek" aria-hidden="true">Watch and try</span>

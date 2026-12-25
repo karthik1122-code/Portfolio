@@ -2,6 +2,7 @@ import gsap from "gsap";
 import Lenis from "lenis";
 import { old, products, servers } from "../products";
 import { dots } from "./dots";
+import { long, size } from "./size";
 import { street } from "./street";
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), smooth = (t) => t * t * (3 - 2 * t), silk = (t) => t * t * t * (t * (t * 6 - 15) + 10);
@@ -24,10 +25,10 @@ export function boot(root) {
   const fetchNear = (i) => { const go = () => [i + 1, i - 1].forEach((k) => { const v = films[k]; if (warm && v && v.preload !== "auto") v.preload = "auto"; }); if (films[i].readyState > 3) go(); else on(films[i], "canplaythrough", go, { once: true }); };
   on(document, "click", (e) => { const a = e.target.closest?.('a[href^="/work/"]'); if (!a) return; const i = products.findIndex((p) => a.pathname === `/work/${p.slug}/`); if (i >= 0 && !films[i].paused) try { sessionStorage.setItem("film", ((p, t) => p.slug + " " + (p.cut[0] + ((p.cut[2] - p.cut[0] + t) % (p.cut[1] - p.cut[0]))))(products[i], films[i].currentTime)); } catch { /* storage blocked */ } }, { capture: true });
   let at0 = 0, wallH = 0, letters = []; const spot = { proof: { top: 0, h: 1 }, road: { top: 0, h: 1 }, skills: { top: 0, h: 1 }, sign: { top: 0, h: 1 } };
-  let fly = false, lenis = null, pw = 1000, ph = 600, mid = 380, gone = false;
+  let fly = root.classList.contains("fly"), lenis = null, pw = 1000, ph = 600, mid = 380, gone = false; root.dataset.on = "1";
   const lay = () => {
-    const can = !still && innerWidth >= 1000 && innerHeight >= 620; if (can !== fly) { fly = can; root.classList.toggle("fly", fly); if (!fly) { stages.forEach((s) => { s.style.transform = s.style.visibility = ""; s.tabIndex = 0; s.classList.remove("front"); }); root.style.removeProperty("--ink"); root.style.removeProperty("--on-ink"); heads.forEach((h) => { h.style.cssText = ""; h.inert = false; }); intro.style.cssText = ""; intro.inert = false; } }
-    if (fly) { const free = innerHeight - 280; pw = Math.min(innerWidth * 0.68, (free * 16) / 9); ph = (pw * 9) / 16; mid = 72 + free / 2; } if (!fly) return; root.style.setProperty("--long", (N + 1.35) * 100 + "svh"); room.style.setProperty("--pw", pw + "px"); room.style.setProperty("--ph", ph + "px"); room.style.setProperty("--cy", mid + "px");
+    const q = size(), can = !!q; if (can !== fly) { fly = can; root.classList.toggle("fly", fly); if (!fly) { stages.forEach((s) => { s.style.transform = s.style.visibility = ""; s.tabIndex = 0; s.classList.remove("front"); }); root.style.removeProperty("--ink"); root.style.removeProperty("--on-ink"); heads.forEach((h) => { h.style.cssText = ""; h.inert = false; }); intro.style.cssText = ""; intro.inert = false; } }
+    if (!q) return; ({ pw, ph, mid } = q); root.style.setProperty("--long", long(N)); room.style.setProperty("--pw", pw + "px"); room.style.setProperty("--ph", ph + "px"); room.style.setProperty("--cy", mid + "px");
   };
   lay();
   // Where things are on the page. Read when the layout changes, never while it moves.
@@ -54,9 +55,9 @@ export function boot(root) {
   if (/\.vercel\.app$/.test(location.hostname)) timers.push(setTimeout(() => { try { if (sessionStorage.getItem("knock")) return; sessionStorage.setItem("knock", "1"); } catch { /* storage blocked */ } for (const u of servers) fetch(u, { mode: "no-cors", cache: "no-store" }).catch(() => {}); }, 2500)); 
   const near = see((list) => list.forEach((e) => { if (!fly) roll(stages.indexOf(e.target), e.isIntersecting); }), { threshold: 0.6 }); stages.forEach((el) => near.observe(el));
 
-  // Headlines rise word by word.
+  // Headlines rise word by word. The first one does it in CSS, so it never waits for this file.
   const rise = see((list) => list.forEach((e) => { if (!e.isIntersecting) return; rise.unobserve(e.target); gsap.to(e.target.querySelectorAll(".rw-i"), { yPercent: 0, duration: 1, stagger: 0.045, ease: "expo.out" }); }), { threshold: 0.3 });
-  all("h1, .road h2, .skills h2, .end h2").forEach((h) => { [...h.childNodes].forEach((node) => { if (node.nodeType === 1 && node.classList.contains("sr")) return; const words = (t) => t.split(" ").flatMap((w, i, a) => { const gap = i < a.length - 1 ? [" "] : []; if (!w) return gap; const o = document.createElement("span"), n = document.createElement("span"); o.className = "rw"; n.className = "rw-i"; n.textContent = w; o.append(n); return [o, ...gap]; }); if (node.nodeType === 3) node.replaceWith(...words(node.textContent)); else node.replaceChildren(...words(node.textContent)); }); gsap.set(h.querySelectorAll(".rw-i"), { yPercent: 112 }); rise.observe(h); });
+  all(".road h2, .skills h2, .end h2").forEach((h) => { [...h.childNodes].forEach((node) => { if (node.nodeType === 1 && node.classList.contains("sr")) return; const words = (t) => t.split(" ").flatMap((w, i, a) => { const gap = i < a.length - 1 ? [" "] : []; if (!w) return gap; const o = document.createElement("span"), n = document.createElement("span"); o.className = "rw"; n.className = "rw-i"; n.textContent = w; o.append(n); return [o, ...gap]; }); if (node.nodeType === 3) node.replaceWith(...words(node.textContent)); else node.replaceChildren(...words(node.textContent)); }); gsap.set(h.querySelectorAll(".rw-i"), { yPercent: 112 }); rise.observe(h); });
 
   // Drag the wall sideways, or press a screen at the side to go to it.
   let grab = null;
