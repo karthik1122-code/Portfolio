@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** A headline that arrives in its project's own way, once, when it's on screen. */
@@ -21,4 +21,9 @@ export function Big({ slug, children }) {
     wake.observe(el); return () => { gone = true; wake.disconnect(); off(); };
   }, [slug]);
   return <div className="st-big"><strong ref={text} style={/** @type {any} */ ({ "--ch": children.length })}>{children}</strong><canvas ref={art} aria-hidden="true" /></div>;
+}
+/** Copies the commands as one line, and says so. */
+export function Copy({ text }) {
+  const [said, say] = useState("Copy the command");
+  return <button type="button" aria-live="polite" onClick={async () => { try { await navigator.clipboard.writeText(text); say("Copied"); } catch { say("Couldn’t copy"); } setTimeout(() => say("Copy the command"), 1800); }}>{said}</button>;
 }

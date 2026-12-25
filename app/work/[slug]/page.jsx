@@ -5,7 +5,7 @@ import Film from "./film";
 import { studies } from "../../studies";
 import Build from "./build";
 import Live from "./live";
-import { Say, Big } from "./words";
+import { Say, Big, Copy } from "./words";
 import "../../live/worlds.css";
 import "../../home.css";
 import "./study.css";
@@ -27,6 +27,7 @@ export default async function Study({ params }) {
         <section className="st-try" aria-label={"Try " + p.name}><h2>Now you try it</h2><Product p={p} /><Live slug={slug} /></section>
         <Build slug={slug} steps={s.steps} />
         <section className="st-ends"><h2>What it showed</h2><Big slug={slug}>{s.big}</Big><p>{s.found}</p><div><h2>What it can’t do</h2><p>{s.limit}</p></div>
+          <div className="st-run"><h2>Check it yourself</h2><pre tabIndex={0} aria-label="Commands to run"><code>{`git clone ${p.repo}\ncd ${p.repo.split("/").pop()}\n${s.run}`}</code></pre><p>{s.see} If yours is different, <a href={`mailto:upparikarthik505@gmail.com?subject=${encodeURIComponent(p.name + " gave me a different result")}`}>tell me</a>.</p><Copy text={`git clone ${p.repo} && cd ${p.repo.split("/").pop()} && ${s.run}`} /></div>
           <p className="made">Built with {p.stack}, {p.when.includes(" to ") ? "from " + p.when : "in " + p.when}. {p.was && `It used to be called ${p.was}.`} <span>{p.live && <a href={p.live}>Open it</a>}<a href={p.repo}>Read the code</a></span></p></section>
         <a className="st-next" data-p={next.slug} href={`/work/${next.slug}/`}><span>Next</span><b><Say slug={next.slug}>{next.name}</Say></b><img src={`/films/${next.slug}.webp`} width="1920" height="1080" alt="" loading="lazy" /></a>
       </main></div>
