@@ -16,7 +16,7 @@ Hard cap of 45 lines forever. Merge and prune before adding.
 - `/broke/` lists real bugs from `app/broke/bugs.js`: only ones written up in a repo. `scripts/share.mjs` redraws the pictures links show when shared. X handle and links live in `app/parts.jsx`.
 - `skills` in `app/products.js`: list a skill only if a repo or the résumé shows it, with the projects that use it. No TypeScript.
 - Names: Footnote, Signoff, Comeback and Dogear were DocuMind, AgentGate, RecoverFlow and CogniSpace. The repos carry the new names. Old links redirect in `vercel.json` and `products.js`.
-- `Find` in `parts.jsx` is the bar that stays on screen. `pulls` in `products.js` is the open source row: code I wrote for other projects, never listings of my own. The page asks GitHub for each state. `when` is the first and last commit.
+- `Find` in `parts.jsx` is the bar that stays on screen. `when` is the first and last commit.
 - `app/live/size.js` decides wall or column. It also runs inline in `page.jsx` before the first paint, so a laptop never shows the column first. Keep `size` free of anything outside itself.
 - One scroll position and one GSAP ticker drive all motion. Reduced motion shows the same content, still.
 - `run` and `see` in `app/studies.js` are the command a visitor can paste and what it prints. Run it from a fresh clone before changing either, or the number above it.
