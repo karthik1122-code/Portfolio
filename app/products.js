@@ -20,13 +20,6 @@ export const road = [
   ["2025 to 2029", "NIAT, Hyderabad", "B.Tech, Computer Science (AI/ML)", "9.52 SGPA in semester 3."],
   ["2026", "Eight products", "Built, tested and online", "The ones you just scrolled past."],
 ];
-/** Pull requests to projects that aren't mine. The page asks GitHub for the state, so "in review" turns into "merged" by itself.
- * @type {Array<[string, string, number, string]>} */
-export const pulls = [
-  ["OpenTelemetry", "open-telemetry/opentelemetry-python-contrib", 5519, "Tests for its CLI tracing"],
-  ["OpenTelemetry", "open-telemetry/opentelemetry-python-contrib", 5524, "Same tests, async version"],
-  ["Kubeflow", "kubeflow/sdk", 1116, "Tests for its tuning helpers"],
-];
 /** Every skill, with the products whose code uses it. One without a product is coursework or everyday work.
  * @type {Array<[string, string[][]]>} */
 export const skills = [
