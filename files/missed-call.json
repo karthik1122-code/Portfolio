@@ -1,0 +1,201 @@
+{
+  "id": "568cb357a64e3a55",
+  "name": "Turn a missed call into a booking",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Turn a missed call into a booking\nPress **Execute workflow**. Two sample calls go in. It works out the job, finds a gap in the diary and writes the text.\n\n**To use it for real**, swap *Sample calls* for your phone service, *Find a gap* for Google Calendar, and join the last step to WhatsApp.",
+        "height": 300,
+        "width": 380,
+        "color": 4
+      },
+      "id": "762247b8-d7ea-5d34-a31a-ee66547f05ea",
+      "name": "Read me first",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "4d81ce24-b2c6-52c5-b845-c28bb550fbf0",
+      "name": "Press to run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Swap this for your phone service's transcript. The people and numbers are made up.\nreturn [\n  { json: { from: '+44 7700 900112', said: \"Hi, it's Ros from 11 Mill Lane. The beech hedge at the back needs cutting, it's about 14 metres. Thursday would be good if you can.\" } },\n  { json: { from: '+44 7700 900145', said: \"Hello, this is Dev. Two fence panels came down in the wind. Any day is fine.\" } },\n];\n"
+      },
+      "id": "129e62fe-470a-5829-a7dc-662fbc22bbe1",
+      "name": "Sample calls",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// An AI step does this better for real calls. These rules cover the sample.\nconst jobs = { hedge: 2, fence: 3, lawn: 1, pond: 3, tree: 4 };\nconst days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];\nreturn $input.all().map(({ json }) => {\n  const t = json.said.toLowerCase();\n  const job = Object.keys(jobs).find((j) => t.includes(j)) || null;\n  return { json: { from: json.from, name: (json.said.match(/(?:it's|this is)\\s+([A-Z][a-z]+)/) || [])[1] || 'there', job, hours: job ? jobs[job] : null, wants: days.findIndex((d) => t.includes(d)) } };\n});\n"
+      },
+      "id": "7abd74da-ff67-594e-b93d-48a5826f7589",
+      "name": "What do they need?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Swap \"busy\" for a Google Calendar step. Days are Monday 20 to Friday 24 April 2026, 8:00 to 16:00.\nconst busy = { '2026-04-20': [[8, 16]], '2026-04-21': [[8, 12]], '2026-04-22': [[8, 16]], '2026-04-23': [[8, 10], [13, 16]], '2026-04-24': [[9, 14]] };\nconst free = (day, hours) => { for (let h = 8; h + hours <= 16; h++) if (busy[day].every(([a, b]) => h + hours <= a || h >= b)) return h; return null; };\nreturn $input.all().map(({ json }) => {\n  if (!json.job) return { json: { ...json, day: null, hour: null } };\n  const list = Object.keys(busy), wanted = list.filter((d) => new Date(d + 'T12:00:00Z').getUTCDay() === json.wants);\n  for (const day of [...wanted, ...list.filter((d) => !wanted.includes(d))]) {\n    const hour = free(day, json.hours);\n    if (hour !== null) { busy[day].push([hour, hour + json.hours]); return { json: { ...json, day, hour } }; }\n  }\n  return { json: { ...json, day: null, hour: null } };\n});\n"
+      },
+      "id": "7605bfb3-9355-5324-a378-d7a2bf6d508f",
+      "name": "Find a gap",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.day }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9b5bd9e8-6305-5099-a747-3c8faa930520",
+      "name": "Found one?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Join this to WhatsApp or SMS, and to Google Calendar (\"Create event\").\nreturn $input.all().map(({ json }) => {\n  const when = new Date(json.day + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });\n  return { json: { to: json.from, text: `Hi ${json.name}, sorry I missed you. I can come about the ${json.job} on ${when} at ${json.hour}:00. Does that work? Reply yes and it's booked.` } };\n});\n"
+      },
+      "id": "d9277db8-f69c-522e-a12a-c877ad7f1101",
+      "name": "Text to the customer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({ json }) => ({ json: { to: 'you', text: `${json.name} rang from ${json.from}. I couldn't find a time, so please ring them back.` } }));\n"
+      },
+      "id": "70eae8a9-3a0f-5416-9569-dc36f8e5d10b",
+      "name": "Ask me to ring back",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Press to run": {
+      "main": [
+        [
+          {
+            "node": "Sample calls",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample calls": {
+      "main": [
+        [
+          {
+            "node": "What do they need?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "What do they need?": {
+      "main": [
+        [
+          {
+            "node": "Find a gap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find a gap": {
+      "main": [
+        [
+          {
+            "node": "Found one?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Found one?": {
+      "main": [
+        [
+          {
+            "node": "Text to the customer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask me to ring back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

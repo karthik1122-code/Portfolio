@@ -1,0 +1,184 @@
+{
+  "id": "489eb4d6a8ae8a56",
+  "name": "Remind late payers kindly",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Remind late payers kindly\nPress **Execute workflow**. Five sample invoices go in. The late ones get a reminder that suits how late they are, and very late ones come to you instead.\n\n**To use it for real**, swap *Sample invoices* for Xero, QuickBooks or Stripe, start it with a *Schedule* step, and join *Write it kindly* to Gmail.",
+        "height": 300,
+        "width": 380,
+        "color": 4
+      },
+      "id": "7866251a-6287-539c-abdd-916be2ce7e9b",
+      "name": "Read me first",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d188fa06-7287-52ff-9a61-9638bdb21c41",
+      "name": "Press to run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Swap this for Xero, QuickBooks or Stripe. \"today\" is fixed so the sample always gives the same answer.\nconst today = '2026-04-20';\nreturn [\n  { json: { today, customer: 'Priya', number: '101', amount: 240, due: '2026-04-16', paid: false } },\n  { json: { today, customer: 'Tom', number: '088', amount: 1150, due: '2026-03-28', paid: false } },\n  { json: { today, customer: 'Ana', number: '104', amount: 90, due: '2026-04-28', paid: false } },\n  { json: { today, customer: 'Leo', number: '079', amount: 600, due: '2026-02-15', paid: false } },\n  { json: { today, customer: 'Mei', number: '095', amount: 310, due: '2026-04-01', paid: true } },\n];\n"
+      },
+      "id": "5cab722f-602c-5cd2-ab35-3719b532a416",
+      "name": "Sample invoices",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({ json }) => ({ json: { ...json, daysLate: Math.round((Date.parse(json.today) - Date.parse(json.due)) / 86400000) } }));\n"
+      },
+      "id": "f35ab9ea-c592-54c7-83ba-346c8c469900",
+      "name": "How late?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a",
+              "leftValue": "={{ $json.daysLate }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "b",
+              "leftValue": "={{ $json.paid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4e3393ec-fda1-5708-978d-f28d9bffe346",
+      "name": "Late and unpaid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Three tones: a nudge, a clear ask, and one that goes to you first.\nreturn $input.all().map(({ json }) => {\n  const amount = '£' + json.amount.toLocaleString('en-GB');\n  if (json.daysLate > 45) return { json: { customer: json.customer, daysLate: json.daysLate, sendTo: 'you', text: `${json.customer} is ${json.daysLate} days late with ${amount}. I've stopped the reminders. Would you like to ring them?` } };\n  const text = json.daysLate <= 14\n    ? `Hi ${json.customer}, invoice ${json.number} for ${amount} was due on ${json.due}. It may have slipped past you. Could you take a look when you get a minute?`\n    : `Hi ${json.customer}, invoice ${json.number} for ${amount} is now ${json.daysLate} days late. Can you tell me which day it will be paid? If something's wrong with it, just say.`;\n  return { json: { customer: json.customer, daysLate: json.daysLate, sendTo: 'customer', text } };\n});\n"
+      },
+      "id": "b7711a03-9088-5def-a193-57f8c46531a6",
+      "name": "Write it kindly",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "2033202e-6fb0-520d-815a-ecc5c297a9f6",
+      "name": "Nothing to do",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Press to run": {
+      "main": [
+        [
+          {
+            "node": "Sample invoices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample invoices": {
+      "main": [
+        [
+          {
+            "node": "How late?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "How late?": {
+      "main": [
+        [
+          {
+            "node": "Late and unpaid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Late and unpaid?": {
+      "main": [
+        [
+          {
+            "node": "Write it kindly",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nothing to do",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

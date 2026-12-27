@@ -1,0 +1,200 @@
+{
+  "id": "1b8d2be7a93c0a54",
+  "name": "Check a bill against the order",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Check a bill against the order\nPress **Execute workflow**. It reads three sample bills, compares each with your order and writes a message for the ones that don't match.\n\n**To use it for real**, swap *Sample bills* for Gmail, *Find the order* for Google Sheets, and join the last two steps to a sheet and to WhatsApp or email.\n\nIt never pays anybody.",
+        "height": 300,
+        "width": 380,
+        "color": 4
+      },
+      "id": "f5c9c8ef-a43a-5579-a14f-f6dd536590af",
+      "name": "Read me first",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c23f25c0-dc31-5b90-b64c-f80f9ec0bf07",
+      "name": "Press to run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Swap this step for a Gmail step (\"Message received\") when it's joined to a real inbox.\nreturn [\n  { json: { text: 'Carrow Timber\\nInvoice 00913\\nOak boards 940.00\\nDelivery 60.00\\nVAT 264.00\\nTotal £1,264.00\\nDue 30 April 2026' } },\n  { json: { text: 'Mill & Sons\\nInvoice 2207\\nFlour, 2 sacks\\nTotal £48.20\\nDue 12 April 2026' } },\n  { json: { text: 'Dale Electrics\\nInvoice A-118\\nCall-out and parts\\nTotal £310.00\\nDue 1 May 2026' } },\n];\n"
+      },
+      "id": "2ff0908a-48a2-51ed-b98e-3aec0f1bd60a",
+      "name": "Sample bills",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// An AI step can go here for photos and messy layouts. These rules are enough for plain text.\nreturn $input.all().map(({ json }) => {\n  const lines = json.text.split('\\n').map((l) => l.trim()).filter(Boolean);\n  const find = (re) => (json.text.match(re) || [])[1] || null;\n  const total = find(/^total\\s*£?\\s*([\\d,]+\\.\\d{2})/im);\n  return { json: { supplier: lines[0], number: find(/invoice\\s+(\\S+)/i), total: total ? Number(total.replace(/,/g, '')) : null, due: find(/^due\\s+(.+)$/im) } };\n});\n"
+      },
+      "id": "c3e1c43e-0adb-5b18-947e-a3f8c0882ad4",
+      "name": "Read the bill",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Swap this list for a Google Sheets step that reads your orders.\nconst orders = { 'Carrow Timber': 1180.0, 'Mill & Sons': 48.2 };\nreturn $input.all().map(({ json }) => {\n  const ordered = orders[json.supplier] ?? null;\n  const difference = ordered === null || json.total === null ? null : Math.round((json.total - ordered) * 100) / 100;\n  return { json: { ...json, ordered, difference } };\n});\n"
+      },
+      "id": "7fb7ce61-29be-5c97-8240-0841bd68c4e1",
+      "name": "Find the order",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.difference }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "47da4117-7b5b-51cc-8786-9ff1e65f7c1c",
+      "name": "Same total?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Join this to Google Sheets (\"Append row\").\nreturn $input.all().map(({ json }) => ({ json: { supplier: json.supplier, number: json.number, total: json.total, due: json.due, status: 'matches the order' } }));\n"
+      },
+      "id": "a9d0acfe-a46e-5509-a29f-a321584ddf6b",
+      "name": "Row for the sheet",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Join this to WhatsApp, Telegram or email. Nothing is paid by this workflow, ever.\nconst money = (n) => '£' + Math.abs(n).toLocaleString('en-GB', { minimumFractionDigits: 2 });\nreturn $input.all().map(({ json }) => {\n  let message;\n  if (json.total === null) message = `I couldn't read the total on ${json.supplier}'s bill. Could you look at it?`;\n  else if (json.ordered === null) message = `${json.supplier} sent a bill for ${money(json.total)}, and I can't find an order for it. Do you know this one?`;\n  else message = `${json.supplier} charged ${money(json.difference)} ${json.difference > 0 ? 'more' : 'less'} than you ordered. The bill says ${money(json.total)}, your order says ${money(json.ordered)}. Shall I ask them?`;\n  return { json: { supplier: json.supplier, number: json.number, message } };\n});\n"
+      },
+      "id": "ad5fe39b-9e17-5ca0-b464-e72dec23258f",
+      "name": "Message for you",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Press to run": {
+      "main": [
+        [
+          {
+            "node": "Sample bills",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample bills": {
+      "main": [
+        [
+          {
+            "node": "Read the bill",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the bill": {
+      "main": [
+        [
+          {
+            "node": "Find the order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find the order": {
+      "main": [
+        [
+          {
+            "node": "Same total?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Same total?": {
+      "main": [
+        [
+          {
+            "node": "Row for the sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message for you",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
