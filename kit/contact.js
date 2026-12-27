@@ -42,7 +42,7 @@ form.onsubmit = async (e) => {
   if (mode === 'call') { d['Call, India time'] = ist; d['Call, their time'] = own }
   send.disabled = true; say('Sending…')
   try {
-    const r = await fetch('https://formsubmit.co/ajax/' + TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(d) }), j = await r.json()
+    const r = await fetch('https://formsubmit.co/ajax/' + TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, signal: AbortSignal.timeout(20000), body: JSON.stringify(d) }), j = await r.json()
     if (!r.ok || String(j.success) !== 'true') throw 0
     say(mode === 'call' ? `Got it. I’ll write to ${d.email} to confirm ${own}, with a link for the call.` : `Got it. I’ll write to ${d.email} in the evening, India time.`, 'ok'); form.reset()
   } catch {
