@@ -1,5 +1,7 @@
 // The form at the bottom of every page. Write a message, or ask for a call at a time that suits both of us.
 const $ = (s) => document.querySelector(s), form = $('#em'), TO = 'hello.getwebloom@gmail.com'
+// Public form key from web3forms.com. While it is empty, the button opens the visitor's own email app with everything filled in.
+const KEY = ''
 const note = $('#en'), send = $('#es'), pick = $('#pick'), modes = [...form.querySelectorAll('[data-m]')], need = $('#ei')
 let mode = 'write', day = 0, slot = null
 
@@ -26,6 +28,7 @@ const paint = () => {
 }
 const set = (m) => { mode = m; modes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === m))); pick.hidden = m !== 'call'; label() }
 modes.forEach((b) => { b.onclick = () => set(b.dataset.m) }); paint()
+if (KEY) note.textContent = 'It comes straight to my inbox. I use it to write back to you, and nothing else.'
 const hash = () => { if (location.hash === '#call') set('call'); if (location.hash === '#start') set('write') }
 addEventListener('hashchange', hash); hash()
 document.addEventListener('click', (e) => { const a = e.target.closest('a[href="#call"],a[href="#start"]'); if (a) set(a.hash === '#call' ? 'call' : 'write') })
@@ -40,14 +43,20 @@ form.onsubmit = async (e) => {
   const f = new FormData(form), ist = slot && fmt({ weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(slot), own = slot && fmt({ weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(slot)
   const d = { Name: f.get('name'), email: f.get('email'), Business: f.get('business'), Needs: f.get('need'), _honey: f.get('_honey'), _template: 'table', _subject: mode === 'call' ? `Call: ${f.get('name')}, ${ist} India time` : `Webloom: ${f.get('name')}` }
   if (mode === 'call') { d['Call, India time'] = ist; d['Call, their time'] = own }
+  const link = (t) => { const a = document.createElement('a'); a.href = mail(d); a.textContent = t; return a }
+  if (d._honey) return
+  if (!KEY) {
+    location.href = mail(d)
+    const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'cp9'; copy.textContent = 'Copy it'
+    copy.onclick = async () => { try { await navigator.clipboard.writeText(decodeURIComponent(mail(d).split('&body=')[1])); copy.textContent = 'Copied' } catch { copy.textContent = 'Couldn’t copy' } }
+    return say(['Your email app should be open with this filled in. Press send there and it’s with me. Nothing opened? ', copy, ` and send it to ${TO}.`], 'ok')
+  }
   send.disabled = true; say('Sending…')
   try {
-    const r = await fetch('https://formsubmit.co/ajax/' + TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, signal: AbortSignal.timeout(20000), body: JSON.stringify(d) }), j = await r.json()
-    if (!r.ok || String(j.success) !== 'true') throw 0
+    const { _subject, _honey, _template, ...rest } = d
+    const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, signal: AbortSignal.timeout(15000), body: JSON.stringify({ access_key: KEY, subject: _subject, from_name: 'Webloom site', ...rest }) }), j = await r.json()
+    if (!r.ok || !j.success) throw 0
     say(mode === 'call' ? `Got it. I’ll write to ${d.email} to confirm ${own}, with a link for the call.` : `Got it. I’ll write to ${d.email} in the evening, India time.`, 'ok'); form.reset()
-  } catch {
-    const a = document.createElement('a'); a.href = mail(d); a.textContent = 'Send it as an email instead'
-    say(['That didn’t go through. Your words are still here. ', a, '.'], 'bad')
-  }
+  } catch { say(['That didn’t go through. Your words are still here. ', link('Send it as an email instead'), '.'], 'bad') }
   send.disabled = false
 }

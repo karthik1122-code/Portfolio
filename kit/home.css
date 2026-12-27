@@ -145,3 +145,4 @@ body{font:450 1.0625rem/1.48 M,sans-serif;background:var(--w);color:var(--k);let
 
 @media(min-width:1100px){.dr h2{font-size:4.5rem}.dr{padding-left:2.5rem;padding-right:2.5rem}}@media(max-width:1099px){.dr{padding:1.5rem 1.125rem}.dr.w{padding-top:5.375rem}.dr .go{width:3.625rem;height:3.625rem}}@media(max-width:1099px){.md button{padding:0 0.5rem;font-size:0.9375rem;letter-spacing:-.035em}}@media(min-width:1100px){.st9{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:619px){.dr h2{font-size:2.5rem}.dm.t9{padding-bottom:2.5rem}}
+.cp9{text-decoration:underline;text-underline-offset:.2em;font-weight:620}
