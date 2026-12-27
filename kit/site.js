@@ -101,5 +101,12 @@ for (const q of ['How much is a cake for 12?', 'Are you open Monday?', 'My son h
 { let own = false; $('#try').addEventListener('pointerdown', () => { own = true }); new IntersectionObserver((e, o) => { if (!e[0].isIntersecting) return; o.disconnect(); [['How much is a cake for 12?', 700], ['My son has a nut allergy', 3400]].forEach(([q, t]) => setTimeout(() => own || ask(q), calm ? 0 : t)) }, { threshold: 0.6 }).observe(lg) }
 $('#fm').onsubmit = (e) => { e.preventDefault(); const v = $('#iq').value.trim(); if (v) { ask(v.slice(0, 200)); $('#iq').value = '' } }
 
-// Nothing you type is sent by this page: it's copied, and you paste it to me.
-$('#em').onsubmit = async (e) => { e.preventDefault(); const v = $('#ei').value.trim(), n = $('#en'); if (!v) { $('#ei').focus(); return } let ok = true; try { await navigator.clipboard.writeText(v) } catch { ok = false } const a = document.createElement('a'); a.href = 'https://x.com/karthik_uppari'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'open my X page'; a.style.textDecoration = 'underline'; n.replaceChildren(ok ? 'Copied. Now ' : 'Copy your message, then ', a, ' and paste it in.') }
+// Nothing you type is sent by this page: it opens your own mail app with the message in it.
+$('#em').onsubmit = (e) => {
+  e.preventDefault()
+  const v = $('#ei').value.trim(), n = $('#en'), to = 'hello.getwebloom@gmail.com'
+  if (!v) { $('#ei').focus(); return }
+  location.href = `mailto:${to}?subject=${encodeURIComponent('The slowest thing in my business')}&body=${encodeURIComponent(v)}`
+  const a = document.createElement('a'); a.href = 'mailto:' + to; a.textContent = to; a.style.textDecoration = 'underline'
+  n.replaceChildren('Your email should be open now. If not, write to ', a, '.')
+}
