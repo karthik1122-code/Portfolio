@@ -5,7 +5,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, mouse = matc
 // Hero: a loom. The designs come off it as cloth; scroll and you go in between the threads, and out the other side.
 const sec = $('#top'), cv = $('#lm'), hx = $('#hx'), beh = $('.beh'), now = $('#now')
 const ON = [['folded', 'Folded, a bakery'], ['tumble', 'Tumble, invoices that chase themselves'], ['fluentish', 'Fluentish, nine languages that fit'], ['keyhole', 'Keyhole, an estate agent'], ['flockline', 'Flockline, replies that sort themselves'], ['nightlamp', 'Nightlamp, alerts that let you sleep']]
-const L = window.Cloth(cv, { tape: 'm/tape.webp', dpr: 2 })
+const nm = $('#nm'), lp0 = $('#lp'), L = cv && window.Cloth(cv, { tape: 'm/tape.webp', dpr: 2 })
 if (L) {
   let W, V, small, cw, x0, Hp, S, Pk, F, pos = 0, last = 0, t0 = 0, vis = true, px = -999, py = -999, tx = -999, ty = -999, Kp = -9, rush = null, slow = 0, name = '', slowN = 0
   const fit = () => { L.size(); W = innerWidth; V = $('.loom .pin').clientHeight; small = W < 1100; const k = W / 1440; cw = small ? W - 24 : 1180 * k; x0 = (W - cw) / 2; const h = (cw * 682) / 1092; if (Hp) pos *= h / Hp; Hp = h; S = small ? 3 : 4.4 * k; Pk = S * 9; F = small ? V * 0.565 : Math.max(V * 0.445, 372 * k) }
@@ -19,7 +19,7 @@ if (L) {
       if (rise < 1) pos = Hp * 0.97 - (f - F); else if (rush) { const k = c((t - rush.t) / rush.d); pos = rush.a + (rush.b - rush.a) * ez(k); if (k >= 1) { rush = null; slow = 9 } } else if (!calm) { slow = Math.max(0, slow - dt); pos += dt * (small ? 26 : (58 * W) / 1440) * (slow > 0 ? 0.08 : 1) * (1 - a) }
       px += (tx - px) * 0.14; py += (ty - py) * 0.14
       if (G < 1) L.draw({ T: calm ? 9 : t / 1000, S, M, Fo: [W / 2, V * 0.66], P: [px, py], C: [f, pos, pos / Pk], X: [x0, x0 + cw], N: 6, Hp, Kp, Pk, Sp: Math.floor(pos / Pk), G })
-      hx.style.translate = `0 ${-ez(c(p / 0.3)) * V * 0.6}px`; cv.style.visibility = G >= 1 ? 'hidden' : 'visible'; beh.style.visibility = G > 0 ? 'visible' : 'hidden'; const mine = who(at(F + 150)) === null, off = p > 0.06 || mine; now.style.opacity = off ? 0 : 1; now.style.pointerEvents = off ? 'none' : ''
+      hx.style.translate = `0 ${-ez(c(p / 0.3)) * V * 0.6}px`; cv.style.visibility = G >= 1 ? 'hidden' : 'visible'; beh.style.visibility = G > 0 ? 'visible' : 'hidden'; const mine = who(at(F + 150)) === null, off = p > 0.06 || mine; lp0.style.opacity = p > 0.06 ? 0 : 1; lp0.style.visibility = p > 0.06 ? 'hidden' : 'visible'; now.style.opacity = off ? 0 : 1; now.style.pointerEvents = off ? 'none' : ''
       const m = at(F + 150), w = who(m); if (now.dataset.m !== String(m)) { now.dataset.m = m; now.lastElementChild.previousElementSibling.textContent = w ? w[1] : name; now.href = w ? `work/${w[0]}/index.html` : '#start' }
       // a slow machine gets fewer dots, not fewer frames
       if (rise >= 1 && dt > 0.034 && L.dpr > 1 && ++slowN > 40) { slowN = -200; L.max = Math.max(1, L.dpr - 0.5); L.size() }
@@ -34,14 +34,14 @@ if (L) {
     const gaps = [...n].flatMap((q, i) => (q === ' ' ? [i] : [])), cut = n.length > 9 && gaps.length ? gaps.reduce((a, b) => (Math.abs(b - n.length / 2) < Math.abs(a - n.length / 2) ? b : a)) : 0, lines = cut ? [n.slice(0, cut), n.slice(cut + 1)] : [n]; let s = lines.length > 1 ? 172 : 260
     x.fillStyle = ink; x.textAlign = 'center'; const set = () => { x.font = `700 ${s}px M`; x.letterSpacing = `${-s * 0.045}px` }; set(); const wide = Math.max(...lines.map((l) => x.measureText(l).width)); if (wide > w * 0.9) { s *= (w * 0.9) / wide; set() }
     lines.forEach((l, i) => x.fillText(l, w / 2, h * 0.43 + s * 0.35 + (i - (lines.length - 1) / 2) * s * 0.96)); L.put(1, k); name = n; Kp = Math.floor(pos / Hp) + 1; const end = (Kp + 1) * Hp - 2; if (calm) pos = end; else rush = { t: performance.now(), a: pos, b: end, d: 2600 }
-    const say = $('#hs'), a = document.createElement('a'); a.href = '#start'; a.textContent = 'Make it real'; a.style.textDecoration = 'underline'; a.style.textUnderlineOffset = '.2em'; say.replaceChildren(`That’s ${n}, on the loom. `, a); $('#ei').value = `${n}: `
+    const say = $('#hs'), a = document.createElement('a'); a.href = '#start'; a.textContent = 'Make it real'; a.style.textDecoration = 'underline'; a.style.textUnderlineOffset = '.2em'; say.replaceChildren(`That’s ${n}, on the loom. `, a); $('#eb').value = n
   }
   $('#nm').onsubmit = (e) => { e.preventDefault(); const v = $('#ni').value.trim().replace(/\s+/g, ' ').slice(0, 22); if (v) { weave(v); $('#ni').blur() } else $('#ni').focus() }
   // A link like /studio/?for=Rosa's+Bakery opens with that name already on the loom.
   const guest = (new URLSearchParams(location.search).get('for') || '').trim().slice(0, 22); if (guest) document.fonts.load('700 80px M').then(() => setTimeout(() => weave(guest), calm ? 0 : 2900))
   const pin = $('.loom .pin'); if (mouse) { pin.addEventListener('pointermove', (e) => { if (tx < -900) { px = e.clientX; py = e.clientY } tx = e.clientX; ty = e.clientY }, { passive: true }); pin.addEventListener('pointerleave', () => { tx = ty = px = py = -999 }) }
   cv.addEventListener('click', (e) => { if (e.clientX < x0 || e.clientX > x0 + cw || e.clientY < F) return; const w = who(at(e.clientY)); location.href = w ? `work/${w[0]}/index.html` : '#start' }); cv.style.cursor = 'pointer'
-} else { beh.style.visibility = 'visible'; cv.style.background = 'url(m/tape.webp) 50% 0/cover' }
+} else if (cv) { beh.style.visibility = 'visible'; cv.style.background = 'url(m/tape.webp) 50% 0/cover' }
 
 // Footer: the label inside the collar.
 document.fonts.load('600 80px M').then(() => {
@@ -63,9 +63,11 @@ document.fonts.load('600 80px M').then(() => {
 // Films: a phone gets the phone version. They load late and play only while you can see them.
 const phone = innerWidth < 1100; A('video[data-l]').forEach((v) => { const f = phone ? v.dataset.m : v.dataset.l; v.dataset.f = f; v.poster = f + '.webp' }); const film = (v) => { if (!v.src) { v.src = v.dataset.f + '.mp4'; v.preload = 'auto' } }
 const io = new IntersectionObserver((E) => E.forEach((e) => { const v = e.target; if (e.isIntersecting) { film(v); if (!calm) v.play().catch(() => {}) } else v.pause() }), { rootMargin: '120px' }); A('.wk video').forEach((v) => io.observe(v))
+if ($('#jb')) {
 const jb = $('#jb'), pin = jb.querySelector('.pin'), views = A('#jb [data-view]'), steps = A('#jb [data-step]'); let js = -1, jin = false
 const jobs = () => { const i = steps.findIndex((s) => s.classList.contains('on')); if (i < 0 || i === js) return; js = i; pin.style.setProperty('--bg', steps[i].dataset.c); views.forEach((v, k) => { const m = v.querySelector('video'); if (k === i && jin) { film(m); const at = () => { m.currentTime = m.dataset.ts * (phone ? 0.72 : 1) }; m.readyState ? at() : m.addEventListener('loadedmetadata', at, { once: true }); calm || m.play().catch(() => {}) } else m.pause() }) }
 new IntersectionObserver((e) => { jin = e[0].isIntersecting; js = -1; if (jin) jobs(); else views.forEach((v) => v.querySelector('video').pause()) }).observe(jb); addEventListener('scroll', () => jin && requestAnimationFrame(jobs), { passive: true })
+}
 
 // Prices: each package builds itself while you look at it. Press a line to jump to that part.
 A('[data-pack]').forEach((pk) => { const li = [...pk.querySelectorAll('.pl0 li')], parts = [...pk.querySelectorAll('[data-k]')]; let at = -1, tm = 0, held = false
@@ -81,7 +83,7 @@ A('[data-pack]').forEach((pk) => { const li = [...pk.querySelectorAll('.pl0 li')
 if (mouse) { const cur = $('#cur'); let x = 0, y = 0, u = 0, w = 0, run = 0; const go = () => { u += (x - u) * 0.2; w += (y - w) * 0.2; cur.style.translate = `${u}px ${w}px`; run = Math.abs(x - u) + Math.abs(y - w) > 0.2 ? requestAnimationFrame(go) : 0 }; const over = () => cur.classList.toggle('on', !!document.elementFromPoint(x, y)?.closest('[data-cur]')); addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; run || (run = requestAnimationFrame(go)); over() }, { passive: true }); addEventListener('scroll', over, { passive: true }) }
 
 // Before and after.
-const sf = $('#software'); { const box = sf.querySelector('.sfb'), pg = $('#sf-p'), wire = $('#sf-w'), done = $('#sf-f'), ln = $('#sf-l'); let on = 0, cur = 0, last = 0
+const sf = $('#software'); if (sf) { const box = sf.querySelector('.sfb'), pg = $('#sf-p'), wire = $('#sf-w'), done = $('#sf-f'), ln = $('#sf-l'); let on = 0, cur = 0, last = 0
   // The page comes down to the line, rolls through it, and leaves finished.
   const draw = (p) => { const H = box.clientHeight, L = box.clientWidth * (wire.naturalHeight / wire.naturalWidth || 2.5), mid = H * 0.5, a = Math.min(1, p / 0.14), b = c((p - 0.14) / 0.72), z = c((p - 0.86) / 0.1), y = -(L - H) * b, at = a < 1 ? mid * a * a * (3 - 2 * a) : mid + (H - mid) * z; pg.style.transform = `translateY(${y}px)`; done.style.clipPath = `inset(0 0 ${Math.max(0, L - (at - y))}px 0)`; ln.style.transform = `translateY(${at}px)`; ln.style.opacity = p > 0.965 ? 0 : 1; sf.classList.toggle('dn', p > 0.5) }
   const where = () => { const r = sf.getBoundingClientRect(); return c(-r.top / Math.max(1, r.height - innerHeight)) }, go = (t) => { if (!on) return; const w = where(), dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t; cur += (w - cur) * (1 - 0.0006 ** dt); if (Math.abs(w - cur) < 0.0003) cur = w; draw(cur); requestAnimationFrame(go) }
@@ -89,8 +91,9 @@ const sf = $('#software'); { const box = sf.querySelector('.sfb'), pg = $('#sf-p
   const bs = A('.sfc button'); bs.forEach((e) => { e.onclick = () => { bs.forEach((x) => x.setAttribute('aria-pressed', String(x === e))); sf.style.setProperty('--sc', e.dataset.c); A('.sf .pnt').forEach((x) => x.classList.toggle('on', x.dataset.p === e.dataset.w)); [[wire, 'a'], [done, 'b']].forEach(([i, k]) => { i.previousElementSibling.srcset = `m/wp_${e.dataset.w}_${k}.webp`; i.src = `m/w_${e.dataset.w}_${k}.webp` }); $('#sf-a').href = e.dataset.u } }); wire.onload = () => draw(calm ? 0.5 : cur) }
 
 // The wall of landing pages slides as you pass it.
-{ const wl = $('#wl'), cs = A('.wl .co'); const f = () => { const r = wl.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return; const q = (innerHeight - r.top) / (innerHeight + r.height) - 0.5; cs.forEach((c) => c.style.setProperty('--q', (q * (innerWidth < 1100 ? 0.5 : innerWidth / 1440)).toFixed(4))) }; if (!calm) addEventListener('scroll', () => requestAnimationFrame(f), { passive: true }); f() }
+if ($('#wl')) { const wl = $('#wl'), cs = A('.wl .co'); const f = () => { const r = wl.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return; const q = (innerHeight - r.top) / (innerHeight + r.height) - 0.5; cs.forEach((c) => c.style.setProperty('--q', (q * (innerWidth < 1100 ? 0.5 : innerWidth / 1440)).toFixed(4))) }; if (!calm) addEventListener('scroll', () => requestAnimationFrame(f), { passive: true }); f() }
 
+if ($('#lg')) {
 // The bakery.
 const D = desk(NOTES), lg = $('#lg'), nt = $('#nt'); D.lines.forEach((l) => { const p = document.createElement('p'); p.textContent = l; nt.append(p) }); const P = [...nt.querySelectorAll('p')]
 const say = (k, t, s) => { const m = document.createElement('div'); m.className = 'm ' + k; m.textContent = t; if (s) { const x = document.createElement('small'); x.textContent = s; m.append(x) } lg.append(m); lg.scrollTop = lg.scrollHeight }
@@ -100,13 +103,7 @@ for (const q of ['How much is a cake for 12?', 'Are you open Monday?', 'My son h
 // It starts by itself, so you can see it work before you touch it.
 { let own = false; $('#try').addEventListener('pointerdown', () => { own = true }); new IntersectionObserver((e, o) => { if (!e[0].isIntersecting) return; o.disconnect(); [['How much is a cake for 12?', 700], ['My son has a nut allergy', 3400]].forEach(([q, t]) => setTimeout(() => own || ask(q), calm ? 0 : t)) }, { threshold: 0.6 }).observe(lg) }
 $('#fm').onsubmit = (e) => { e.preventDefault(); const v = $('#iq').value.trim(); if (v) { ask(v.slice(0, 200)); $('#iq').value = '' } }
-
-// Nothing you type is sent by this page: it opens your own mail app with the message in it.
-$('#em').onsubmit = (e) => {
-  e.preventDefault()
-  const v = $('#ei').value.trim(), n = $('#en'), to = 'hello.getwebloom@gmail.com'
-  if (!v) { $('#ei').focus(); return }
-  location.href = `mailto:${to}?subject=${encodeURIComponent('The slowest thing in my business')}&body=${encodeURIComponent(v)}`
-  const a = document.createElement('a'); a.href = 'mailto:' + to; a.textContent = to; a.style.textDecoration = 'underline'
-  n.replaceChildren('Your email should be open now. If not, write to ', a, '.')
 }
+
+// Four new looks: the one you point at opens up.
+{ const ac = $('#ac'), all = ac ? [...ac.children] : []; if (mouse) all.forEach((e) => { const on = () => all.forEach((x) => x.classList.toggle('on', x === e)); e.addEventListener('pointerenter', on); e.addEventListener('focus', on) }) }
