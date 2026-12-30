@@ -1,62 +1,52 @@
-"use client";
-import { Fragment, useEffect, useRef, useState } from "react";
-import { products, road, skills } from "./products";
-import { CV, EMAIL, Find, GITHUB, LINKEDIN, Mark, Slab, X } from "./parts";
-import { boot } from "./live/boot";
-import { early, long } from "./live/size";
-import "./live/worlds.css";
-import "./home.css";
+import { old, products, road, skills, systems } from "./products";
+import { studies } from "./studies";
+import { bugs } from "./broke/bugs";
+import { CV, EMAIL, GITHUB, LINKEDIN, X } from "./parts";
+import "./index.css";
 
-const Letters = ({ text }) => <>{text.split(" ").map((w, i) => <span className="nw" key={i}>{Array.from(w, (c, j) => <i key={j}>{c}</i>)}</span>)}</>;
-
-/** Words that rise one after another, from the nth. */
-const Rise = ({ text, from = 0 }) => <>{text.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span className="rw"><span className="rw-i" style={/** @type {any} */ ({ "--i": from + i })}>{w}</span></span></Fragment>)}</>;
-
-const Roll = ({ children }) => <span className="roll" data-t={children}><span>{children}</span></span>;
+/* What made each project hard, and what came out when it was tested. The results are the ones in studies.js. */
+const hard = {
+  tinygpt: "Writing the model twice, in PyTorch and in plain JavaScript, until both gave the same numbers.",
+  nanoscope: "Finding a setting strict enough to mean something, but not so strict that it did worse than guessing the average.",
+  kvstore: "Cleaning up old files without bringing deleted data back if the process dies halfway.",
+  evalkit: "Telling a real improvement from a lucky one with only 26 questions.",
+};
+const says = {
+  signoff: ["44 of 44", "attacks stopped or held for a person"],
+  dogear: ["64 of 64", "server and browser tests pass"],
+  footnote: ["15 of 15", "questions the docs can’t answer were refused"],
+  comeback: ["200 to 1", "copies of one payment event, one record kept"],
+};
+const of = (slug) => products.find((p) => p.slug === slug), out = { target: "_blank", rel: "noreferrer" };
+const moved = `const o=${JSON.stringify(old)},h=location.hash.slice(1);if(o[h])location.replace("/work/"+o[h]+"/")`;
 
 export default function Home() {
-  const root = useRef(null), dialog = useRef(null), [query, setQuery] = useState("");
-  useEffect(() => boot(root.current), []);
-  useEffect(() => {
-    const keys = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); const d = dialog.current; if (d.open) d.close(); else { setQuery(""); d.showModal(); } } };
-    addEventListener("keydown", keys); return () => removeEventListener("keydown", keys);
-  }, []);
-  const places = [...products.map((p) => [p.name, p.kind, "#" + p.slug]), ["Proof", "Every test as a dot", "#proof"], ["What broke", "Seven real bugs", "/broke/"], ["Experience", "From streetlights to AI", "#experience"], ["Skills", "What I can do", "#skills"], ["Contact", EMAIL, "#contact"], ["Résumé", "PDF", CV]];
-  const found = places.filter((p) => (p[0] + p[1]).toLowerCase().includes(query.trim().toLowerCase()));
   return (
-    <div ref={root} className="home" suppressHydrationWarning><script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: early(long(products.length)) }} />
-      <a className="skip" href="#signoff">Skip to the work</a>
-      <header className="bar"><a className="me" href="#top"><img src="/avatar.webp" width="64" height="64" alt="" />Karthik Uppari</a><nav aria-label="Main"><a href="#signoff"><Roll>Projects</Roll></a><a href="/broke/"><Roll>What broke</Roll></a><a href="#experience"><Roll>Experience</Roll></a><a href="#skills"><Roll>Skills</Roll></a><a href="#contact"><Roll>Contact</Roll></a><button type="button" onClick={() => { setQuery(""); dialog.current.showModal(); }}><Roll>Search</Roll></button></nav><a className="pill" href={CV}><Roll>Résumé</Roll></a></header>
-
-      <Find />
-
+    <div className="site" id="top"><script dangerouslySetInnerHTML={{ __html: moved }} /><a className="skip" href="#work">Skip to the projects</a>
+      <header className="top"><a className="me" href="#top"><img src="/avatar.webp" width="64" height="64" alt="" />Karthik Uppari</a><nav aria-label="Main"><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="/broke/">What broke</a></nav><a className="cv" href={CV}>Résumé</a></header>
       <main>
-        <section className="wall" id="work" aria-label="Projects"><div className="room"><div className="fields" aria-hidden="true">{products.map((p) => <i key={p.slug} data-p={p.slug} />)}</div>
-          <div className="open" id="top"><h1><span className="sr">Karthik Uppari. </span><Rise text="I build AI products" /> <span><Rise text="and test them until the numbers hold up." from={4} /></span></h1>
-            <div className="foot"><div className="who"><img src="/avatar.webp" width="160" height="160" alt="" /><p aria-hidden="true">Karthik Uppari</p></div><p>I’m a second-year CS student in Hyderabad, looking for an internship in AI engineering or backend. These eight all run. Open one, watch it, then break it.</p><p className="go"><a className="btn light" href="#signoff"><Roll>See the work</Roll></a><a className="btn glass" href={"mailto:" + EMAIL}><Roll>Email me</Roll></a></p></div></div>
-          {products.map((p) => <Slab p={p} key={p.slug} />)}
-          <span className="peek" aria-hidden="true">Watch and try</span>
-          <nav className="index" aria-label="Jump to a project">{products.map((p) => <a key={p.slug} href={"#" + p.slug}>{p.name}</a>)}</nav></div></section>
+        <section className="hero"><h1>I build AI products <span>and test them until the numbers hold up.</span></h1>
+          <p>I’m a second-year CS (AI/ML) student in Hyderabad, looking for an internship in AI engineering or backend. I write language models, a database and full products, then try to break them.</p>
+          <p className="go"><a className="b" href={"mailto:" + EMAIL}>Email me</a><a href={GITHUB} {...out}>GitHub</a><a href={LINKEDIN} {...out}>LinkedIn</a><a href={X} {...out}>X</a></p></section>
 
-        <section className="proof" id="proof" aria-label="Proof"><div className="pin"><canvas id="dots" role="img" aria-label="3,809 dots, one for each test or write that was checked" /><div className="says">
-          {[["3,809", "Every dot is something I tested. Keep scrolling and they’ll sort themselves out."], ["30 of 35", "questions where Footnote had the right passage in its top three. It missed the red ones."], ["0 of 44", "attacks got past Signoff. The seven hollow ones are waiting for a person."], ["200 to 1", "copies of one payment event, sent at the same moment. Comeback kept one."], ["3,530", "writes confirmed by kvstore before it was killed, over 20 rounds. All of them came back."]].map(([n, t]) => <p key={n}><b>{n}</b><span>{t}</span></p>)}</div></div></section>
+        <section id="work" aria-labelledby="work-t"><h2 id="work-t">AI and systems</h2>
+          {systems.map((slug) => { const p = of(slug), s = studies[slug]; return (
+            <article className="sys" key={slug} id={slug}><div><h3><a href={`/work/${slug}/`}>{p.name}</a><span>{p.kind}</span></h3><p>{p.say}</p><p className="hard"><b>The hard part</b>{hard[slug]}</p><p className="ln"><a href={`/work/${slug}/`}>How it works</a><a href={p.repo} {...out}>Code</a><a href={p.live}>See it run</a><span>{p.stack}</span></p></div>
+              <figure className="term"><figcaption>{p.repo.replace("https://", "")}</figcaption><pre tabIndex={0} aria-label={`The command that tests ${p.name}`}><code>{s.run.split(" && ").map((c) => <span key={c}>{c}</span>)}</code></pre><p>{s.see}</p></figure></article>); })}</section>
 
-        <section className="road" id="experience" aria-labelledby="road-t" style={/** @type {any} */ ({ "--n": road.length + 1 })}><div className="pin"><canvas id="street" aria-hidden="true" /><h2 id="road-t">From streetlights <span>to AI.</span></h2><ol className="stops">{road.map(([when, where, as, what], i) => <li key={where}><p className="yr">{when}</p><h3>{where}</h3><p className="role">{as}</p><p className="what">{what}</p>{i === road.length - 1 && <p className="eight" aria-hidden="true">{products.map((p) => <Mark key={p.slug} slug={p.slug} />)}</p>}</li>)}
-          <li className="next"><p className="yr">Next</p><h3>Your team?</h3><p className="role">This one’s still off.</p><a href={"mailto:" + EMAIL}>Switch it on</a></li></ol></div></section>
+        <section id="products" aria-labelledby="prod-t"><h2 id="prod-t">Products</h2><div className="prods">
+          {["signoff", "dogear", "footnote", "comeback"].map((slug) => { const p = of(slug), [n, t] = says[slug]; return (
+            <article key={slug} id={slug}><a className="shot" href={`/work/${slug}/`} tabIndex={-1} aria-hidden="true"><img src={`/apps/${slug}.webp`} width="1440" height="900" alt="" loading="lazy" /></a><h3><a href={`/work/${slug}/`}>{p.name}</a><span>{p.kind}</span></h3><p>{p.say}</p><p className="res"><b>{n}</b> {t}</p><p className="ln"><a href={p.live}>Open the app</a><a href={`/work/${slug}/`}>How it works</a><a href={p.repo} {...out}>Code</a></p></article>); })}</div></section>
 
-        <section className="skills" id="skills" aria-labelledby="skills-t"><header><h2 id="skills-t">What I can do, <span>and where to check.</span></h2><p>The marks beside a skill are the projects that use it. Open one to try it.</p></header>
-          <dl>{skills.map(([group, list]) => <div key={group}><dt>{group}</dt><dd>{list.map(([name, ...uses]) => uses.length ? <a key={name} href={"/work/" + uses[0] + "/"} data-p={uses[0]} data-uses={uses.join(" ")}><b>{name}</b>{uses.map((u) => <Mark key={u} slug={u} />)}<span className="sr">, used in {uses.map((u) => products.find((p) => p.slug === u).name).join(", ")}</span></a> : <span key={name}><b>{name}</b></span>)}</dd></div>)}</dl>
-          <div className="peep" aria-hidden="true"><video muted loop playsInline preload="none" tabIndex={-1} /><p /></div></section>
+        <section id="broke" aria-labelledby="broke-t"><h2 id="broke-t">Bugs that taught me something</h2><ul className="rows">{bugs.slice(0, 4).map((b) => <li key={b.id}><a href={`/broke/#${b.id}`}><b>{b.line}</b></a><span>{b.fix}</span><i>{of(b.slug).name}</i></li>)}</ul><p className="ln"><a href="/broke/">All seven</a></p></section>
 
-        <section className="end" id="contact" aria-label="Contact"><h2>If you’re building something that has to work, <span>I’d like to help build it and test it.</span></h2>
-          <p className="go"><a className="btn light" href={"mailto:" + EMAIL}>{EMAIL}</a><button id="copy" className="btn glass" type="button">Copy the address</button></p>
-          <footer><a href={GITHUB}>GitHub</a><a href={LINKEDIN}>LinkedIn</a><a href={X}>X</a><a href="/broke/">What broke</a><a href={CV}>Résumé</a><span className="clock" /><a href="#top">Back to the top</a></footer>
-          <div className="sign" aria-hidden="true"><div className="big"><Letters text="Karthik Uppari" /></div><div className="big lit"><Letters text="Karthik Uppari" /></div></div></section>
+        <section id="experience" aria-labelledby="road-t"><h2 id="road-t">Experience</h2><ol className="rows jobs">{road.map(([when, where, as, what]) => <li key={where}><i>{when}</i><div><b>{where}</b><em>{as}</em></div><span>{what}</span></li>)}</ol></section>
+
+        <section id="skills" aria-labelledby="skills-t"><h2 id="skills-t">Skills</h2><dl className="rows sk">{skills.map(([group, list]) => <div key={group}><dt>{group}</dt><dd>{list.map(([name, ...uses]) => uses.length ? <a key={name} href={`/work/${uses[0]}/`} title={"Used in " + uses.map((u) => of(u).name).join(", ")}>{name}</a> : <span key={name}>{name}</span>)}</dd></div>)}</dl><p className="tip">Each linked skill opens a project that uses it.</p></section>
+
+        <section className="bye" id="contact" aria-labelledby="bye-t"><h2 id="bye-t">Building something that has to work? <span>I’d like to help.</span></h2><p className="go"><a className="b" href={"mailto:" + EMAIL}>{EMAIL}</a><a href={CV}>Résumé</a></p></section>
       </main>
-
-      <dialog ref={dialog} className="jump" aria-label="Search" onClick={(e) => { if (e.target === dialog.current) dialog.current.close(); }}>
-        <form onSubmit={(e) => { e.preventDefault(); if (found[0]) { dialog.current.close(); const a = dialog.current.querySelector("li a"); a.click(); } }}><label className="sr" htmlFor="jump">Search this page</label><input id="jump" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Where to?" autoComplete="off" /></form>
-        <ul>{found.map(([n, t, u]) => <li key={n}><a href={u} onClick={() => dialog.current.close()}><b>{n}</b><span>{t}</span></a></li>)}{!found.length && <li className="none">Nothing called that.</li>}</ul></dialog>
+      <footer className="foot"><span>Karthik Uppari, Hyderabad</span><nav aria-label="Links"><a href={GITHUB} {...out}>GitHub</a><a href={LINKEDIN} {...out}>LinkedIn</a><a href={X} {...out}>X</a><a href="#top">Back to the top</a></nav></footer>
     </div>
   );
 }
