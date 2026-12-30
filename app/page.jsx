@@ -2,6 +2,7 @@ import { old, products, road, skills, systems } from "./products";
 import { studies } from "./studies";
 import { bugs } from "./broke/bugs";
 import { CV, EMAIL, GITHUB, LINKEDIN, X } from "./parts";
+import Theme from "./theme";
 import "./index.css";
 
 /* What made each project hard, and what came out when it was tested. The results are the ones in studies.js. */
@@ -23,7 +24,7 @@ const moved = `const o=${JSON.stringify(old)},h=location.hash.slice(1);if(o[h])l
 export default function Home() {
   return (
     <div className="site" id="top"><script dangerouslySetInnerHTML={{ __html: moved }} /><a className="skip" href="#work">Skip to the projects</a>
-      <header className="top"><a className="me" href="#top"><img src="/avatar.webp" width="64" height="64" alt="" />Karthik Uppari</a><nav aria-label="Main"><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="/broke/">What broke</a></nav><a className="cv" href={CV}>Résumé</a></header>
+      <header className="top"><a className="me" href="#top"><img src="/avatar.webp" width="64" height="64" alt="" />Karthik Uppari</a><nav aria-label="Main"><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="/broke/">What broke</a></nav><a className="cv" href={CV}>Résumé</a><Theme /></header>
       <main>
         <section className="hero"><h1>I build AI products <span>and test them until the numbers hold up.</span></h1>
           <p>I’m a second-year CS (AI/ML) student in Hyderabad, looking for an internship in AI engineering or backend. I write language models, a database and full products, then try to break them.</p>
