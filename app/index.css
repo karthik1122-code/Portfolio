@@ -19,7 +19,7 @@
 
 .sun{width:36px;height:36px;border:1px solid var(--edge);border-radius:8px;background:none;color:var(--ink);display:grid;place-items:center;padding:0;margin-left:-16px}.sun:hover{border-color:var(--ink)}.sun svg{width:17px;height:17px}.sun .m{display:none}[data-theme=dark] .sun .m{display:block}[data-theme=dark] .sun .s{display:none}[data-theme=dark] .shot img{opacity:.92}
 
-.sys .spec{margin:0;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;font-size:14.5px;min-width:0}
+.site .spec{margin:0;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;font-size:14.5px;min-width:0}
 .spec ol{list-style:none;margin:0;padding:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;border-bottom:1px solid var(--line)}
 .spec li{position:relative;display:grid;place-items:center;text-align:center;min-height:58px;padding:8px 6px;border:1px solid var(--edge);border-radius:6px;background:var(--bg);font:500 14px/1.3 "Geist",var(--sans);text-wrap:balance}
 .spec li+li::before{content:"";position:absolute;right:100%;top:50%;width:22px;border-top:1px solid var(--dim)}.spec li+li::after{content:"";position:absolute;right:calc(100% + 3px);top:calc(50% - 3px);width:6px;height:6px;border:solid var(--dim);border-width:1px 1px 0 0;transform:rotate(45deg)}

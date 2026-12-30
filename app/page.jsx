@@ -2,8 +2,7 @@ import { old, products, road, skills, systems } from "./products";
 import { studies } from "./studies";
 import { bugs } from "./broke/bugs";
 import { proof, pulls } from "./proof";
-import { CV, EMAIL, GITHUB, LINKEDIN, X } from "./parts";
-import Theme from "./theme";
+import { CV, EMAIL, Foot, GITHUB, LINKEDIN, Spec, Top, X } from "./parts";
 import "./index.css";
 
 /* What made each project hard, and what came out when it was tested. The results are the ones in studies.js. */
@@ -25,7 +24,7 @@ const moved = `const o=${JSON.stringify(old)},h=location.hash.slice(1);if(o[h])l
 export default function Home() {
   return (
     <div className="site" id="top"><script dangerouslySetInnerHTML={{ __html: moved }} /><a className="skip" href="#work">Skip to the projects</a>
-      <header className="top"><a className="me" href="#top"><img src="/avatar.webp" width="64" height="64" alt="" />Karthik Uppari</a><nav aria-label="Main"><a href="#work">Projects</a><a href="#open">Open source</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="/broke/">What broke</a></nav><a className="cv" href={CV}>Résumé</a><Theme /></header>
+      <Top />
       <main>
         <section className="hero"><h1>I build AI products <span>and test them until the numbers hold up.</span></h1>
           <p>I’m a second-year CS (AI/ML) student in Hyderabad, looking for an internship in AI engineering or backend. I write language models, a database and full products, then try to break them.</p>
@@ -34,9 +33,7 @@ export default function Home() {
         <section id="work" aria-labelledby="work-t"><h2 id="work-t">AI and systems</h2>
           {systems.map((slug) => { const p = of(slug), s = studies[slug]; return (
             <article className="sys" key={slug} id={slug}><div><a className="shot" href={`/work/${slug}/`} tabIndex={-1}><img src={`/thumbs/${slug}.webp`} width="1600" height="1000" alt={proof[slug].art} loading="lazy" /></a><p className="art">{proof[slug].art}</p><h3><a href={`/work/${slug}/`}>{p.name}</a><span>{p.kind}</span></h3><p>{p.say}</p><p className="hard"><b>The hard part</b>{hard[slug]}</p><p className="ln"><a href={`/work/${slug}/`}>How it works</a><a href={p.repo} {...out}>Code</a><a href={p.live}>See it run</a><span>{p.stack}</span></p></div>
-              <figure className="spec"><ol aria-label={`How ${p.name} works inside`}>{proof[slug].flow.map((f) => <li key={f}>{f}</li>)}</ol>
-                <table>{proof[slug].head && <thead><tr>{proof[slug].head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>}<tbody>{proof[slug].rows.map(([k, ...v]) => <tr key={k}><th scope="row">{k}</th>{v.map((x) => <td key={x} colSpan={proof[slug].head && v.length === 1 ? 2 : 1}>{x}</td>)}</tr>)}</tbody></table>
-                <pre tabIndex={0} aria-label={`The command that tests ${p.name}`}><code>{s.run.split(" && ").map((c) => <span key={c}>{c}</span>)}</code></pre><figcaption>{s.see}</figcaption></figure></article>); })}</section>
+              <Spec name={p.name} of={proof[slug]} run={s.run.split(" && ")} see={s.see} /></article>); })}</section>
 
         <section id="open" aria-labelledby="open-t"><h2 id="open-t">Open source</h2><ul className="rows pulls">{pulls.map(([who, what, state, url]) => <li key={url}><b>{who}</b><a href={url} {...out}>{what}</a><i className={state === "Merged" ? "yes" : ""}>{state}</i></li>)}</ul></section>
 
@@ -52,7 +49,7 @@ export default function Home() {
 
         <section className="bye" id="contact" aria-labelledby="bye-t"><h2 id="bye-t">Building something that has to work? <span>I’d like to help.</span></h2><p className="go"><a className="b" href={"mailto:" + EMAIL}>{EMAIL}</a><a href={CV}>Résumé</a></p></section>
       </main>
-      <footer className="foot"><span>Karthik Uppari, Hyderabad</span><nav aria-label="Links"><a href={GITHUB} {...out}>GitHub</a><a href={LINKEDIN} {...out}>LinkedIn</a><a href={X} {...out}>X</a><a href="#top">Back to the top</a></nav></footer>
+      <Foot />
     </div>
   );
 }
