@@ -1,5 +1,6 @@
 import "./fonts.css";
 import "./base.css";
+import { early } from "./early";
 import { GITHUB, HANDLE, LINKEDIN, X } from "./parts";
 const title = "Karthik Uppari, AI and systems engineer", description = "I build AI products and test them until the numbers hold up. Watch each one work, then try it yourself.";
 export const metadata = {
@@ -10,7 +11,7 @@ const me = { "@context": "https://schema.org", "@type": "Person", name: "Karthik
 export const viewport = { themeColor: "#f1f1ee" };
 export default function Layout({ children }) {
   return (
-    <html lang="en"><head>
+    <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: early }} />
       <link rel="preload" as="font" type="font/woff2" href="/fonts/mona-sans-latin-standard-normal.woff2" crossOrigin="anonymous" />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(me) }} />
     </head><body>{children}</body></html>

@@ -13,7 +13,7 @@ const materials = {
   // blocks on a disk: kill some and they come back
   kvstore: { size: [13, 13], order: (x, y, s) => s * 0.7 + y * 0.2, hot: 5, slow: 0.965, look(c, w, h, v, heat, ink) { if (v < 0.34) return; const k = v < 0.67 ? 0.5 : 1 - Math.round(heat * 4) / 5.5; c.fillStyle = heat > 0.2 ? "#ff6b6b" : ink; const s = (w - 1.5) * k; c.fillRect((w - s) / 2, (h - s) / 2, s, s); } },
   // the film's glass balls, pushed aside by the pointer
-  tinygpt: { size: [14, 14], order: (x, y) => Math.hypot(x - 0.2, y - 0.5) * 0.72, hot: 1, push: 34, look(c, w, h, v, heat, ink) { const r = (w / 2 - 0.4) * ease(v), g = c.createRadialGradient(w * 0.36, h * 0.3, 0, w / 2, h / 2, r + 0.1); g.addColorStop(0, "#8a6bff"); g.addColorStop(1, ink); c.fillStyle = g; c.beginPath(); c.arc(w / 2, h / 2, Math.max(0, r), 0, TAU); c.fill(); } },
+  tinygpt: { size: [14, 14], order: (x, y) => Math.hypot(x - 0.2, y - 0.5) * 0.72, hot: 1, push: 34, look(c, w, h, v, heat, ink) { const r = (w / 2 - 0.4) * ease(v), g = c.createRadialGradient(w * 0.36, h * 0.3, 0, w / 2, h / 2, r + 0.1); g.addColorStop(0, "#8fa0d8"); g.addColorStop(1, ink); c.fillStyle = g; c.beginPath(); c.arc(w / 2, h / 2, Math.max(0, r), 0, TAU); c.fill(); } },
   // a wall of switches: the ones inside the number are on
   nanoscope: { size: [27, 17], all: true, order: (x, y, s) => x * 0.5 + s * 0.34, hot: 8, slow: 0.95, look(c, w, h, v, heat, ink) { const on = clamp(v), W = w - 4, H = h - 4, r = H / 2; c.fillStyle = `rgb(255 244 248/${0.13 + on * 0.87})`; round(c, 2, 2, W, H, r); c.fillStyle = on > 0.5 ? "#e8336c" : "#ffb3cb"; c.beginPath(); c.arc(2 + r + on * (W - H), 2 + r, r - 2, 0, TAU); c.fill(); }, flip: true },
   // lines on a page, marked one after another
