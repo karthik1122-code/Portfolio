@@ -33,7 +33,7 @@ export default function Home() {
 
         <section id="work" aria-labelledby="work-t"><h2 id="work-t">AI and systems</h2>
           {systems.map((slug) => { const p = of(slug), s = studies[slug]; return (
-            <article className="sys" key={slug} id={slug}><div><h3><a href={`/work/${slug}/`}>{p.name}</a><span>{p.kind}</span></h3><p>{p.say}</p><p className="hard"><b>The hard part</b>{hard[slug]}</p><p className="ln"><a href={`/work/${slug}/`}>How it works</a><a href={p.repo} {...out}>Code</a><a href={p.live}>See it run</a><span>{p.stack}</span></p></div>
+            <article className="sys" key={slug} id={slug}><div><a className="shot" href={`/work/${slug}/`} tabIndex={-1}><img src={`/thumbs/${slug}.webp`} width="1600" height="1000" alt={proof[slug].art} loading="lazy" /></a><p className="art">{proof[slug].art}</p><h3><a href={`/work/${slug}/`}>{p.name}</a><span>{p.kind}</span></h3><p>{p.say}</p><p className="hard"><b>The hard part</b>{hard[slug]}</p><p className="ln"><a href={`/work/${slug}/`}>How it works</a><a href={p.repo} {...out}>Code</a><a href={p.live}>See it run</a><span>{p.stack}</span></p></div>
               <figure className="spec"><ol aria-label={`How ${p.name} works inside`}>{proof[slug].flow.map((f) => <li key={f}>{f}</li>)}</ol>
                 <table>{proof[slug].head && <thead><tr>{proof[slug].head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>}<tbody>{proof[slug].rows.map(([k, ...v]) => <tr key={k}><th scope="row">{k}</th>{v.map((x) => <td key={x} colSpan={proof[slug].head && v.length === 1 ? 2 : 1}>{x}</td>)}</tr>)}</tbody></table>
                 <pre tabIndex={0} aria-label={`The command that tests ${p.name}`}><code>{s.run.split(" && ").map((c) => <span key={c}>{c}</span>)}</code></pre><figcaption>{s.see}</figcaption></figure></article>); })}</section>
@@ -42,7 +42,7 @@ export default function Home() {
 
         <section id="products" aria-labelledby="prod-t"><h2 id="prod-t">Products</h2><div className="prods">
           {["signoff", "dogear", "footnote", "comeback"].map((slug) => { const p = of(slug), [n, t] = says[slug]; return (
-            <article key={slug} id={slug}><a className="shot" href={`/work/${slug}/`} tabIndex={-1} aria-hidden="true"><img src={`/apps/${slug}.webp`} width="1440" height="900" alt="" loading="lazy" /></a><h3><a href={`/work/${slug}/`}>{p.name}</a><span>{p.kind}</span></h3><p>{p.say}</p><p className="res"><b>{n}</b> {t}</p><p className="ln"><a href={p.live}>Open the app</a><a href={`/work/${slug}/`}>How it works</a><a href={p.repo} {...out}>Code</a></p><p className="st">{p.stack}</p></article>); })}</div></section>
+            <article key={slug} id={slug}><a className="shot" href={`/work/${slug}/`} tabIndex={-1} aria-hidden="true"><img src={`/thumbs/${slug}.webp`} width="1280" height="800" alt="" loading="lazy" /></a><h3><a href={`/work/${slug}/`}>{p.name}</a><span>{p.kind}</span></h3><p>{p.say}</p><p className="res"><b>{n}</b> {t}</p><p className="ln"><a href={p.live}>Open the app</a><a href={`/work/${slug}/`}>How it works</a><a href={p.repo} {...out}>Code</a></p><p className="st">{p.stack}</p></article>); })}</div></section>
 
         <section id="broke" aria-labelledby="broke-t"><h2 id="broke-t">Bugs that taught me something</h2><ul className="rows">{bugs.slice(0, 4).map((b) => <li key={b.id}><a href={`/broke/#${b.id}`}><b>{b.line}</b></a><span>{b.fix}</span><i>{of(b.slug).name}</i></li>)}</ul><p className="ln"><a href="/broke/">All seven</a></p></section>
 
