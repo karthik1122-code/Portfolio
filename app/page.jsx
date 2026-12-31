@@ -1,7 +1,7 @@
 import { old, products, road, skills, systems } from "./products";
 import { studies } from "./studies";
 import { bugs } from "./broke/bugs";
-import { proof, pulls } from "./proof";
+import { proof } from "./proof";
 import { CV, EMAIL, Foot, GITHUB, LINKEDIN, Spec, Top } from "./parts";
 import "./index.css";
 
@@ -34,8 +34,6 @@ export default function Home() {
           {systems.map((slug) => { const p = of(slug), s = studies[slug]; return (
             <article className="sys" key={slug} id={slug}><div><a className="shot" href={`/work/${slug}/`} tabIndex={-1}><img src={`/thumbs/${slug}.webp`} width="1600" height="1000" alt={proof[slug].art} loading="lazy" /></a><p className="art">{proof[slug].art}</p><h3><a href={`/work/${slug}/`}>{p.name}</a><span>{p.kind}</span></h3><p>{p.say}</p><p className="hard"><b>The hard part</b>{hard[slug]}</p><p className="ln"><a href={`/work/${slug}/`}>How it works</a><a href={p.repo} {...out}>Code</a><a href={p.live}>See it run</a><span>{p.stack}</span></p></div>
               <Spec name={p.name} of={proof[slug]} run={s.run.split(" && ")} see={s.see} /></article>); })}</section>
-
-        <section id="open" aria-labelledby="open-t"><h2 id="open-t">Open source</h2><ul className="rows pulls">{pulls.map(([who, what, state, url]) => <li key={url}><b>{who}</b><a href={url} {...out}>{what}</a><i className={state === "Merged" ? "yes" : ""}>{state}</i></li>)}</ul></section>
 
         <section id="products" aria-labelledby="prod-t"><h2 id="prod-t">Products</h2><div className="prods">
           {["signoff", "dogear", "footnote", "comeback"].map((slug) => { const p = of(slug), [n, t] = says[slug]; return (

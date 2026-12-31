@@ -9,12 +9,3 @@ export const proof = {
   footnote: { art: "The search page, with its own passage scores behind it.", flow: ["Question", "Two searches, merged", "Best passages first", "Answer or refuse"], rows: [["Right passage in the top five", "91.4%"], ["Cut at headings, first place", "65.7%"], ["Cut by length, first place", "51.4%"], ["Questions it should refuse", "15 of 15"]] },
   comeback: { art: "The recovery queue, in front of Homer’s Breezing Up.", flow: ["Payment event", "Kept once", "Cause, then rules", "A person says yes"], rows: [["200 copies of one event", "1 record"], ["Hard cases right", "46 of 47"], ["Unsafe actions", "0"], ["Real money moved", "None, test mode"]] },
 };
-const pr = (repo, n) => `https://github.com/${repo}/pull/${n}`, otel = "open-telemetry/opentelemetry-python-contrib", kube = "kubeflow/sdk";
-/** Pull requests to other people's projects. States checked on 31 December 2026. */
-export const pulls = [
-  ["OpenTelemetry", "Tests that asyncclick tracing stays quiet when tracing is off", "Merged", pr(otel, 5524)],
-  ["OpenTelemetry", "Fix a urllib3 crash on repeated Content-Length headers", "In review", pr(otel, 5564)],
-  ["OpenTelemetry", "Fix the gRPC client ignoring the tracer it was given", "In review", pr(otel, 5563)],
-  ["Kubeflow", "Mark an optimization job as failed when every trial failed", "In review", pr(kube, 1188)],
-  ["Kubeflow", "Add a working directory option for local training jobs", "In review", pr(kube, 1214)],
-];
