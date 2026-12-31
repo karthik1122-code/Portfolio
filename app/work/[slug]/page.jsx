@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { products, systems } from "../../products";
-import { EMAIL, Foot, HANDLE, Spec, Top } from "../../parts";
+import { EMAIL, Foot, Spec, Top } from "../../parts";
 import { bugs } from "../../broke/bugs";
 import { proof } from "../../proof";
 import { studies } from "../../studies";
@@ -11,7 +11,7 @@ export const dynamicParams = false;
 export const generateStaticParams = () => products.map(({ slug }) => ({ slug }));
 export async function generateMetadata({ params }) {
   const { slug } = await params, p = products.find((x) => x.slug === slug), title = `${p.name} by Karthik Uppari`, images = [{ url: `/share/${slug}.png`, width: 1200, height: 630, alt: p.say }];
-  return { title, description: p.say, alternates: { canonical: `/work/${slug}/` }, openGraph: { title, description: p.say, url: `/work/${slug}/`, images }, twitter: { card: "summary_large_image", creator: "@" + HANDLE, title, description: p.say, images } };
+  return { title, description: p.say, alternates: { canonical: `/work/${slug}/` }, openGraph: { title, description: p.say, url: `/work/${slug}/`, images }, twitter: { card: "summary_large_image", title, description: p.say, images } };
 }
 
 export default async function Study({ params }) {

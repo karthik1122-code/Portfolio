@@ -8,7 +8,7 @@ Hard cap of 45 lines forever. Merge and prune before adding.
 - `public/thumbs/<slug>.webp` is each project's picture. The engineering ones are drawn from that project's own data and the products are the real app over a public-domain painting. Never use a drawing that isn't data or the app.
 - Open source rows in `app/proof.js` show a pull request's real state. Check them before changing one.
 - `public/labs/*` and `public/nanoscope` are copies of the sites in the kvstore, evalkit, tinygpt and nanoscope repos. Change them there, then run `node scripts/sites.mjs`.
-- `/broke/` lists real bugs from `app/broke/bugs.js`: only ones written up in a repo. `node scripts/share.mjs` redraws the pictures links show when shared and the tab icons. X handle and links live in `app/parts.jsx`.
+- `/broke/` lists real bugs from `app/broke/bugs.js`: only ones written up in a repo. `node scripts/share.mjs` redraws the pictures links show when shared and the tab icons. Contact links live in `app/parts.jsx`.
 - Order: AI and systems work first (TinyGPT, nanoscope, kvstore, evalkit, Signoff), then the apps.
 - `skills` in `app/products.js`: list a skill only if a repo or the résumé shows it, with the projects that use it. No TypeScript.
 - Names: Footnote, Signoff, Comeback and Dogear were DocuMind, AgentGate, RecoverFlow and CogniSpace. The repos carry the new names. Old links redirect in `vercel.json` and `products.js`.

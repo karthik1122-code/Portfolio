@@ -2,7 +2,7 @@ import { old, products, road, skills, systems } from "./products";
 import { studies } from "./studies";
 import { bugs } from "./broke/bugs";
 import { proof, pulls } from "./proof";
-import { CV, EMAIL, Foot, GITHUB, LINKEDIN, Spec, Top, X } from "./parts";
+import { CV, EMAIL, Foot, GITHUB, LINKEDIN, Spec, Top } from "./parts";
 import "./index.css";
 
 /* What made each project hard, and what came out when it was tested. The results are the ones in studies.js. */
@@ -28,7 +28,7 @@ export default function Home() {
       <main>
         <section className="hero"><h1>I build AI products <span>and test them until the numbers hold up.</span></h1>
           <p>I’m a second-year CS (AI/ML) student in Hyderabad, looking for an internship in AI engineering or backend. I write language models, a database and full products, then try to break them.</p>
-          <p className="go"><a className="b" href={"mailto:" + EMAIL}>Email me</a><a href={GITHUB} {...out}>GitHub</a><a href={LINKEDIN} {...out}>LinkedIn</a><a href={X} {...out}>X</a></p></section>
+          <p className="go"><a className="b" href={"mailto:" + EMAIL}>Email me</a><a href={GITHUB} {...out}>GitHub</a><a href={LINKEDIN} {...out}>LinkedIn</a></p></section>
 
         <section id="work" aria-labelledby="work-t"><h2 id="work-t">AI and systems</h2>
           {systems.map((slug) => { const p = of(slug), s = studies[slug]; return (
