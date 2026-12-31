@@ -1,11 +1,11 @@
 import { bugs } from "./bugs";
 import { products } from "../products";
-import { EMAIL, Foot, HANDLE, Top } from "../parts";
+import { EMAIL, Foot, Top } from "../parts";
 import "../index.css";
 import "../work/[slug]/study.css";
 
 const title = "What broke, by Karthik Uppari", description = "Seven real bugs from my projects: what went wrong, why, and what fixed it.";
-export const metadata = { title, description, alternates: { canonical: "/broke/" }, openGraph: { title, description, url: "/broke/", images: ["/share/broke.png"] }, twitter: { card: "summary_large_image", creator: "@" + HANDLE, title, description, images: ["/share/broke.png"] } };
+export const metadata = { title, description, alternates: { canonical: "/broke/" }, openGraph: { title, description, url: "/broke/", images: ["/share/broke.png"] }, twitter: { card: "summary_large_image", title, description, images: ["/share/broke.png"] } };
 
 export default function Broke() {
   return (
