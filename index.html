@@ -1,98 +1,135 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Webloom — websites, woven by hand</title><meta name="description" content="A one-person web studio making sites and the AI behind them, for small businesses and SaaS. Hyderabad, working worldwide."><link rel="icon" href="icon.svg"><link rel="stylesheet" href="wb.css"><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Webloom — a design &amp; build studio</title><meta name="description" content="A one-person web studio making sites, SaaS and the AI behind them, for small businesses and startups. Hyderabad, working worldwide."><link rel="icon" href="icon.svg"><style>
+@font-face{font-family:S;src:url(f/schib.woff2);font-weight:300 800;font-display:swap}
+@font-face{font-family:Fi;src:url(f/fraunces.woff2);font-style:italic;font-weight:300 600;font-display:swap}
+@font-face{font-family:G;src:url(f/geist.woff2);font-weight:100 900;font-display:swap}
 @font-face{font-family:M;src:url(f/gmono.woff2);font-weight:400 600;font-display:swap}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:#f7f6f2;color:#17171d;font:440 16px/1.55 G,system-ui,sans-serif;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}img,canvas,svg,video{display:block}ul{list-style:none;margin:0;padding:0}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid #2347e0;outline-offset:3px;border-radius:4px}
+:root{--ink:#17171d;--paper:#f7f6f2;--card:#ffffff;--acc:#2347e0;--mut:#17171d8c;--line:#17171d17;--o:cubic-bezier(.16,1,.3,1);--w:1240px;--g:max(24px,calc(50vw - var(--w)/2))}
+.n{font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:S;font-weight:500;letter-spacing:-.04em;line-height:1.0}
+em.f{font-family:Fi;font-style:italic;font-weight:400;letter-spacing:-.02em;color:var(--acc)}
+.eye{font-family:M;font-size:12.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);display:inline-flex;align-items:center;gap:12px}
+.eye:before{content:"";width:26px;height:1px;background:var(--acc);opacity:.6}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 24px;border-radius:99px;font-weight:540;letter-spacing:-.01em;transition:.3s var(--o)}
+.bt.p{background:var(--ink);color:#fff}.bt.p:hover{background:var(--acc)}
+.bt.so{box-shadow:inset 0 0 0 1px #17171d2e}.bt.so:hover{box-shadow:inset 0 0 0 1px var(--ink);background:#17171d08}
+.bt svg{width:16px;height:16px;flex:none}
+/* nav */
+nav{position:fixed;z-index:50;inset:0 0 auto;height:74px;display:flex;align-items:center;gap:28px;padding:0 var(--g);transition:background .3s,box-shadow .3s}
+nav.stuck{background:#f7f6f2cc;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 1px 0 var(--line)}
+nav .lg{font-family:S;font-weight:600;font-size:21px;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+nav .lg b{width:10px;height:10px;border-radius:50%;background:var(--acc)}
+nav .mn{display:flex;gap:24px;margin-left:16px;font-size:14.5px;color:var(--mut);font-weight:460}
+nav .mn a:hover{color:var(--ink)}
+nav .rt{margin-left:auto;display:flex;align-items:center;gap:18px;font-size:14.5px}
+nav .rt .em{color:var(--mut)}nav .rt .em:hover{color:var(--ink)}
+nav .bt{height:42px;padding:0 18px}
 /* hero */
-.hero{position:relative;height:100svh;min-height:720px;overflow:hidden}
-.hero:before{content:"";position:absolute;z-index:2;inset:0 0 auto;height:150px;background:linear-gradient(#0a0b0ed9,#0a0b0e00);pointer-events:none}
-.hero:after{content:"";position:absolute;z-index:1;inset:auto 0 0;height:46%;background:linear-gradient(#0a0b0e00,#0a0b0e);pointer-events:none}
-#weave{position:absolute;inset:0;width:100%;height:100%}
-.grain{position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.hwrap{position:absolute;z-index:3;left:var(--g);right:var(--g);top:50%;translate:0 -50%;max-width:var(--w);margin:0 auto}
-.hero h1{font-size:clamp(46px,7vw,98px);margin:24px 0 0}
-.hero .sub{margin-top:26px;max-width:30rem;font-size:18px}
+.hero{position:relative;padding:176px var(--g) 96px;overflow:hidden}
+.hero .lin{position:absolute;inset:0;z-index:0;background-image:repeating-linear-gradient(90deg,#17171d05 0 1px,transparent 1px 64px);-webkit-mask:radial-gradient(120% 100% at 70% 0,#000,transparent 72%);mask:radial-gradient(120% 100% at 70% 0,#000,transparent 72%)}
+.hwrap{position:relative;z-index:1;max-width:var(--w);margin:0 auto}
+.hero h1{font-size:clamp(46px,7vw,100px);margin:24px 0 0;font-weight:500}
+.hero .sub{margin-top:26px;max-width:32rem;font-size:18px;color:var(--mut)}
 .hero .cta{display:flex;align-items:center;gap:14px;margin-top:34px;flex-wrap:wrap}
-.hmeta{position:absolute;z-index:3;left:var(--g);right:var(--g);bottom:28px;display:flex;justify-content:space-between;font-family:M;font-size:12px;letter-spacing:.02em;color:#f3f1ea7a}
-.hmeta .r{display:flex;gap:30px}
-/* work — editorial rows */
+.hero .proof{margin-top:40px;display:flex;gap:28px;font-family:M;font-size:12.5px;letter-spacing:.02em;color:#17171d73;flex-wrap:wrap}
+.hero .proof b{color:var(--ink);font-weight:600}
+/* sections */
+section{position:relative}
+.s{padding:120px var(--g)}
+.hd{max-width:var(--w);margin:0 auto}
+.hd h2{font-size:clamp(32px,4.2vw,58px);margin:16px 0 0}
+.hd p{color:var(--mut);max-width:34rem;margin-top:16px;font-size:17px}
+.mx{max-width:var(--w);margin:0 auto}
+/* work editorial */
 .work{border-top:1px solid var(--line)}
-.wlist{margin-top:70px;display:flex;flex-direction:column;gap:clamp(64px,9vw,120px)}
-.proj{display:grid;grid-template-columns:1.52fr 1fr;gap:56px;align-items:center}
+.wlist{margin-top:66px;display:flex;flex-direction:column;gap:clamp(60px,8vw,110px)}
+.proj{display:grid;grid-template-columns:1.52fr 1fr;gap:54px;align-items:center}
 .proj:nth-child(even){grid-template-columns:1fr 1.52fr}
 .proj:nth-child(even) .meta{order:-1}
-.proj .shot{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/10;background:#14151a;box-shadow:0 44px 90px -54px #000}
+.proj .shot{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/10;background:#fff;box-shadow:0 2px 4px #17171d0a,0 30px 60px -36px #17171d40}
 .proj .shot video,.proj .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale 1.3s var(--o)}
 .proj:hover .shot video,.proj:hover .shot img{scale:1.045}
-.proj .shot:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #ffffff14;border-radius:18px;pointer-events:none}
-.proj .mtop{display:flex;align-items:center;gap:13px;font-family:M;font-size:12px;letter-spacing:.03em;text-transform:uppercase}
-.proj .mtop .idx{color:#f3f1ea59}.proj .mtop .role{color:var(--grn)}
-.proj h3{font-size:clamp(30px,3.2vw,44px);font-weight:400;letter-spacing:-.04em;margin:16px 0 14px}
+.proj .mtop{display:flex;align-items:center;gap:12px;font-family:M;font-size:11.5px;letter-spacing:.03em;text-transform:uppercase}
+.proj .mtop .idx{color:#17171d55}.proj .mtop .role{color:var(--acc)}
+.proj h3{font-size:clamp(28px,3.1vw,42px);font-weight:500;letter-spacing:-.035em;margin:14px 0 13px}
 .proj .meta p{color:var(--mut);font-size:16.5px;max-width:30rem;line-height:1.5}
-.proj .open{margin-top:24px;display:inline-flex;align-items:center;gap:9px;font-size:14.5px;color:#f3f1eacc;transition:gap .3s,color .3s}
-.proj .open svg{width:15px}
-.proj:hover .open{color:var(--paper);gap:13px}
+.proj .open{margin-top:22px;display:inline-flex;align-items:center;gap:9px;font-size:14.5px;color:var(--ink);font-weight:500;transition:gap .3s}
+.proj .open svg{width:15px;color:var(--acc)}.proj:hover .open{gap:13px}
 /* also shipped */
 .also{border-top:1px solid var(--line)}
-.proof{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:52px}
-.pf{border:1px solid var(--line);border-radius:16px;padding:24px;transition:.3s var(--o);display:block}
-.pf:hover{border-color:#a7c08f55;transform:translateY(-4px)}
-.pf .mv{display:block;height:26px;width:auto;margin-bottom:20px;color:var(--grn);opacity:.92}
-.pf b{display:block;font-size:18px;font-weight:540;margin-bottom:6px}
+.proof4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:50px}
+.pf{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;transition:.3s var(--o);display:block;box-shadow:0 1px 3px #17171d08}
+.pf:hover{transform:translateY(-4px);box-shadow:0 14px 34px -20px #17171d44}
+.pf .mv{height:24px;width:auto;margin-bottom:18px;color:var(--acc)}
+.pf b{display:block;font-size:18px;font-weight:560;margin-bottom:6px}
 .pf span{font-size:14px;color:var(--mut)}
 /* studio */
 .studio{border-top:1px solid var(--line)}
-.about{display:grid;grid-template-columns:1.2fr 1fr;gap:60px;margin-top:40px;align-items:start}
-.about .big{font-size:clamp(28px,3vw,40px);font-family:S;font-weight:400;letter-spacing:-.04em;line-height:1.12}
-.about .big em{color:var(--grn);font-style:normal}
+.about{display:grid;grid-template-columns:1.2fr 1fr;gap:60px;margin-top:38px;align-items:start}
+.about .big{font-size:clamp(26px,2.9vw,38px);font-family:S;font-weight:500;letter-spacing:-.035em;line-height:1.14}
+.about .big em{color:var(--acc);font-style:normal}
 .about .col p{color:var(--mut);font-size:16px;margin-bottom:16px}
-.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:60px;border-top:1px solid var(--line);padding-top:36px}
-.figs b{display:block;font-family:S;font-size:44px;font-weight:400;letter-spacing:-.04em}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:58px;border-top:1px solid var(--line);padding-top:34px}
+.figs b{display:block;font-family:S;font-size:44px;font-weight:500;letter-spacing:-.04em}
 .figs span{color:var(--mut);font-size:14px;max-width:11rem;display:block;margin-top:6px}
-/* quiet services strip */
+/* quiet services */
 .quiet{border-top:1px solid var(--line)}
 .qrow{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end}
-.qrow h2{font-size:clamp(28px,3.4vw,44px);margin-top:16px}
-.qlinks{display:flex;flex-direction:column;gap:2px}
-.qlinks a{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-top:1px solid var(--line);font-size:19px;font-weight:460;transition:color .3s,padding .3s}
+.qrow h2{font-size:clamp(28px,3.3vw,44px);margin-top:14px}
+.qlinks a{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-top:1px solid var(--line);font-size:19px;font-weight:500;transition:color .3s,padding .3s}
 .qlinks a:last-child{border-bottom:1px solid var(--line)}
-.qlinks a:hover{color:var(--grn);padding-left:8px}
-.qlinks a span{font-family:M;font-size:13px;color:#f3f1ea66}
+.qlinks a:hover{color:var(--acc);padding-left:8px}
+.qlinks a span{font-family:M;font-size:13px;color:#17171d66}
 /* contact */
-.contact{position:relative;overflow:hidden;border-top:1px solid var(--line);text-align:center}
-.contact:before{content:"";position:absolute;inset:0;z-index:0;background:url(m/weave-bg.webp) center/cover no-repeat;opacity:.17;-webkit-mask:radial-gradient(125% 95% at 50% 62%,#000 18%,transparent 74%);mask:radial-gradient(125% 95% at 50% 62%,#000 18%,transparent 74%)}
-.contact .mx{position:relative;z-index:1}
-.contact h2{font-size:clamp(40px,6vw,92px)}
-.contact p{color:var(--mut);margin:20px auto 30px;max-width:30rem;font-size:18px}
+.contact{border-top:1px solid var(--line);text-align:center;background:var(--ink);color:#f7f6f2}
+.contact .eye{color:#8fa2ff}.contact .eye:before{background:#8fa2ff}
+.contact h2{font-size:clamp(40px,6vw,92px);color:#fff}
+.contact em.f{color:#9db0ff}
+.contact p{color:#f7f6f2a6;margin:20px auto 30px;max-width:30rem;font-size:18px}
+.contact .bt.p{background:#fff;color:var(--ink)}.contact .bt.p:hover{background:var(--acc);color:#fff}
+/* footer */
+footer{background:var(--ink);color:#f7f6f2;padding:30px var(--g) 34px}
+footer .top{max-width:var(--w);margin:0 auto;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;padding-top:44px;border-top:1px solid #ffffff1a}
+footer .brand .lg{font-family:S;font-weight:600;font-size:22px;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+footer .brand .lg b{width:10px;height:10px;border-radius:50%;background:var(--acc)}
+footer .brand p{color:#f7f6f2a0;margin-top:16px;max-width:22rem}
+footer h4{font-size:12.5px;font-weight:560;text-transform:uppercase;letter-spacing:.04em;color:#f7f6f266;margin-bottom:15px}
+footer .cols a{display:block;padding:6px 0;color:#f7f6f2cc}footer .cols a:hover{color:#fff}
+footer .big{max-width:var(--w);margin:48px auto 0;font-family:S;font-size:19vw;font-weight:600;letter-spacing:-.06em;line-height:.8;color:#ffffff0a}
+footer .legal{max-width:var(--w);margin:0 auto;display:flex;gap:24px;flex-wrap:wrap;font-size:13.5px;color:#f7f6f273;border-top:1px solid #ffffff1a;padding-top:22px}
+footer .legal span:first-child{margin-right:auto}footer .legal a:hover{color:#fff}
 @media(max-width:899px){
- .wlist{gap:60px}.proj,.proj:nth-child(even){grid-template-columns:1fr;gap:20px}.proj:nth-child(even) .meta{order:0}
- .proof{grid-template-columns:1fr 1fr}
- .about{grid-template-columns:1fr;gap:28px}.figs{grid-template-columns:1fr 1fr;gap:24px}
- .qrow{grid-template-columns:1fr;gap:24px}
+ :root{--w:100%}
+ nav{padding:0 18px;gap:12px}nav .mn,nav .rt .em{display:none}
+ .hero{padding:130px 18px 70px}.s{padding:80px 18px}
+ .wlist{gap:56px}.proj,.proj:nth-child(even){grid-template-columns:1fr;gap:18px}.proj:nth-child(even) .meta{order:0}
+ .proof4{grid-template-columns:1fr 1fr}
+ .about{grid-template-columns:1fr;gap:26px}.figs{grid-template-columns:1fr 1fr;gap:22px}
+ .qrow{grid-template-columns:1fr;gap:22px}
+ footer .top{grid-template-columns:1fr 1fr}footer .brand{grid-column:1/3}
 }
 </style></head><body>
-<nav id="nav"><a class="lg" href="#top"><b></b>Webloom</a><span class="mn"><a href="#work">Work</a><a href="#studio">Studio</a><a href="websites.html">Websites</a><a href="prices.html">Pricing</a></span><span class="rt"><a class="em" href="mailto:hello.getwebloom@gmail.com">hello@getwebloom</a><a class="bt d" href="#contact">Start a project</a></span></nav>
+<nav id="nav"><a class="lg" href="#top"><b></b>Webloom</a><span class="mn"><a href="#work">Work</a><a href="#studio">Studio</a><a href="websites.html">Websites</a><a href="prices.html">Pricing</a></span><span class="rt"><a class="em" href="mailto:hello.getwebloom@gmail.com">hello@getwebloom</a><a class="bt p" href="#contact">Start a project</a></span></nav>
 
-<header class="hero" id="top"><canvas id="weave"></canvas><div class="grain"></div>
-<div class="hwrap"><span class="eye">A one-person web studio</span><h1>Websites,<br><em class="f">woven</em> by hand.</h1><p class="sub">I build the sites small businesses and SaaS are remembered for — and the quiet AI that runs behind them.</p><div class="cta"><a class="bt p" href="#work">See the work <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="bt so" href="#contact">Start a project</a></div></div>
-<div class="hmeta"><span>Hyderabad · working worldwide</span><span class="r"><span>Sites &amp; SaaS</span><span>AI automations</span><span>Since 2026</span></span></div></header>
+<header class="hero" id="top"><div class="lin"></div><div class="hwrap"><span class="eye">Design &amp; build studio</span><h1>Websites, <em class="f">woven</em><br>by hand.</h1><p class="sub">A one-person studio making the sites small businesses and startups are remembered for — and the quiet AI that runs behind them.</p><div class="cta"><a class="bt p" href="#work">See the work <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="bt so" href="#contact">Start a project</a></div>
+<div class="proof"><span><b>6</b> concept sites</span><span><b>4</b> working AI tools</span><span>Hyderabad · <b>worldwide</b></span></div></div></header>
 
 <section class="s work" id="work"><div class="hd"><span class="eye">Selected work</span><h2>Six I’m proud of.</h2><p>No clients yet — so these are concept sites. Made-up businesses, real working websites. Press any one and have a proper go of it.</p></div>
 <div class="wlist mx">
-
-<a class="proj" href="work/lowtide/"><div class="shot"><video data-src="c/lowtide.mp4" poster="c/lowtide.webp" muted loop playsinline preload="none"></video></div><div class="meta"><div class="mtop"><span class="idx">01</span><span class="role">Design · Product · Build</span></div><h3>Lowtide</h3><p>A beach seen from above, where the waterline is your bank balance. Now a full four-page product site.</p><span class="open">Open it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
-
+<a class="proj" href="work/lowtide/"><div class="shot"><video data-src="c/lowtide.mp4" poster="c/lowtide.webp" muted loop playsinline preload="none"></video></div><div class="meta"><div class="mtop"><span class="idx">01</span><span class="role">Design · Product · Build</span></div><h3>Lowtide</h3><p>A beach seen from above, where the waterline is your bank balance. A full four-page product site.</p><span class="open">Open it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
 <a class="proj" href="work/longlight/"><div class="shot"><video data-src="c/longlight.mp4" poster="c/longlight.webp" muted loop playsinline preload="none"></video></div><div class="meta"><div class="mtop"><span class="idx">02</span><span class="role">Design · Motion · Build</span></div><h3>Long Light</h3><p>A small hotel where you drag the sun across the sky and pick your room by the light that falls in it.</p><span class="open">Open it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
-
 <a class="proj" href="work/keyhole/"><div class="shot"><video data-src="c/keyhole.mp4" poster="c/keyhole.webp" muted loop playsinline preload="none"></video></div><div class="meta"><div class="mtop"><span class="idx">03</span><span class="role">Design · Build</span></div><h3>Keyhole</h3><p>An estate agent. A real street from the air — move your budget and the homes you can afford light up.</p><span class="open">Open it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
-
 <a class="proj" href="work/clifftable/"><div class="shot"><video data-src="c/clifftable.mp4" poster="c/clifftable.webp" muted loop playsinline preload="none"></video></div><div class="meta"><div class="mtop"><span class="idx">04</span><span class="role">Design · Motion · Build</span></div><h3>Cliff Table</h3><p>A restaurant on a cliff. Lay your own table above the sea, then book the evening you laid it for.</p><span class="open">Open it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
-
 <a class="proj" href="work/numberthree/"><div class="shot"><video data-src="c/numberthree.mp4" poster="c/numberthree.webp" muted loop playsinline preload="none"></video></div><div class="meta"><div class="mtop"><span class="idx">05</span><span class="role">Design · Motion · Build</span></div><h3>Number Three</h3><p>A barber. Ten faces on one eye line — pick a clipper number and watch the hair fall to match.</p><span class="open">Open it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
-
-<a class="proj" href="work/folded/"><div class="shot"><video data-src="c/folded.mp4" poster="c/folded.webp" muted loop playsinline preload="none"></video></div><div class="meta"><div class="mtop"><span class="idx">06</span><span class="role">Design · Motion · Build</span></div><h3>Folded</h3><p>A bakery. Take real croissants off the morning tray, one by one, until the pink box is full.</p><span class="open">Open it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
-
+<a class="proj" href="work/folded/"><div class="shot"><video data-src="c/folded.mp4" poster="c/folded.webp" muted loop playsinline preload="none"></video></div><div class="meta"><div class="mtop"><span class="idx">06</span><span class="role">Design · Motion · Build</span></div><h3>Folded</h3><p>A bakery. Take warm croissants off the morning tray, one by one, until the pink box is full.</p><span class="open">Open it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
 </div></section>
 
 <section class="s also"><div class="hd"><span class="eye">Also shipped</span><h2>Small tools, all working.</h2><p>Four AI tools I built end to end — each one you can open and actually use.</p></div>
-<div class="proof mx"><a class="pf" href="software.html"><svg class="mv" viewBox="0 0 54 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="0,9 13,9 19,23 25,23 31,5 54,5"/></svg><b>Comeback</b><span>Wins back failed payments</span></a><a class="pf" href="software.html"><svg class="mv" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 1l10 4v7c0 7-5 11-10 13C8 23 3 19 3 12V5z"/><path d="M8.5 12.5l3 3 6-6.5"/></svg><b>Signoff</b><span>Makes an AI ask before it acts</span></a><a class="pf" href="software.html"><svg class="mv" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="18" height="22" rx="2.5"/><path d="M7 8h10M7 12.5h10M7 17h6"/></svg><b>Footnote</b><span>Answers from your documents</span></a><a class="pf" href="software.html"><svg class="mv" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2h11l5 5v17H4z"/><path d="M15 2v5h5"/><path d="M8 15l3 3 5-6"/></svg><b>Dogear</b><span>Turns notes into tasks</span></a></div></section>
+<div class="proof4 mx"><a class="pf" href="software.html"><svg class="mv" viewBox="0 0 54 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="0,9 13,9 19,23 25,23 31,5 54,5"/></svg><b>Comeback</b><span>Wins back failed payments</span></a><a class="pf" href="software.html"><svg class="mv" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 1l10 4v7c0 7-5 11-10 13C8 23 3 19 3 12V5z"/><path d="M8.5 12.5l3 3 6-6.5"/></svg><b>Signoff</b><span>Makes an AI ask before it acts</span></a><a class="pf" href="software.html"><svg class="mv" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="18" height="22" rx="2.5"/><path d="M7 8h10M7 12.5h10M7 17h6"/></svg><b>Footnote</b><span>Answers from your documents</span></a><a class="pf" href="software.html"><svg class="mv" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2h11l5 5v17H4z"/><path d="M15 2v5h5"/><path d="M8 15l3 3 5-6"/></svg><b>Dogear</b><span>Turns notes into tasks</span></a></div></section>
 
 <section class="s studio" id="studio"><div class="hd"><span class="eye">The studio</span><h2>Hello, I’m Karthik.</h2></div>
 <div class="about mx"><div class="big">A one-person studio. You talk to the person doing the work — <em>no account managers, no handoff, no middle.</em></div><div class="col"><p>I’m a second-year computer science student in Hyderabad, building websites and the AI behind them for people anywhere in the world.</p><p>No clients yet — you’d be the first, which is why the first project comes at a discount and half the price waits until it’s live and you’ve said yes.</p></div></div>
@@ -101,14 +138,12 @@
 <section class="s quiet"><div class="qrow mx"><div><span class="eye">What I make</span><h2>Sites, SaaS, and the AI behind them.</h2></div>
 <div class="qlinks"><a href="websites.html">Websites &amp; SaaS <span>See the sites</span></a><a href="automations.html">AI automations <span>See how</span></a><a href="prices.html">Pricing <span>What it costs</span></a></div></div></section>
 
-<section class="s contact" id="contact"><div class="mx"><span class="eye" style="justify-content:center;display:inline-flex">Start a project</span><h2>What’s the slowest thing<br>in your <em class="f">business?</em></h2><p>Tell me, and I’ll write back with what I’d fix first and what it costs. That part’s free.</p><a class="bt d" href="mailto:hello.getwebloom@gmail.com" style="height:56px;padding:0 30px;font-size:16px">Write to me <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:17px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></section>
+<section class="s contact" id="contact"><div class="mx"><span class="eye" style="justify-content:center;display:inline-flex">Start a project</span><h2>What’s the slowest thing<br>in your <em class="f">business?</em></h2><p>Tell me, and I’ll write back with what I’d fix first and what it costs. That part’s free.</p><a class="bt p" href="mailto:hello.getwebloom@gmail.com" style="height:56px;padding:0 30px;font-size:16px">Write to me <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:17px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></section>
 
 <footer><div class="top"><div class="brand"><div class="lg"><b></b>Webloom</div><p>A one-person web studio making sites and the AI behind them, for small businesses and SaaS.</p></div><div><h4>Studio</h4><div class="cols"><a href="#work">Work</a><a href="#studio">Studio</a><a href="prices.html">Pricing</a></div></div><div><h4>Work</h4><div class="cols"><a href="websites.html">All websites</a><a href="software.html">AI tools</a><a href="automations.html">Automations</a></div></div><div><h4>Say hello</h4><div class="cols"><a href="mailto:hello.getwebloom@gmail.com">hello@getwebloom</a><a href="https://x.com/karthik_uppari">X</a><a href="https://github.com/karthik1122-code">GitHub</a></div></div></div><div class="big" aria-hidden="true">Webloom</div><div class="legal"><span>Webloom — made by one person in Hyderabad, India.</span><a href="#top">Back to top ↑</a></div></footer>
-
 <script>
 const nav=document.getElementById('nav');addEventListener('scroll',()=>nav.classList.toggle('stuck',scrollY>40),{passive:true});
 const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{threshold:.25});
 document.querySelectorAll('.proj video').forEach(v=>io.observe(v));
 </script>
-<script src="woven.js"></script>
 </body></html>
