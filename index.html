@@ -10,7 +10,7 @@ a{color:inherit;text-decoration:none}img,canvas,svg,video{display:block}ul{list-
 :focus-visible{outline:2px solid #2347e0;outline-offset:3px;border-radius:4px}
 :root{--ink:#17171d;--paper:#f7f6f2;--card:#ffffff;--acc:#2347e0;--mut:#17171d8c;--line:#17171d17;--o:cubic-bezier(.16,1,.3,1);--w:1240px;--g:max(24px,calc(50vw - var(--w)/2))}
 .n{font-variant-numeric:tabular-nums}
-h1,h2,h3{font-family:S;font-weight:500;letter-spacing:-.04em;line-height:1.0}
+h1,h2,h3{font-family:S;font-weight:400;letter-spacing:-.028em;line-height:1.0}
 em.f{font-family:Fi;font-style:italic;font-weight:400;letter-spacing:-.02em;color:var(--acc)}
 .eye{font-family:M;font-size:12.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);display:inline-flex;align-items:center;gap:12px}
 .eye:before{content:"";width:26px;height:1px;background:var(--acc);opacity:.6}
@@ -45,7 +45,7 @@ nav .bt{height:42px;padding:0 18px}
 .frame .bar i{width:10px;height:10px;border-radius:50%;background:#17171d1c}
 .frame .bar span{margin-left:12px;font-family:M;font-size:11px;color:#17171d66}
 .frame video{width:100%;aspect-ratio:16/10.5;object-fit:cover;display:block}
-.hero h1{font-size:clamp(40px,5.1vw,78px);margin:22px 0 0;font-weight:500}
+.hero h1{font-size:clamp(44px,5.6vw,86px);margin:22px 0 0;font-weight:400;letter-spacing:-.03em}
 .hero .sub{margin-top:22px;max-width:30rem;font-size:17px;color:var(--mut)}
 .hero .cta{display:flex;align-items:center;gap:14px;margin-top:34px;flex-wrap:wrap}
 .hero .proof{margin-top:40px;display:flex;gap:28px;font-family:M;font-size:12.5px;letter-spacing:.02em;color:#17171d73;flex-wrap:wrap}
@@ -125,14 +125,21 @@ footer .legal span:first-child{margin-right:auto}footer .legal a:hover{color:#ff
  .qrow{grid-template-columns:1fr;gap:22px}
  footer .top{grid-template-columns:1fr 1fr}footer .brand{grid-column:1/3}
 }
-.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s var(--o),transform .9s var(--o);will-change:opacity,transform}.reveal.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+.grain-g{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.04;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.reveal{opacity:0;transform:translateY(26px);filter:blur(7px);transition:opacity 1s var(--o),transform 1s var(--o),filter 1s var(--o);will-change:opacity,transform,filter}.reveal.in{opacity:1;transform:none;filter:none}
+.marq{overflow:hidden;border-block:1px solid var(--line);padding:26px 0;white-space:nowrap;background:var(--paper)}
+.marq .track{display:inline-flex;animation:mv 34s linear infinite}
+.marq span{font-family:S;font-size:clamp(30px,4.2vw,58px);font-weight:400;letter-spacing:-.03em;padding-right:.35em;color:var(--ink)}
+.marq span i{font-style:normal;color:var(--acc)}
+@keyframes mv{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.marq .track{animation:none}}
 </style></head><body>
+<div class="grain-g" aria-hidden="true"></div>
 <nav id="nav"><a class="lg" href="#top"><b></b>Webloom</a><span class="mn"><a href="#work">Work</a><a href="#studio">Studio</a><a href="websites.html">Websites</a><a href="prices.html">Pricing</a></span><span class="rt"><a class="em" href="mailto:hello.getwebloom@gmail.com">hello@getwebloom</a><a class="bt p" href="#contact">Start a project</a></span></nav>
 
 <header class="hero" id="top"><div class="lin"></div><div class="hwrap"><div class="htext"><span class="eye">Design &amp; build studio</span><h1>Websites, <em class="f">woven</em><br>by hand.</h1><p class="sub">A one-person studio making the sites small businesses and startups are remembered for — and the quiet AI that runs behind them.</p><div class="cta"><a class="bt p" href="#work">See the work <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="bt so" href="#contact">Start a project</a></div>
 <div class="proof"><span><b>6</b> concept sites</span><span><b>4</b> working AI tools</span><span>Hyderabad · <b>worldwide</b></span></div></div><div class="hvis"><div class="deck"><a href="work/lowtide/"><div class="frame f1"><div class="bar"><i></i><i></i><i></i><span>lowtide — a cash forecast you can see</span></div><video data-src="c/lowtide.mp4" poster="c/lowtide.webp" muted loop playsinline preload="none"></video></div></a><a href="work/keyhole/"><div class="frame f2"><div class="bar"><i></i><i></i><i></i></div><video data-src="c/keyhole.mp4" poster="c/keyhole.webp" muted loop playsinline preload="none"></video></div></a><div class="tag"><b></b>6 live concept sites</div></div></div></div></header>
-
+<div class="marq" aria-hidden="true"><div class="track"><span>Brand sites&nbsp;&nbsp;<i>—</i>&nbsp;&nbsp;SaaS products&nbsp;&nbsp;<i>—</i>&nbsp;&nbsp;AI automations&nbsp;&nbsp;<i>—</i>&nbsp;&nbsp;Online shops&nbsp;&nbsp;<i>—</i>&nbsp;&nbsp;Landing pages&nbsp;&nbsp;<i>—</i>&nbsp;&nbsp;Design systems&nbsp;&nbsp;<i>—</i>&nbsp;&nbsp;</span><span>Brand sites&nbsp;&nbsp;<i>—</i>&nbsp;&nbsp;SaaS products&nbsp;&nbsp;<i>—</i>&nbsp;&nbsp;AI automations&nbsp;&nbsp;<i>—</i>&nbsp;&nbsp;Online shops&nbsp;&nbsp;<i>—</i>&nbsp;&nbsp;Landing pages&nbsp;&nbsp;<i>—</i>&nbsp;&nbsp;Design systems&nbsp;&nbsp;<i>—</i>&nbsp;&nbsp;</span></div></div>
 <section class="s work" id="work"><div class="hd"><span class="eye">Selected work</span><h2>Six I’m proud of.</h2><p>No clients yet — so these are concept sites. Made-up businesses, real working websites. Press any one and have a proper go of it.</p></div>
 <div class="wlist mx">
 <a class="proj" href="work/lowtide/"><div class="shot"><video data-src="c/lowtide.mp4" poster="c/lowtide.webp" muted loop playsinline preload="none"></video></div><div class="meta"><div class="mtop"><span class="idx">01</span><span class="role">Design · Product · Build</span></div><h3>Lowtide</h3><p>A beach seen from above, where the waterline is your bank balance. A full four-page product site.</p><span class="open">Open it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
@@ -156,5 +163,6 @@ footer .legal span:first-child{margin-right:auto}footer .legal a:hover{color:#ff
 <section class="s contact" id="contact"><div class="mx"><span class="eye" style="justify-content:center;display:inline-flex">Start a project</span><h2>What’s the slowest thing<br>in your <em class="f">business?</em></h2><p>Tell me, and I’ll write back with what I’d fix first and what it costs. That part’s free.</p><a class="bt p" href="mailto:hello.getwebloom@gmail.com" style="height:56px;padding:0 30px;font-size:16px">Write to me <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:17px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></section>
 
 <footer><div class="top"><div class="brand"><div class="lg"><b></b>Webloom</div><p>A one-person web studio making sites and the AI behind them, for small businesses and SaaS.</p></div><div><h4>Studio</h4><div class="cols"><a href="#work">Work</a><a href="#studio">Studio</a><a href="prices.html">Pricing</a></div></div><div><h4>Work</h4><div class="cols"><a href="websites.html">All websites</a><a href="software.html">AI tools</a><a href="automations.html">Automations</a></div></div><div><h4>Say hello</h4><div class="cols"><a href="mailto:hello.getwebloom@gmail.com">hello@getwebloom</a><a href="https://x.com/karthik_uppari">X</a><a href="https://github.com/karthik1122-code">GitHub</a></div></div></div><div class="big" aria-hidden="true">Webloom</div><div class="legal"><span>Webloom — made by one person in Hyderabad, India.</span><a href="#top">Back to top ↑</a></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
 <script src="wb.js"></script>
 </body></html>

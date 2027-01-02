@@ -1,5 +1,7 @@
 // Webloom — shared motion: sticky nav, in-view video, scroll reveals, hero stagger
 (()=>{
+try{if(window.Lenis){const l=new Lenis({lerp:.09});function raf(t){l.raf(t);requestAnimationFrame(raf)}requestAnimationFrame(raf)}}catch(e){}
+
 const nav=document.getElementById('nav');
 if(nav)addEventListener('scroll',()=>nav.classList.toggle('stuck',scrollY>40),{passive:true});
 const vids=document.querySelectorAll('video[data-src]');
