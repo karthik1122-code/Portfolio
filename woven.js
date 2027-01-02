@@ -16,6 +16,16 @@ function bake(){const s=Math.max(13,Math.round(W/96)),tw=s*0.70;og.clearRect(0,0
  lit.addColorStop(0,'#fffdf6');lit.addColorStop(.3,'#d7d2c3');lit.addColorStop(.56,'#595751');lit.addColorStop(.82,'#17171a');lit.addColorStop(1,'#0a0b0e');
  og.globalCompositeOperation='multiply';og.fillStyle=lit;og.fillRect(0,0,W,H);
  og.globalCompositeOperation='soft-light';const cast=og.createRadialGradient(fx,fy,0,fx,fy,R*0.8);cast.addColorStop(0,'#a7c08f66');cast.addColorStop(.5,'#d8c9a422');cast.addColorStop(1,'#00000000');og.fillStyle=cast;og.fillRect(0,0,W,H);
+ // draped silk: angled folds of light and shadow so the cloth reads as fabric, not a flat grid
+ og.globalCompositeOperation='soft-light';og.save();og.translate(W/2,H/2);og.rotate(-0.13);
+ const fg=og.createLinearGradient(-W*0.75,0,W*0.75,0);
+ [[0,'#00000000'],[0.10,'#fff6e6aa'],[0.19,'#04060acc'],[0.30,'#fff6e688'],[0.40,'#04060abb'],[0.52,'#fff6e69a'],[0.63,'#04060ab0'],[0.74,'#fff6e680'],[0.85,'#04060aa8'],[0.95,'#fff6e66a'],[1,'#00000000']].forEach(s=>fg.addColorStop(s[0],s[1]));
+ og.fillStyle=fg;og.fillRect(-W*0.75,-H,W*1.5,H*2);og.restore();
+ // a second, finer fold set crossing the first, for woven-cloth ripple
+ og.globalCompositeOperation='soft-light';og.save();og.translate(W/2,H/2);og.rotate(0.05);
+ const fg2=og.createLinearGradient(0,-H*0.7,0,H*0.7);
+ [[0,'#00000000'],[0.2,'#ffffff30'],[0.4,'#00000038'],[0.6,'#ffffff26'],[0.8,'#0000002e'],[1,'#00000000']].forEach(s=>fg2.addColorStop(s[0],s[1]));
+ og.fillStyle=fg2;og.fillRect(-W,-H*0.7,W*2,H*1.4);og.restore();
  og.globalCompositeOperation='source-over';og.restore();}
 function size(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=cv.parentElement.offsetHeight||innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';off=off||document.createElement('canvas');off.width=W*DPR;off.height=H*DPR;og=off.getContext('2d');bake()}
 size();addEventListener('resize',size);
