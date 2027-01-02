@@ -1,11 +1,9 @@
 // Webloom — shared motion: sticky nav, in-view video, scroll reveals, hero stagger
 (()=>{
-try{if(window.Lenis){const l=new Lenis({lerp:.09});function raf(t){l.raf(t);requestAnimationFrame(raf)}requestAnimationFrame(raf)}}catch(e){}
 
 const nav=document.getElementById('nav');
 if(nav)addEventListener('scroll',()=>nav.classList.toggle('stuck',scrollY>40),{passive:true});
-const vids=document.querySelectorAll('video[data-src]');
-if(vids.length){const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{threshold:.25});vids.forEach(v=>vio.observe(v));}
+document.querySelectorAll('video[data-src]').forEach(v=>{const card=v.closest('a')||v.parentElement;let on=0;card.addEventListener('pointerenter',()=>{on=1;if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})});card.addEventListener('pointerleave',()=>{on=0;try{v.pause()}catch(e){}});});
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(calm)return;
 // custom cursor (desktop, motion on)
