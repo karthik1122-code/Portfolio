@@ -80,6 +80,7 @@ section{position:relative}
 .proof{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:48px}
 .pf{border:1px solid var(--line);border-radius:16px;padding:22px;transition:.3s}
 .pf:hover{border-color:#a7c08f55;transform:translateY(-3px)}
+.pf .mv{display:block;height:26px;width:auto;margin-bottom:18px;color:var(--grn);opacity:.92}
 .pf b{display:block;font-size:18px;font-weight:540;margin-bottom:6px}
 .pf span{font-size:14px;color:var(--mut)}
 /* studio */
@@ -100,7 +101,9 @@ section{position:relative}
 .faq details[open] summary:after{transform:rotate(45deg)}
 .faq p{color:var(--mut);margin-top:12px;font-size:16px;max-width:62ch}
 /* contact */
-.contact{border-top:1px solid var(--line);text-align:center}
+.contact{position:relative;overflow:hidden;border-top:1px solid var(--line);text-align:center}
+.contact:before{content:"";position:absolute;inset:0;z-index:0;background:url(m/weave-bg.webp) center/cover no-repeat;opacity:.17;-webkit-mask:radial-gradient(125% 95% at 50% 62%,#000 18%,transparent 74%);mask:radial-gradient(125% 95% at 50% 62%,#000 18%,transparent 74%)}
+.contact .mx{position:relative;z-index:1}
 .contact h2{font-size:clamp(40px,6vw,92px)}
 .contact p{color:var(--mut);margin:20px auto 30px;max-width:30rem;font-size:18px}
 /* footer */
@@ -111,7 +114,7 @@ footer .brand .lg b{width:10px;height:10px;border-radius:50%;background:var(--gr
 footer .brand p{color:var(--mut);margin-top:16px;max-width:22rem}
 footer h4{font-size:12.5px;font-weight:560;text-transform:uppercase;letter-spacing:.04em;color:#f3f1ea6b;margin-bottom:15px}
 footer .cols a{display:block;padding:6px 0;color:#f3f1eacc}footer .cols a:hover{color:var(--grn)}
-footer .big{max-width:var(--w);margin:54px auto 0;font-family:S;font-size:19vw;font-weight:500;letter-spacing:-.06em;line-height:.8;color:#f3f1ea0a}
+footer .big{max-width:var(--w);margin:54px auto 0;font-family:S;font-size:19vw;font-weight:500;letter-spacing:-.06em;line-height:.8;color:#f3f1ea14}
 footer .legal{max-width:var(--w);margin:0 auto;display:flex;gap:24px;flex-wrap:wrap;font-size:13.5px;color:#f3f1ea73;border-top:1px solid var(--line);padding-top:22px}
 footer .legal span:first-child{margin-right:auto}footer .legal a:hover{color:var(--grn)}
 @media(max-width:899px){
@@ -149,7 +152,7 @@ footer .legal span:first-child{margin-right:auto}footer .legal a:hover{color:var
 
 <section class="s proc" id="process"><div class="hd"><span class="eye">How it goes</span><h2>You press the buttons.<br>I do the work.</h2></div>
 <div class="steps mx"><div class="step"><div class="nm">01</div><h3>You tell me</h3><p>What’s slow, or embarrassing, or just ugly. I write back with what I’d fix first and what it costs. That part’s free.</p></div><div class="step"><div class="nm">02</div><h3>You watch it happen</h3><p>You get a private link on day one. It changes as I build, so there are no surprises at the end.</p></div><div class="step"><div class="nm">03</div><h3>You take the keys</h3><p>I show you how to change things yourself, then thirty days of fixes — already paid for.</p></div></div>
-<div class="proof mx"><a class="pf" href="software.html"><b>Comeback</b><span>Wins back failed payments</span></a><a class="pf" href="software.html"><b>Signoff</b><span>Makes an AI ask before it acts</span></a><a class="pf" href="software.html"><b>Footnote</b><span>Answers from your documents</span></a><a class="pf" href="software.html"><b>Dogear</b><span>Turns notes into tasks</span></a></div></section>
+<div class="proof mx"><a class="pf" href="software.html"><svg class="mv" viewBox="0 0 54 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="0,9 13,9 19,23 25,23 31,5 54,5"/></svg><b>Comeback</b><span>Wins back failed payments</span></a><a class="pf" href="software.html"><svg class="mv" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 1l10 4v7c0 7-5 11-10 13C8 23 3 19 3 12V5z"/><path d="M8.5 12.5l3 3 6-6.5"/></svg><b>Signoff</b><span>Makes an AI ask before it acts</span></a><a class="pf" href="software.html"><svg class="mv" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="18" height="22" rx="2.5"/><path d="M7 8h10M7 12.5h10M7 17h6"/></svg><b>Footnote</b><span>Answers from your documents</span></a><a class="pf" href="software.html"><svg class="mv" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2h11l5 5v17H4z"/><path d="M15 2v5h5"/><path d="M8 15l3 3 5-6"/></svg><b>Dogear</b><span>Turns notes into tasks</span></a></div></section>
 
 <section class="s studio" id="studio"><div class="hd"><span class="eye">The studio</span><h2>Hello, I’m Karthik.</h2></div>
 <div class="about mx"><div class="big">A one-person studio. You talk to the person doing the work — <em>no account managers, no handoff, no middle.</em></div><div class="col"><p>I’m a second-year computer science student in Hyderabad, building websites and the AI behind them for people anywhere in the world.</p><p>No clients yet — you’d be the first, which is why the first project comes at a discount and half the price waits until it’s live and you’ve said yes.</p></div></div>
