@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lowtide — trust &amp; security</title><meta name="description" content="Concept website for a made-up cash-forecasting app, by Webloom. How it stays read-only and safe."><meta name="robots" content="noindex"><link rel="icon" href="../../icon.svg"><link rel="stylesheet" href="lt.css"><style>
+.hero{position:relative;margin:12px;border-radius:30px;overflow:hidden;min-height:540px;display:flex;align-items:flex-end;padding:54px var(--gut);color:#fff}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#03222de0,#03222d55 70%)}
+.hero>div{position:relative;max-width:36rem}
+.hero h1{font-size:clamp(40px,4.8vw,70px);margin:14px 0 16px}
+.hero p{font-size:18px;color:#ffffffd1}
+.pts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:80px var(--gut) 0}
+.pt{background:#fff;border-radius:20px;padding:26px;box-shadow:0 2px 4px #08242e0f,inset 0 0 0 1px #08242e0d}
+.pt .ic{width:46px;height:46px;border-radius:13px;background:#eaf3f4;color:#0b7d97;display:grid;place-items:center;margin-bottom:16px}.pt .ic svg{width:23px}
+.pt h3{font-size:19px;font-weight:560;margin-bottom:8px}.pt p{color:#08242ea8;font-size:15px}
+.flow{margin:120px var(--gut) 0;background:var(--ink);color:#fff;border-radius:30px;padding:60px 40px}
+.flow h2{font-size:clamp(28px,3.2vw,44px);text-align:center;max-width:24rem;margin:0 auto 10px}
+.flow .sub{text-align:center;color:#ffffffa8;margin-bottom:48px}
+.diagram{display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:wrap}
+.node{background:#ffffff0f;border:1px solid #ffffff1f;border-radius:18px;padding:20px 22px;text-align:center;width:180px}
+.node .ic{width:44px;height:44px;border-radius:12px;background:#ffffff14;display:grid;place-items:center;margin:0 auto 12px;color:var(--l)}.node .ic svg{width:22px}
+.node b{display:block;font-weight:540}.node span{font-size:13px;color:#ffffffa1}
+.node.lt{background:var(--l);color:#08242e;border-color:transparent}.node.lt .ic{background:#08242e14;color:#08242e}.node.lt span{color:#08242e99}
+.arrow{width:70px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#ffffff8c;font-size:12px}
+.arrow svg{width:100%;height:20px}
+.arrow.back{color:#ffffff4d}
+.note{text-align:center;margin-top:34px;font-size:14px;color:#ffffff96}
+.note b{color:var(--l);font-weight:560}
+.faq{padding:120px var(--gut) 0;max-width:780px;margin:0 auto}
+.faq h2{font-size:clamp(30px,3.2vw,44px);margin-bottom:30px}
+.faq details{border-top:1px solid #08242e1f;padding:20px 0}
+.faq summary{font-size:18px;font-weight:500;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";font-size:24px;font-weight:300;color:#08242e8c;transition:transform .2s}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq p{color:#08242eb0;margin-top:12px;font-size:16px;line-height:1.5;max-width:60ch}
+.cta{margin:130px var(--gut) 0;background:var(--ink);color:#fff;border-radius:30px;padding:70px 40px;text-align:center}
+.cta h2{font-size:clamp(32px,4vw,54px)}.cta p{color:#ffffffa8;margin:14px auto 26px;max-width:26rem;font-size:17px}
+@media(max-width:899px){.pts{grid-template-columns:1fr}.diagram{flex-direction:column}.arrow{width:auto;height:48px;transform:rotate(90deg)}.flow,.faq{padding-left:18px;padding-right:18px}.flow{margin:70px 8px 0;padding:44px 20px}.faq{padding-top:70px}.cta{margin-top:80px;padding:54px 22px}.hero{min-height:440px}}
+</style></head><body>
+<header class="nav"><a class="lg" href="index.html"><i><svg class="s" viewBox="0 0 24 24" stroke-width="2.4"><path d="M3 9c3 0 3 3 6 3s3-3 6-3 3 3 6 3M3 15c3 0 3 3 6 3s3-3 6-3 3 3 6 3"/></svg></i>Lowtide</a><nav class="mn"><a href="index.html">Home</a><a href="product.html">Product</a><a href="pricing.html">Pricing</a><a href="security.html" aria-current="page">Security</a></nav><div class="rt"><a class="gh" href="pricing.html">Sign in</a><a class="bt lime" href="pricing.html">Start free</a></div></header>
+
+<section class="hero"><img src="under.webp" alt="" ><div><span class="eyebrow" style="color:var(--l)">Trust &amp; security</span><h1>It reads. <b>It never moves money.</b></h1><p>Lowtide connects to your bank the same read-only way your accountant does. It can see what’s happening. It can’t do anything.</p></div></section>
+
+<section class="pts">
+<div class="pt"><div class="ic"><svg class="s" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Read-only, by design</h3><p>The connection physically can’t move money, add a payee, or change a thing. There is no write access to give away.</p></div>
+<div class="pt"><div class="ic"><svg class="s" viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 0 1 12 0v2M5 10h14v10H5z"/></svg></div><h3>Open banking, not passwords</h3><p>You connect through your bank’s own screen. Lowtide never sees your banking login, and you approve it at the bank, not here.</p></div>
+<div class="pt"><div class="ic"><svg class="s" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div><h3>Unplug in one tap</h3><p>Disconnect any account whenever you like, from Lowtide or from your bank. The moment you do, the data stops.</p></div>
+<div class="pt"><div class="ic"><svg class="s" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z"/></svg></div><h3>Encrypted, end to end</h3><p>Everything is encrypted on the way in and while it sits still. The six o’clock message is the only thing that ever leaves.</p></div>
+<div class="pt"><div class="ic"><svg class="s" viewBox="0 0 24 24"><path d="M4 4h16v12H4zM8 20h8M12 16v4"/></svg></div><h3>Your accountant, not ours</h3><p>The only person who can ever see your numbers is someone you invite. No one at Lowtide reads your books.</p></div>
+<div class="pt"><div class="ic"><svg class="s" viewBox="0 0 24 24"><path d="M3 6l9-3 9 3v6c0 5-4 8-9 10-5-2-9-5-9-10z"/><path d="M12 8v4"/></svg></div><h3>Delete it all</h3><p>Ask to close your account and everything goes — the connections, the history, the lot. Nothing is kept “just in case”.</p></div>
+</section>
+
+<section class="flow"><h2>Which way the money can’t go</h2><div class="sub">Information comes in. Nothing goes back.</div>
+<div class="diagram"><div class="node"><div class="ic"><svg class="s" viewBox="0 0 24 24"><path d="M4 10l8-5 8 5M6 10v8M10 10v8M14 10v8M18 10v8M4 20h16"/></svg></div><b>Your bank</b><span>balance &amp; lines</span></div>
+<div class="arrow"><span>reads</span><svg viewBox="0 0 70 20"><path d="M2 10h60M54 4l8 6-8 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="node lt"><div class="ic"><svg class="s" viewBox="0 0 24 24" stroke-width="2.2"><path d="M3 9c3 0 3 3 6 3s3-3 6-3 3 3 6 3M3 15c3 0 3 3 6 3s3-3 6-3 3 3 6 3"/></svg></div><b>Lowtide</b><span>draws the forecast</span></div>
+<div class="arrow back"><span>never writes</span><svg viewBox="0 0 70 20"><path d="M8 10h60" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 4" stroke-linecap="round"/><path d="M16 4l-8 6 8 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".4"/></svg></div>
+<div class="node"><div class="ic"><svg class="s" viewBox="0 0 24 24"><path d="M6 2h12v20H6zM10 19h4"/></svg></div><b>You</b><span>the 6am message</span></div></div>
+<div class="note">The link to your bank is <b>one-way</b>. Even if someone took over your Lowtide account, there is nothing there that can move your money.</div></section>
+
+<section class="faq"><h2>Fair questions</h2>
+<details open><summary>So you really can’t move my money?</summary><p>Correct. The open-banking connection we use only grants read access. There is no payment permission in it at all — not hidden, not optional. It doesn’t exist on the link.</p></details>
+<details><summary>Do you store my bank login?</summary><p>Never. You log in on your bank’s own page and approve the read-only link there. That approval comes back to us as a token that only reads. We never see your username or password.</p></details>
+<details><summary>Who at Lowtide can see my numbers?</summary><p>No one, unless you ask us to look at something. The only other person who can ever see your books is an accountant you invite yourself.</p></details>
+<details><summary>What if I stop using it?</summary><p>Disconnect the account and the data stops that second. Close the account and everything is deleted. We don’t keep copies.</p></details>
+</section>
+
+<section class="cta"><h2>Safe enough to try tonight.</h2><p>Connect one account, read-only, and see tomorrow’s forecast in four minutes.</p><a class="bt lime" href="pricing.html">Start free</a></section>
+
+<footer class="ft"><div class="top"><div class="brand"><div class="lg"><i><svg class="s" viewBox="0 0 24 24" stroke-width="2.4"><path d="M3 9c3 0 3 3 6 3s3-3 6-3 3 3 6 3M3 15c3 0 3 3 6 3s3-3 6-3 3 3 6 3"/></svg></i>Lowtide</div><p>Read your own bank and invoices, and see the month you’ll run short — seven months before it happens.</p></div><div><h4>Product</h4><div class="cols"><a href="product.html">How it works</a><a href="product.html#ask">Ask it anything</a><a href="pricing.html">Pricing</a><a href="security.html">Security</a></div></div><div><h4>Company</h4><div class="cols"><a href="security.html">Trust &amp; security</a><a href="pricing.html">Start free</a><a href="index.html">Home</a></div></div><div><h4>Made by</h4><div class="cols"><a href="../../index.html">Webloom</a><a href="../../websites.html">More sites like this</a><a href="../../prices.html">Get one built</a></div></div></div><div class="big" aria-hidden="true">Lowtide</div><div class="legal"><span>A concept by Webloom. The business is made up. Photographs from Unsplash.</span><a href="../../websites.html">More sites like this ↗</a></div></footer>
+</body></html>
