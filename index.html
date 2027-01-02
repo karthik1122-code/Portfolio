@@ -112,6 +112,8 @@ footer .legal span:first-child{margin-right:auto}footer .legal a:hover{color:#ff
  .qrow{grid-template-columns:1fr;gap:22px}
  footer .top{grid-template-columns:1fr 1fr}footer .brand{grid-column:1/3}
 }
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s var(--o),transform .9s var(--o);will-change:opacity,transform}.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
 </style></head><body>
 <nav id="nav"><a class="lg" href="#top"><b></b>Webloom</a><span class="mn"><a href="#work">Work</a><a href="#studio">Studio</a><a href="websites.html">Websites</a><a href="prices.html">Pricing</a></span><span class="rt"><a class="em" href="mailto:hello.getwebloom@gmail.com">hello@getwebloom</a><a class="bt p" href="#contact">Start a project</a></span></nav>
 
@@ -141,9 +143,5 @@ footer .legal span:first-child{margin-right:auto}footer .legal a:hover{color:#ff
 <section class="s contact" id="contact"><div class="mx"><span class="eye" style="justify-content:center;display:inline-flex">Start a project</span><h2>What’s the slowest thing<br>in your <em class="f">business?</em></h2><p>Tell me, and I’ll write back with what I’d fix first and what it costs. That part’s free.</p><a class="bt p" href="mailto:hello.getwebloom@gmail.com" style="height:56px;padding:0 30px;font-size:16px">Write to me <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:17px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></section>
 
 <footer><div class="top"><div class="brand"><div class="lg"><b></b>Webloom</div><p>A one-person web studio making sites and the AI behind them, for small businesses and SaaS.</p></div><div><h4>Studio</h4><div class="cols"><a href="#work">Work</a><a href="#studio">Studio</a><a href="prices.html">Pricing</a></div></div><div><h4>Work</h4><div class="cols"><a href="websites.html">All websites</a><a href="software.html">AI tools</a><a href="automations.html">Automations</a></div></div><div><h4>Say hello</h4><div class="cols"><a href="mailto:hello.getwebloom@gmail.com">hello@getwebloom</a><a href="https://x.com/karthik_uppari">X</a><a href="https://github.com/karthik1122-code">GitHub</a></div></div></div><div class="big" aria-hidden="true">Webloom</div><div class="legal"><span>Webloom — made by one person in Hyderabad, India.</span><a href="#top">Back to top ↑</a></div></footer>
-<script>
-const nav=document.getElementById('nav');addEventListener('scroll',()=>nav.classList.toggle('stuck',scrollY>40),{passive:true});
-const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{threshold:.25});
-document.querySelectorAll('.proj video').forEach(v=>io.observe(v));
-</script>
+<script src="wb.js"></script>
 </body></html>
