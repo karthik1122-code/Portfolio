@@ -16,4 +16,7 @@ els.forEach(e=>rio.observe(e));
 const hero=document.querySelector('.hero .hwrap,.phero .mx');
 if(hero){const kids=[...hero.children];kids.forEach((k,i)=>{k.style.opacity='0';k.style.transform='translateY(20px)';k.style.transition=`opacity .85s var(--o) ${i*85}ms,transform .85s var(--o) ${i*85}ms`;});
  requestAnimationFrame(()=>requestAnimationFrame(()=>kids.forEach(k=>{k.style.opacity='';k.style.transform='';})));}
+// hero deck parallax
+const dk=document.querySelector('.deck');
+if(dk&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const f1=dk.querySelector('.f1'),f2=dk.querySelector('.f2'),tg=dk.querySelector('.tag');addEventListener('pointermove',e=>{const x=(e.clientX/innerWidth-.5),y=(e.clientY/innerHeight-.5);if(f1)f1.style.transform=`translate(${x*8}px,${y*8}px)`;if(f2)f2.style.transform=`translate(${x*20}px,${y*20}px)`;if(tg)tg.style.transform=`translate(${x*-14}px,${y*-14}px)`;});}
 })();

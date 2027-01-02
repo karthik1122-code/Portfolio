@@ -29,11 +29,16 @@ nav .rt{margin-left:auto;display:flex;align-items:center;gap:18px;font-size:14.5
 nav .rt .em{color:var(--mut)}nav .rt .em:hover{color:var(--ink)}
 nav .bt{height:42px;padding:0 18px}
 /* hero */
-.hero{position:relative;padding:176px var(--g) 96px;overflow:hidden}
-.hero .lin{position:absolute;inset:0;z-index:0;background-image:repeating-linear-gradient(90deg,#17171d05 0 1px,transparent 1px 64px);-webkit-mask:radial-gradient(120% 100% at 70% 0,#000,transparent 72%);mask:radial-gradient(120% 100% at 70% 0,#000,transparent 72%)}
+.hero{position:relative;padding:168px var(--g) 120px}
+.hero .lin{position:absolute;inset:0;z-index:0;overflow:hidden;background-image:repeating-linear-gradient(90deg,#17171d05 0 1px,transparent 1px 64px);-webkit-mask:radial-gradient(120% 100% at 70% 0,#000,transparent 72%);mask:radial-gradient(120% 100% at 70% 0,#000,transparent 72%)}
 .hwrap{position:relative;z-index:1;max-width:var(--w);margin:0 auto;display:grid;grid-template-columns:1.06fr .94fr;gap:56px;align-items:center}
 .htext{min-width:0}
-.hvis{display:block}
+.hvis{display:block;position:relative;perspective:1600px}
+.deck{position:relative}
+.deck .f2{position:absolute;right:-7%;bottom:-11%;width:48%;z-index:3;border-radius:12px;box-shadow:0 2px 6px #17171d12,0 36px 70px -34px #17171d7a}
+.deck .f2 .bar{height:28px}.deck .f2 .bar i{width:8px;height:8px}.deck .f2 .bar span{font-size:9.5px}
+.deck .tag{position:absolute;left:-5%;top:14%;z-index:4;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;box-shadow:0 20px 44px -24px #17171d66;font-size:13px;font-weight:540;display:flex;align-items:center;gap:9px}
+.deck .tag b{width:8px;height:8px;border-radius:50%;background:#2347e0;box-shadow:0 0 0 4px #2347e022}
 .frame{border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 2px 6px #17171d0d,0 44px 90px -44px #17171d5e;transition:transform .5s var(--o),box-shadow .5s var(--o)}
 .hvis:hover .frame{transform:translateY(-4px);box-shadow:0 2px 6px #17171d0d,0 54px 100px -44px #17171d70}
 .frame .bar{height:36px;display:flex;align-items:center;gap:7px;padding:0 14px;border-bottom:1px solid var(--line);background:#faf9f6}
@@ -126,7 +131,7 @@ footer .legal span:first-child{margin-right:auto}footer .legal a:hover{color:#ff
 <nav id="nav"><a class="lg" href="#top"><b></b>Webloom</a><span class="mn"><a href="#work">Work</a><a href="#studio">Studio</a><a href="websites.html">Websites</a><a href="prices.html">Pricing</a></span><span class="rt"><a class="em" href="mailto:hello.getwebloom@gmail.com">hello@getwebloom</a><a class="bt p" href="#contact">Start a project</a></span></nav>
 
 <header class="hero" id="top"><div class="lin"></div><div class="hwrap"><div class="htext"><span class="eye">Design &amp; build studio</span><h1>Websites, <em class="f">woven</em><br>by hand.</h1><p class="sub">A one-person studio making the sites small businesses and startups are remembered for — and the quiet AI that runs behind them.</p><div class="cta"><a class="bt p" href="#work">See the work <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="bt so" href="#contact">Start a project</a></div>
-<div class="proof"><span><b>6</b> concept sites</span><span><b>4</b> working AI tools</span><span>Hyderabad · <b>worldwide</b></span></div></div><a class="hvis" href="work/lowtide/"><div class="frame"><div class="bar"><i></i><i></i><i></i><span>lowtide — a cash forecast you can see</span></div><video data-src="c/lowtide.mp4" poster="c/lowtide.webp" muted loop playsinline preload="none"></video></div></a></div></header>
+<div class="proof"><span><b>6</b> concept sites</span><span><b>4</b> working AI tools</span><span>Hyderabad · <b>worldwide</b></span></div></div><div class="hvis"><div class="deck"><a href="work/lowtide/"><div class="frame f1"><div class="bar"><i></i><i></i><i></i><span>lowtide — a cash forecast you can see</span></div><video data-src="c/lowtide.mp4" poster="c/lowtide.webp" muted loop playsinline preload="none"></video></div></a><a href="work/keyhole/"><div class="frame f2"><div class="bar"><i></i><i></i><i></i></div><video data-src="c/keyhole.mp4" poster="c/keyhole.webp" muted loop playsinline preload="none"></video></div></a><div class="tag"><b></b>6 live concept sites</div></div></div></div></header>
 
 <section class="s work" id="work"><div class="hd"><span class="eye">Selected work</span><h2>Six I’m proud of.</h2><p>No clients yet — so these are concept sites. Made-up businesses, real working websites. Press any one and have a proper go of it.</p></div>
 <div class="wlist mx">
