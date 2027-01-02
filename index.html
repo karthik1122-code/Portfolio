@@ -31,9 +31,17 @@ nav .bt{height:42px;padding:0 18px}
 /* hero */
 .hero{position:relative;padding:176px var(--g) 96px;overflow:hidden}
 .hero .lin{position:absolute;inset:0;z-index:0;background-image:repeating-linear-gradient(90deg,#17171d05 0 1px,transparent 1px 64px);-webkit-mask:radial-gradient(120% 100% at 70% 0,#000,transparent 72%);mask:radial-gradient(120% 100% at 70% 0,#000,transparent 72%)}
-.hwrap{position:relative;z-index:1;max-width:var(--w);margin:0 auto}
-.hero h1{font-size:clamp(46px,7vw,100px);margin:24px 0 0;font-weight:500}
-.hero .sub{margin-top:26px;max-width:32rem;font-size:18px;color:var(--mut)}
+.hwrap{position:relative;z-index:1;max-width:var(--w);margin:0 auto;display:grid;grid-template-columns:1.06fr .94fr;gap:56px;align-items:center}
+.htext{min-width:0}
+.hvis{display:block}
+.frame{border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 2px 6px #17171d0d,0 44px 90px -44px #17171d5e;transition:transform .5s var(--o),box-shadow .5s var(--o)}
+.hvis:hover .frame{transform:translateY(-4px);box-shadow:0 2px 6px #17171d0d,0 54px 100px -44px #17171d70}
+.frame .bar{height:36px;display:flex;align-items:center;gap:7px;padding:0 14px;border-bottom:1px solid var(--line);background:#faf9f6}
+.frame .bar i{width:10px;height:10px;border-radius:50%;background:#17171d1c}
+.frame .bar span{margin-left:12px;font-family:M;font-size:11px;color:#17171d66}
+.frame video{width:100%;aspect-ratio:16/10.5;object-fit:cover;display:block}
+.hero h1{font-size:clamp(40px,5.1vw,78px);margin:22px 0 0;font-weight:500}
+.hero .sub{margin-top:22px;max-width:30rem;font-size:17px;color:var(--mut)}
 .hero .cta{display:flex;align-items:center;gap:14px;margin-top:34px;flex-wrap:wrap}
 .hero .proof{margin-top:40px;display:flex;gap:28px;font-family:M;font-size:12.5px;letter-spacing:.02em;color:#17171d73;flex-wrap:wrap}
 .hero .proof b{color:var(--ink);font-weight:600}
@@ -105,7 +113,7 @@ footer .legal span:first-child{margin-right:auto}footer .legal a:hover{color:#ff
 @media(max-width:899px){
  :root{--w:100%}
  nav{padding:0 18px;gap:12px}nav .mn,nav .rt .em{display:none}
- .hero{padding:130px 18px 70px}.s{padding:80px 18px}
+ .hero{padding:122px 18px 64px}.hwrap{grid-template-columns:1fr;gap:34px}.s{padding:80px 18px}
  .wlist{gap:56px}.proj,.proj:nth-child(even){grid-template-columns:1fr;gap:18px}.proj:nth-child(even) .meta{order:0}
  .proof4{grid-template-columns:1fr 1fr}
  .about{grid-template-columns:1fr;gap:26px}.figs{grid-template-columns:1fr 1fr;gap:22px}
@@ -117,8 +125,8 @@ footer .legal span:first-child{margin-right:auto}footer .legal a:hover{color:#ff
 </style></head><body>
 <nav id="nav"><a class="lg" href="#top"><b></b>Webloom</a><span class="mn"><a href="#work">Work</a><a href="#studio">Studio</a><a href="websites.html">Websites</a><a href="prices.html">Pricing</a></span><span class="rt"><a class="em" href="mailto:hello.getwebloom@gmail.com">hello@getwebloom</a><a class="bt p" href="#contact">Start a project</a></span></nav>
 
-<header class="hero" id="top"><div class="lin"></div><div class="hwrap"><span class="eye">Design &amp; build studio</span><h1>Websites, <em class="f">woven</em><br>by hand.</h1><p class="sub">A one-person studio making the sites small businesses and startups are remembered for — and the quiet AI that runs behind them.</p><div class="cta"><a class="bt p" href="#work">See the work <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="bt so" href="#contact">Start a project</a></div>
-<div class="proof"><span><b>6</b> concept sites</span><span><b>4</b> working AI tools</span><span>Hyderabad · <b>worldwide</b></span></div></div></header>
+<header class="hero" id="top"><div class="lin"></div><div class="hwrap"><div class="htext"><span class="eye">Design &amp; build studio</span><h1>Websites, <em class="f">woven</em><br>by hand.</h1><p class="sub">A one-person studio making the sites small businesses and startups are remembered for — and the quiet AI that runs behind them.</p><div class="cta"><a class="bt p" href="#work">See the work <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="bt so" href="#contact">Start a project</a></div>
+<div class="proof"><span><b>6</b> concept sites</span><span><b>4</b> working AI tools</span><span>Hyderabad · <b>worldwide</b></span></div></div><a class="hvis" href="work/lowtide/"><div class="frame"><div class="bar"><i></i><i></i><i></i><span>lowtide — a cash forecast you can see</span></div><video data-src="c/lowtide.mp4" poster="c/lowtide.webp" muted loop playsinline preload="none"></video></div></a></div></header>
 
 <section class="s work" id="work"><div class="hd"><span class="eye">Selected work</span><h2>Six I’m proud of.</h2><p>No clients yet — so these are concept sites. Made-up businesses, real working websites. Press any one and have a proper go of it.</p></div>
 <div class="wlist mx">
