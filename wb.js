@@ -8,6 +8,8 @@ const vids=document.querySelectorAll('video[data-src]');
 if(vids.length){const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{threshold:.25});vids.forEach(v=>vio.observe(v));}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(calm)return;
+// custom cursor (desktop, motion on)
+if(matchMedia('(pointer:fine)').matches){const c=document.createElement('div');c.className='cur';document.body.appendChild(c);let cx=innerWidth/2,cy=innerHeight/2,tx=cx,ty=cy;addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;c.classList.add('on')});addEventListener('pointerdown',()=>c.classList.add('big'));addEventListener('pointerup',()=>c.classList.remove('big'));(function lp(){cx+=(tx-cx)*.2;cy+=(ty-cy)*.2;c.style.transform='translate('+cx+'px,'+cy+'px) translate(-50%,-50%)';requestAnimationFrame(lp)})();const H='a,button,.proj,.pf,.wk,.tier,.tool,summary,input,.toggle button';document.addEventListener('pointerover',e=>{if(e.target.closest&&e.target.closest(H))c.classList.add('big')});document.addEventListener('pointerout',e=>{if(e.target.closest&&e.target.closest(H))c.classList.remove('big')});}
 // scroll reveals
 const sel='.hd,.proj,.pf,.tool,.tier,.wk,.step,.about,.figs,.qrow,.ex>.c,.band>div,.incl>.row,.honest>.row';
 const els=[...document.querySelectorAll(sel)].filter(e=>!e.closest('nav'));
