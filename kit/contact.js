@@ -1,7 +1,7 @@
 // The form at the bottom of every page. Write a message, or ask for a call at a time that suits both of us.
 const $ = (s) => document.querySelector(s), form = $('#em'), TO = 'hello.getwebloom@gmail.com'
 // Public form key from web3forms.com. While it is empty, the button opens the visitor's own email app with everything filled in.
-const KEY = ''
+const KEY = '7a587157-c8c8-44e7-8332-9c04133f84c3'
 const note = $('#en'), send = $('#es'), pick = $('#pick'), modes = [...form.querySelectorAll('[data-m]')], need = $('#ei')
 let mode = 'write', day = 0, slot = null
 
